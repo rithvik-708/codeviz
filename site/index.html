@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>codeviz — your codebase as a blueprint</title>
+<meta name="description" content="codeviz turns a codebase into an editable draw.io diagram: system design or user workflows, with every arrow traced to a file and line.">
+<meta name="theme-color" content="#000000">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="codeviz">
+<meta property="og:title" content="codeviz — your codebase as a blueprint">
+<meta property="og:description" content="codeviz turns a codebase into an editable draw.io diagram: system design or user workflows, with every arrow traced to a file and line.">
+<meta property="og:url" content="https://rithvik-708.github.io/codeviz/">
+<meta property="og:image" content="https://rithvik-708.github.io/codeviz/assets/codeviz-icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="The codeviz mark: three boxes joined by lines, one in orange">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="codeviz — your codebase as a blueprint">
+<meta name="twitter:description" content="codeviz turns a codebase into an editable draw.io diagram: system design or user workflows, with every arrow traced to a file and line.">
+<meta name="twitter:image" content="https://rithvik-708.github.io/codeviz/assets/codeviz-icon-512.png">
+
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+
+<!-- Inter and JetBrains Mono are fallbacks only: the stacks try the system's SF fonts first. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap"></noscript>
+<link rel="stylesheet" href="styles.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="main.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header" data-header>
+  <nav class="nav container" aria-label="Main">
+    <a class="brand" href="#top">
+      <img src="assets/codeviz-mark-dark.svg" width="28" height="28" alt="">
+      codeviz
+    </a>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-links" data-nav-toggle>
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+    <ul class="nav__links" id="nav-links" data-nav-links>
+      <li><a href="#commands">Commands</a></li>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#integrations">Integrations</a></li>
+      <!-- GitHub links: main.js rewrites every [data-github] href from its GITHUB_URL constant. -->
+      <li><a href="https://github.com/rithvik-708/codeviz#readme" data-github="#readme">Docs</a></li>
+      <li>
+        <a class="nav__github" href="https://github.com/rithvik-708/codeviz" data-github="" aria-label="codeviz on GitHub">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 7.5v9M18 10.5c0 4-6 3.5-11 6.5"/></svg>
+          GitHub
+        </a>
+      </li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main">
+
+  <!-- HERO -->
+  <section class="hero container" id="top" aria-labelledby="hero-title">
+    <div class="hero__head">
+      <p class="eyebrow">Local-first · MCP-native · written in Rust</p>
+      <h1 class="hero__title" id="hero-title">Point it at a repo.<br>Get the <span class="accent">blueprint.</span></h1>
+    </div>
+
+    <div class="hero__body">
+      <div class="hero__copy">
+        <p class="hero__lede">codeviz reads your code and writes an editable draw.io diagram — the system design, or the flow a user takes through it. Every arrow traces back to a file and a line.</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="#install">Install codeviz</a>
+          <a class="btn btn--outline" href="#how">See how it works</a>
+        </div>
+        <div class="terminal" role="group" aria-label="Example run of codeviz system">
+          <div><span class="accent">$</span> <span class="t-strong">codeviz system ./shop</span></div>
+          <div><span class="t-muted">scan</span>     files hashed, .gitignore respected</div>
+          <div><span class="t-muted">infer</span>    FastAPI · Next.js · Postgres · Kafka</div>
+          <div><span class="t-muted">extract</span>  routes, outbound calls, data access</div>
+          <div><span class="note">?</span>        2 databases found. Which is primary? <span class="t-strong">› postgres</span></div>
+          <div><span class="t-muted">render</span>   docs/diagrams/system.drawio <span class="ok">✓ opened</span></div>
+        </div>
+      </div>
+
+      <figure class="hero__figure">
+        <div class="window">
+          <div class="window__bar">
+            <span class="window__dot"></span><span class="window__dot"></span><span class="window__dot"></span>
+            <span class="window__name">docs/diagrams/system.drawio</span>
+          </div>
+          <svg class="diagram" viewBox="-8 0 616 380" role="img" aria-labelledby="dg-title dg-desc">
+            <title id="dg-title">A sample system diagram drawn by codeviz</title>
+            <desc id="dg-desc">Web app (Next.js) calls Orders API (FastAPI) over REST. Orders API calls Stripe, an external service; that edge is dashed because it was inferred. Orders API reads Postgres (orders, users) over SQL and publishes to the order.created Kafka topic, which the Email worker (Celery) subscribes to. An evidence chip shows the edge's source: web/lib/api.ts line 18 to orders/main.py line 42. Note: every arrow knows the file and line it came from.</desc>
+            <defs>
+              <marker id="dg-head" viewBox="0 0 4 4" refX="2" refY="2" markerWidth="4" markerHeight="4" orient="auto">
+                <path class="dg-head" d="M0 0L4 2L0 4Z"/>
+              </marker>
+            </defs>
+
+            <g class="dg-edges">
+              <path d="M168 80H227" marker-end="url(#dg-head)"/>
+              <path class="dg-inferred" d="M384 80H459" marker-end="url(#dg-head)"/>
+              <path d="M333 112V203" marker-end="url(#dg-head)"/>
+              <path d="M283 112V160H92V203" marker-end="url(#dg-head)"/>
+              <path d="M384 240H459" marker-end="url(#dg-head)"/>
+            </g>
+
+            <g class="dg-box">
+              <rect x="16.5" y="48.5" width="151" height="63" rx="7.5"/>
+              <text x="92" y="68" class="dg-name">Web app</text>
+              <text x="92" y="90" class="dg-kind">Next.js</text>
+            </g>
+            <g class="dg-box dg-box--focus">
+              <rect x="233" y="49" width="150" height="62" rx="7"/>
+              <text x="308" y="68" class="dg-name">Orders API</text>
+              <text x="308" y="90" class="dg-kind">FastAPI</text>
+            </g>
+            <g class="dg-box dg-box--external">
+              <rect x="464.5" y="48.5" width="119" height="63" rx="31.5"/>
+              <text x="524" y="68" class="dg-name">Stripe</text>
+              <text x="524" y="90" class="dg-kind">external</text>
+            </g>
+            <g class="dg-box">
+              <path d="M24.5 208.5H159.5A7.5 7.5 0 0 1 167 216V248A23.5 23.5 0 0 1 143.5 271.5H40.5A23.5 23.5 0 0 1 17 248V216A7.5 7.5 0 0 1 24.5 208.5Z"/>
+              <text x="92" y="228" class="dg-name">Postgres</text>
+              <text x="92" y="250" class="dg-kind">orders, users</text>
+            </g>
+            <g class="dg-box">
+              <rect x="232.5" y="208.5" width="151" height="63" rx="7.5"/>
+              <text x="308" y="228" class="dg-name">order.created</text>
+              <text x="308" y="250" class="dg-kind">Kafka topic</text>
+            </g>
+            <g class="dg-box">
+              <rect x="464.5" y="208.5" width="119" height="63" rx="7.5"/>
+              <text x="524" y="228" class="dg-name">Email worker</text>
+              <text x="524" y="250" class="dg-kind">Celery</text>
+            </g>
+
+            <g class="dg-labels">
+              <text x="200" y="60">REST</text>
+              <text x="424" y="100" class="dg-label--inferred">inferred</text>
+              <text x="345" y="160" class="dg-start">publishes</text>
+              <text x="188" y="140">SQL</text>
+              <text x="424" y="220">sub</text>
+            </g>
+
+            <g class="dg-evidence">
+              <rect x="16.5" y="304.5" width="295" height="57" rx="7.5"/>
+              <text x="29" y="324" class="dg-evidence__key">evidence</text>
+              <text x="29" y="342">web/lib/api.ts:18 → orders/main.py:42</text>
+            </g>
+            <text class="dg-note" x="336" y="310">← every arrow knows the file and line<tspan x="336" y="330">it came from</tspan></text>
+          </svg>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 01 TWO COMMANDS -->
+  <section class="section" id="commands" aria-labelledby="commands-title">
+    <div class="section__inner container">
+      <div class="section__head section__head--narrow">
+        <p class="eyebrow">01 — Two commands</p>
+        <h2 id="commands-title">One for the system. One for the people using it.</h2>
+      </div>
+      <div class="grid grid--cards">
+        <article class="card command">
+          <code class="command__name">codeviz system</code>
+          <h3>The architecture, as it actually is</h3>
+          <p class="text-2">Services, data stores, queues and third-party APIs, grouped by deployable unit. Read from manifests, docker-compose, k8s, Terraform and the code itself.</p>
+          <div class="flow" aria-label="Tiers, left to right: gateway, services, queues, stores, external">
+            <span class="tag">gateway</span><span class="flow__arrow" aria-hidden="true">→</span>
+            <span class="tag">services</span><span class="flow__arrow" aria-hidden="true">→</span>
+            <span class="tag">queues</span><span class="flow__arrow" aria-hidden="true">→</span>
+            <span class="tag">stores</span><span class="flow__arrow" aria-hidden="true">→</span>
+            <span class="tag tag--external">external</span>
+          </div>
+          <code class="command__flags">--depth 1|2|3 · --focus services/billing</code>
+        </article>
+        <article class="card command">
+          <code class="command__name">codeviz workflow</code>
+          <h3>The journey a user takes</h3>
+          <p class="text-2">Screens, actions, API calls and state changes, in one swimlane per actor. Name a flow, or let codeviz list the ones it found and ask which to draw.</p>
+          <div class="lanes">
+            <div class="lane"><span class="lane__actor">User</span><span class="tag tag--sm">Sign up</span><span class="flow__arrow" aria-hidden="true">→</span><span class="tag tag--sm">Verify email</span></div>
+            <div class="lane"><span class="lane__actor">Frontend</span><span class="tag tag--sm">POST /signup</span><span class="flow__arrow" aria-hidden="true">→</span><span class="tag tag--sm">/onboarding</span></div>
+            <div class="lane"><span class="lane__actor">Backend</span><span class="tag tag--sm">user.status = PENDING</span></div>
+          </div>
+          <code class="command__flags">--flow signup · --focus checkout</code>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 HOW IT WORKS -->
+  <section class="section" id="how" aria-labelledby="how-title">
+    <div class="section__inner container">
+      <div class="section__head">
+        <p class="eyebrow">02 — How it works</p>
+        <h2 id="how-title">Static analysis finds the facts. The model only names and groups them.</h2>
+        <p class="section__lede">One of eight stages calls a model. The rest is deterministic Rust, cached by content hash, so a re-run on unchanged code costs nothing.</p>
+      </div>
+      <ol class="grid grid--stages">
+        <li class="stage"><span class="stage__num">01</span><h3 class="stage__name">Scan</h3><p class="stage__text">Walk files, respect .gitignore, hash with blake3</p></li>
+        <li class="stage"><span class="stage__num">02</span><h3 class="stage__name">Infer stack</h3><p class="stage__text">Manifests, compose, k8s, Terraform, .env</p></li>
+        <li class="stage"><span class="stage__num">03</span><h3 class="stage__name">Extract facts</h3><p class="stage__text">tree-sitter queries for routes, calls, data, topics</p></li>
+        <li class="stage"><span class="stage__num">04</span><h3 class="stage__name">Clarify</h3><p class="stage__text">Asks only what it can't infer, five questions at most</p></li>
+        <li class="stage stage--model"><span class="stage__num">05 · model</span><h3 class="stage__name">Synthesize</h3><p class="stage__text">Groups and names facts into a typed graph, JSON only</p></li>
+        <li class="stage"><span class="stage__num">06</span><h3 class="stage__name">Validate</h3><p class="stage__text">Every id and every cited fact must exist</p></li>
+        <li class="stage"><span class="stage__num">07</span><h3 class="stage__name">Layout</h3><p class="stage__text">Layered placement, stable ids across re-runs</p></li>
+        <li class="stage"><span class="stage__num">08</span><h3 class="stage__name">Render</h3><p class="stage__text">.drawio XML plus a legend page, opened for you</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 03 BUILT TO BE TRUSTED -->
+  <section class="section" id="trust" aria-labelledby="trust-title">
+    <div class="section__inner section__inner--split container">
+      <div class="trust">
+        <div class="section__head">
+          <p class="eyebrow">03 — Built to be trusted</p>
+          <h2 id="trust-title">A diagram you can check, not just admire.</h2>
+        </div>
+        <div class="point">
+          <h3>Evidence on every edge</h3>
+          <p class="text-2">Each arrow carries the file and line that prove it. Anything the model guessed is drawn dashed and listed on the legend page.</p>
+        </div>
+        <div class="point">
+          <h3>Asks instead of guessing</h3>
+          <p class="text-2">Two databases? An unknown host? codeviz asks in your terminal or through your agent, and saves the answer to codeviz.toml so it never asks twice.</p>
+        </div>
+        <div class="point">
+          <h3>Your edits survive re-runs</h3>
+          <p class="text-2">Boxes you moved stay put. New parts slot in beside their neighbours, and removed ones move to a hidden layer instead of vanishing.</p>
+        </div>
+      </div>
+
+      <!-- A static mockup of a clarify question: it never submits. -->
+      <form class="question" data-mockup aria-label="Example question from codeviz">
+        <div class="question__meta"><span>Question 1 of 2</span><span class="note">awaiting input</span></div>
+        <fieldset class="question__set">
+          <legend class="question__title">Two databases detected. Which is the primary store?</legend>
+          <label class="option"><input type="radio" name="primary" checked> postgres <span class="option__src">docker-compose.yml:14</span></label>
+          <label class="option"><input type="radio" name="primary"> mysql <span class="option__src">orders/db.ts:3</span></label>
+          <label class="option"><input type="radio" name="primary"> Both, separate domains</label>
+        </fieldset>
+        <div class="question__foot">
+          <span class="annotation annotation--sm">saved to codeviz.toml</span>
+          <button class="btn btn--primary btn--sm" type="button">Continue</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- 04 INTEGRATIONS -->
+  <section class="section" id="integrations" aria-labelledby="integrations-title">
+    <div class="section__inner container">
+      <div class="section__head">
+        <p class="eyebrow">04 — Works where you already work</p>
+        <h2 id="integrations-title">An MCP server your agent can call. A CLI you can script.</h2>
+        <p class="section__lede">No API key? In host mode your agent's own model does the reasoning, and codeviz just extracts facts and draws.</p>
+      </div>
+      <div class="grid grid--snippets">
+        <div class="snippet" data-copy-scope>
+          <div class="snippet__head"><h3 class="snippet__title">Claude Code</h3><button class="copy" type="button" data-copy aria-label="Copy the Claude Code command">Copy</button></div>
+          <pre class="snippet__code" data-copy-src>claude mcp add codeviz -- codeviz mcp</pre>
+        </div>
+        <div class="snippet" data-copy-scope>
+          <div class="snippet__head"><h3 class="snippet__title">Codex <span class="snippet__path">~/.codex/config.toml</span></h3><button class="copy" type="button" data-copy aria-label="Copy the Codex config">Copy</button></div>
+          <pre class="snippet__code" data-copy-src><span class="t-muted">[mcp_servers.codeviz]</span>
+command = "codeviz"
+args = ["mcp"]</pre>
+        </div>
+        <div class="snippet" data-copy-scope>
+          <div class="snippet__head"><h3 class="snippet__title">Any MCP client</h3><button class="copy" type="button" data-copy aria-label="Copy the MCP client config">Copy</button></div>
+          <pre class="snippet__code" data-copy-src>{ "mcpServers": { "codeviz": {
+  "command": "codeviz",
+  "args": ["mcp"] } } }</pre>
+        </div>
+      </div>
+      <div class="langs">
+        <h3 class="langs__label">Understands</h3>
+        <ul class="langs__list">
+          <li class="chip">Python · FastAPI, Django, Flask</li>
+          <li class="chip">TypeScript · Express, Nest, Next.js, React</li>
+          <li class="chip">Rust · Axum, Actix</li>
+          <li class="chip">Go · Gin, Echo, gRPC</li>
+          <li class="chip">Java/Kotlin · Spring Boot</li>
+          <li class="chip">Infra · compose, k8s, Terraform</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- V2 TEASER -->
+  <section class="section" id="v2" aria-labelledby="v2-title">
+    <div class="section__inner container">
+      <div class="teaser">
+        <div class="teaser__copy">
+          <p class="eyebrow eyebrow--note">Coming in v2</p>
+          <h2 id="v2-title" class="teaser__title">Paste a GitHub link. Get the diagram.</h2>
+          <p class="text-2">Run it on your machine or on a hosted worker. Workers only parse code, never run it, and delete the clone when the job ends.</p>
+        </div>
+        <!-- A static mockup: the form never submits and the waitlist link goes nowhere yet. -->
+        <form class="teaser__form" data-mockup>
+          <label class="teaser__label" for="repo">Repository URL</label>
+          <div class="teaser__row">
+            <input class="input" id="repo" name="repo" type="url" placeholder="https://github.com/acme/shop" autocomplete="url">
+            <a class="btn btn--quiet" href="#" data-mockup-link>Join the waitlist</a>
+          </div>
+          <fieldset class="teaser__where">
+            <legend class="visually-hidden">Where to run</legend>
+            <label class="radio"><input type="radio" name="where" checked> Run locally</label>
+            <label class="radio"><input type="radio" name="where"> Run in the cloud</label>
+          </fieldset>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSTALL CTA -->
+  <section class="section" id="install" aria-labelledby="install-title">
+    <div class="section__inner install container">
+      <h2 class="install__title" id="install-title">Draw your codebase in one command.</h2>
+      <ul class="install__grid">
+        <li class="install__item" data-copy-scope>
+          <span class="install__via">Cargo</span>
+          <code class="install__cmd"><span class="accent" aria-hidden="true">$ </span><span data-copy-src>cargo install codeviz</span></code>
+          <button class="copy" type="button" data-copy aria-label="Copy the Cargo command">Copy</button>
+        </li>
+        <li class="install__item" data-copy-scope>
+          <span class="install__via">Homebrew</span>
+          <code class="install__cmd"><span class="accent" aria-hidden="true">$ </span><span data-copy-src>brew install codeviz</span></code>
+          <button class="copy" type="button" data-copy aria-label="Copy the Homebrew command">Copy</button>
+        </li>
+        <li class="install__item" data-copy-scope>
+          <span class="install__via">npm</span>
+          <code class="install__cmd"><span class="accent" aria-hidden="true">$ </span><span data-copy-src>npx codeviz system .</span></code>
+          <button class="copy" type="button" data-copy aria-label="Copy the npm command">Copy</button>
+        </li>
+      </ul>
+      <p class="annotation">then open docs/diagrams/system.drawio — it's already open, actually</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer" id="docs">
+  <div class="footer container">
+    <span class="footer__brand">codeviz</span>
+    <ul class="footer__links">
+      <li><a href="https://github.com/rithvik-708/codeviz#readme" data-github="#readme">Docs</a></li>
+      <li><a href="https://github.com/rithvik-708/codeviz" data-github="">GitHub</a></li>
+      <li><a href="https://github.com/rithvik-708/codeviz/blob/main/SPEC.md" data-github="/blob/main/SPEC.md">Spec</a></li>
+      <li><a href="#integrations">MCP setup</a></li>
+    </ul>
+    <span>Written in Rust. Outputs plain draw.io XML.</span>
+  </div>
+</footer>
+
+<p class="visually-hidden" aria-live="polite" data-copy-status></p>
+</body>
+</html>
