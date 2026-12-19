@@ -10,6 +10,9 @@ pub enum Grammar {
     Tsx,
     JavaScript,
     Rust,
+    Go,
+    Java,
+    Kotlin,
 }
 
 /// Grammars that share one set of query files.
@@ -18,15 +21,21 @@ pub enum Family {
     Python,
     Js,
     Rust,
+    Go,
+    Java,
+    Kotlin,
 }
 
 impl Grammar {
-    pub const ALL: [Grammar; 5] = [
+    pub const ALL: [Grammar; 8] = [
         Grammar::Python,
         Grammar::TypeScript,
         Grammar::Tsx,
         Grammar::JavaScript,
         Grammar::Rust,
+        Grammar::Go,
+        Grammar::Java,
+        Grammar::Kotlin,
     ];
 
     /// The grammar for a repo-relative path, by extension.
@@ -42,6 +51,9 @@ impl Grammar {
             "tsx" => Grammar::Tsx,
             "js" | "mjs" | "cjs" | "jsx" => Grammar::JavaScript,
             "rs" => Grammar::Rust,
+            "go" if !name.ends_with("_test.go") => Grammar::Go,
+            "java" => Grammar::Java,
+            "kt" => Grammar::Kotlin,
             _ => return None,
         })
     }
@@ -53,6 +65,9 @@ impl Grammar {
             Grammar::Tsx => tree_sitter_typescript::LANGUAGE_TSX.into(),
             Grammar::JavaScript => tree_sitter_javascript::LANGUAGE.into(),
             Grammar::Rust => tree_sitter_rust::LANGUAGE.into(),
+            Grammar::Go => tree_sitter_go::LANGUAGE.into(),
+            Grammar::Java => tree_sitter_java::LANGUAGE.into(),
+            Grammar::Kotlin => tree_sitter_kotlin_sg::LANGUAGE.into(),
         }
     }
 
@@ -61,6 +76,9 @@ impl Grammar {
             Grammar::Python => Family::Python,
             Grammar::TypeScript | Grammar::Tsx | Grammar::JavaScript => Family::Js,
             Grammar::Rust => Family::Rust,
+            Grammar::Go => Family::Go,
+            Grammar::Java => Family::Java,
+            Grammar::Kotlin => Family::Kotlin,
         }
     }
 
@@ -71,6 +89,9 @@ impl Grammar {
             Grammar::Tsx => "tsx",
             Grammar::JavaScript => "javascript",
             Grammar::Rust => "rust",
+            Grammar::Go => "go",
+            Grammar::Java => "java",
+            Grammar::Kotlin => "kotlin",
         }
     }
 }
@@ -81,6 +102,9 @@ impl Family {
             Family::Python => "python",
             Family::Js => "js",
             Family::Rust => "rust",
+            Family::Go => "go",
+            Family::Java => "java",
+            Family::Kotlin => "kotlin",
         }
     }
 }
@@ -97,5 +121,9 @@ mod tests {
         assert_eq!(Grammar::for_path("types/x.d.ts"), None);
         assert_eq!(Grammar::for_path("README.md"), None);
         assert_eq!(Grammar::for_path("Makefile"), None);
+        assert_eq!(Grammar::for_path("cmd/api/main.go"), Some(Grammar::Go));
+        assert_eq!(Grammar::for_path("cmd/api/main_test.go"), None);
+        assert_eq!(Grammar::for_path("src/A.java"), Some(Grammar::Java));
+        assert_eq!(Grammar::for_path("src/A.kt"), Some(Grammar::Kotlin));
     }
 }

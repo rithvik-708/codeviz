@@ -422,7 +422,8 @@ impl Builder<'_, '_> {
                     }
                     return;
                 }
-                let name = crate::enrich::url_host(target).unwrap_or_else(|| target.clone());
+                let name =
+                    crate::enrich::call_host(protocol, target).unwrap_or_else(|| target.clone());
                 if let Some(n) = self.add(&format!("ext:{name}"), || Node {
                     id: format!("ext-{}", slug(&name)),
                     label: cap_label(&name),

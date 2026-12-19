@@ -1,6 +1,5 @@
 ---
 source: crates/codeviz-cli/tests/fixtures.rs
-assertion_line: 134
 expression: v
 ---
 {
@@ -9,7 +8,7 @@ expression: v
     "call": 7,
     "component": 5,
     "data": 6,
-    "function": 20,
+    "function": 21,
     "message": 1,
     "mount": 2,
     "navigation": 5,
@@ -192,6 +191,25 @@ expression: v
           "file": "api/src/index.ts",
           "line_end": 9,
           "line_start": 9
+        }
+      },
+      {
+        "id": "f03982688510",
+        "kind": {
+          "calls": [
+            {
+              "module": "./auth",
+              "name": "login"
+            }
+          ],
+          "route": "f665259ab21a",
+          "type": "function"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/src/index.ts",
+          "line_end": 10,
+          "line_start": 10
         }
       },
       {

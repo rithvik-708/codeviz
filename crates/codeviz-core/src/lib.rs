@@ -11,6 +11,7 @@ pub mod enrich;
 pub mod error;
 pub mod facts;
 pub mod fallback;
+pub mod host;
 pub mod ir;
 pub mod layout;
 pub mod pipeline;

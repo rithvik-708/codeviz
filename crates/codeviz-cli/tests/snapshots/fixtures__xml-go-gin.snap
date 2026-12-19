@@ -13,32 +13,37 @@ expression: xml
             <mxGeometry x="552" y="48" width="120" height="80" as="geometry"/>
           </mxCell>
         </object>
-        <object id="ext-stripe" label="Stripe" tooltip="go.mod:8" codeviz_id="ext-stripe" codeviz_kind="external_api" codeviz_auto_pos="768,40" evidence="go.mod:8">
+        <object id="ext-stripe" label="Stripe" tooltip="go.mod:8" codeviz_id="ext-stripe" codeviz_kind="external_api" codeviz_auto_pos="768,40" evidence="go.mod:8, handlers.go:40, handlers.go:54">
           <mxCell style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" vertex="1" parent="1">
             <mxGeometry x="768" y="40" width="160" height="88" as="geometry"/>
           </mxCell>
         </object>
-        <object id="queue-kafka" label="Kafka" tooltip="go.mod:6" codeviz_id="queue-kafka" codeviz_kind="queue" codeviz_auto_pos="296,56" evidence="go.mod:6">
+        <object id="queue-kafka" label="Kafka" tooltip="go.mod:6" codeviz_id="queue-kafka" codeviz_kind="queue" codeviz_auto_pos="296,56" evidence="go.mod:6, events.go:18, handlers.go:47, handlers.go:56">
           <mxCell style="shape=cylinder3;direction=south;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
             <mxGeometry x="296" y="56" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="svc-payments" label="payments&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Gin · GORM&lt;/span&gt;" tooltip="Gin · GORM · ./ · go.mod:1" codeviz_id="svc-payments" codeviz_kind="service" codeviz_auto_pos="40,56" evidence="go.mod:1, go.mod:7">
+        <object id="svc-payments" label="payments&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Gin · GORM&lt;/span&gt;" tooltip="Gin · GORM · ./ · go.mod:1 · 4 routes" codeviz_id="svc-payments" codeviz_kind="service" codeviz_auto_pos="40,56" evidence="go.mod:1, go.mod:7">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
             <mxGeometry x="40" y="56" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="e-svc-payments-db-postgresql" label="" codeviz_id="e-svc-payments-db-postgresql" codeviz_kind="data" evidence="go.mod:9">
+        <object id="e-queue-kafka-svc-payments" label="consumes orders.created" codeviz_id="e-queue-kafka-svc-payments" codeviz_kind="async" evidence="events.go:18">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;" edge="1" parent="1" source="queue-kafka" target="svc-payments">
+            <mxGeometry relative="1" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="e-svc-payments-db-postgresql" label="Payment" codeviz_id="e-svc-payments-db-postgresql" codeviz_kind="data" evidence="go.mod:9, handlers.go:28, handlers.go:46, handlers.go:53, handlers.go:55">
           <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=none;" edge="1" parent="1" source="svc-payments" target="db-postgresql">
             <mxGeometry relative="1" as="geometry"/>
           </mxCell>
         </object>
-        <object id="e-svc-payments-ext-stripe" label="" codeviz_id="e-svc-payments-ext-stripe" codeviz_kind="sync" evidence="go.mod:8">
+        <object id="e-svc-payments-ext-stripe" label="" codeviz_id="e-svc-payments-ext-stripe" codeviz_kind="sync" evidence="go.mod:8, handlers.go:40, handlers.go:54">
           <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="svc-payments" target="ext-stripe">
             <mxGeometry relative="1" as="geometry"/>
           </mxCell>
         </object>
-        <object id="e-svc-payments-queue-kafka" label="" codeviz_id="e-svc-payments-queue-kafka" codeviz_kind="async" evidence="go.mod:6">
+        <object id="e-svc-payments-queue-kafka" label="publishes payments.created, payments.re…" codeviz_id="e-svc-payments-queue-kafka" codeviz_kind="async" evidence="go.mod:6, handlers.go:47, handlers.go:56">
           <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;" edge="1" parent="1" source="svc-payments" target="queue-kafka">
             <mxGeometry relative="1" as="geometry"/>
           </mxCell>

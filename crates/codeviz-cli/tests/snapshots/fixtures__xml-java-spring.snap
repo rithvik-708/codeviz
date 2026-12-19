@@ -13,22 +13,27 @@ expression: xml
             <mxGeometry x="552" y="40" width="120" height="80" as="geometry"/>
           </mxCell>
         </object>
-        <object id="queue-kafka" label="Kafka" tooltip="pom.xml:23" codeviz_id="queue-kafka" codeviz_kind="queue" codeviz_auto_pos="296,48" evidence="pom.xml:23">
+        <object id="queue-kafka" label="Kafka" tooltip="pom.xml:23" codeviz_id="queue-kafka" codeviz_kind="queue" codeviz_auto_pos="296,48" evidence="pom.xml:23, src/main/java/com/acme/orders/OrdersController.java:29, src/main/java/com/acme/orders/OrdersController.java:38, src/main/java/com/acme/orders/PaymentListener.java:14">
           <mxCell style="shape=cylinder3;direction=south;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
             <mxGeometry x="296" y="48" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="svc-orders" label="orders&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Spring Boot · Spring Data JPA&lt;/span&gt;" tooltip="Spring Boot · Spring Data JPA · ./ · pom.xml:5" codeviz_id="svc-orders" codeviz_kind="service" codeviz_auto_pos="40,48" evidence="pom.xml:5, pom.xml:10">
+        <object id="svc-orders" label="orders&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Spring Boot · Spring Data JPA&lt;/span&gt;" tooltip="Spring Boot · Spring Data JPA · ./ · pom.xml:5 · 3 routes · auth: Spring Security" codeviz_id="svc-orders" codeviz_kind="service" codeviz_auto_pos="40,48" evidence="pom.xml:5, pom.xml:10">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
             <mxGeometry x="40" y="48" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="e-svc-orders-db-postgresql" label="" codeviz_id="e-svc-orders-db-postgresql" codeviz_kind="data" evidence="pom.xml:18">
+        <object id="e-queue-kafka-svc-orders" label="consumes payments.created" codeviz_id="e-queue-kafka-svc-orders" codeviz_kind="async" evidence="src/main/java/com/acme/orders/PaymentListener.java:14">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;" edge="1" parent="1" source="queue-kafka" target="svc-orders">
+            <mxGeometry relative="1" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="e-svc-orders-db-postgresql" label="Order" codeviz_id="e-svc-orders-db-postgresql" codeviz_kind="data" evidence="pom.xml:18, src/main/java/com/acme/orders/OrderRepository.java:5, src/main/java/com/acme/orders/OrdersController.java:22, src/main/java/com/acme/orders/OrdersController.java:28, src/main/java/com/acme/orders/OrdersController.java:37, src/main/java/com/acme/orders/PaymentListener.java:16, src/main/java/com/acme/orders/PaymentListener.java:18">
           <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=none;" edge="1" parent="1" source="svc-orders" target="db-postgresql">
             <mxGeometry relative="1" as="geometry"/>
           </mxCell>
         </object>
-        <object id="e-svc-orders-queue-kafka" label="" codeviz_id="e-svc-orders-queue-kafka" codeviz_kind="async" evidence="pom.xml:23">
+        <object id="e-svc-orders-queue-kafka" label="publishes orders.cancelled, orders.crea…" codeviz_id="e-svc-orders-queue-kafka" codeviz_kind="async" evidence="pom.xml:23, src/main/java/com/acme/orders/OrdersController.java:29, src/main/java/com/acme/orders/OrdersController.java:38">
           <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;" edge="1" parent="1" source="svc-orders" target="queue-kafka">
             <mxGeometry relative="1" as="geometry"/>
           </mxCell>

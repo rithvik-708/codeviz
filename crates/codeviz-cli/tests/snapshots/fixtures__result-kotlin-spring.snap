@@ -1,0 +1,15 @@
+---
+source: crates/codeviz-cli/tests/fixtures.rs
+expression: result
+---
+{
+  "assumptions": [],
+  "edges": 3,
+  "inferred_edges": 0,
+  "nodes": 3,
+  "output": "<out>",
+  "run_id": "f3042f605eabc769",
+  "status": "done",
+  "synthesis": "facts-only",
+  "title": "kotlin-spring — system"
+}

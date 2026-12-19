@@ -17,6 +17,8 @@ use crate::catalog::{
 };
 use crate::detectors::compose::compose_scope;
 use crate::detectors::env::HostRef;
+use crate::detectors::k8s::k8s_scope;
+use crate::detectors::terraform::TF_SCOPE;
 use crate::detectors::unit_detail;
 
 /// At most this many questions are asked per run.
@@ -305,6 +307,93 @@ impl<'a> Builder<'a> {
             }
             self.push_unit(u);
         }
+        self.collect_k8s();
+    }
+
+    /// Kubernetes workloads: the unit or component of the same name (or
+    /// running the same image) when there is one, so a service deployed with
+    /// compose and Kubernetes is one node; else a new unit or component.
+    fn collect_k8s(&mut self) {
+        let mut workloads: BTreeMap<String, Vec<usize>> = BTreeMap::new();
+        for (i, s) in self.unit_signals() {
+            if let Some(name) = s.scope.as_deref().and_then(|x| x.strip_prefix("k8s:")) {
+                workloads.entry(name.to_string()).or_default().push(i);
+            }
+        }
+        for (name, idxs) in workloads {
+            let scope = k8s_scope(&name);
+            let first = idxs[0];
+            let ev: Vec<FactId> = idxs
+                .iter()
+                .flat_map(|i| self.fact_ids[*i].clone())
+                .collect();
+            let image = self.signals[first]
+                .detail
+                .as_deref()
+                .and_then(|d| d.strip_prefix(unit_detail::IMAGE_PREFIX))
+                .unwrap_or("")
+                .to_string();
+            // By name only: two workloads may run one image with different
+            // arguments (an api and its worker), and stay two units.
+            let same = |n: &str| n.eq_ignore_ascii_case(&name) || slug(n) == slug(&name);
+            let unit = self.units.iter().position(|u| same(&u.name));
+            if let Some(u) = unit {
+                self.units[u].evidence.extend(ev);
+                self.scope_targets
+                    .entry(scope)
+                    .or_default()
+                    .push(Target::Unit(u));
+                continue;
+            }
+            if let Some(c) = self.comps.iter().position(|c| same(&c.name)) {
+                self.comps[c].evidence.extend(ev);
+                self.scope_targets
+                    .entry(scope)
+                    .or_default()
+                    .push(Target::Comp(c));
+                continue;
+            }
+            match classify_image(&image) {
+                ImageClass::Component(kind, tech) => {
+                    let (_, tag) = split_image(&image);
+                    let id = self.ids.alloc(&slug(&name));
+                    self.comps.push(CompB {
+                        id,
+                        name: name.clone(),
+                        kind,
+                        tech: tech.to_string(),
+                        version: tag.as_deref().and_then(tag_version),
+                        compose_file: None,
+                        evidence: ev,
+                        max_confidence: 1.0,
+                        origins: vec![],
+                    });
+                    let idx = self.comps.len() - 1;
+                    self.scope_targets
+                        .entry(scope)
+                        .or_default()
+                        .push(Target::Comp(idx));
+                }
+                ImageClass::Helper => self.helpers.push(name),
+                class => {
+                    let u = UnitB {
+                        name: name.clone(),
+                        image: (!image.is_empty()).then(|| image.clone()),
+                        gateway: match class {
+                            ImageClass::Gateway(t) => Some(t.to_string()),
+                            _ => None,
+                        },
+                        evidence: ev,
+                        ..UnitB::default()
+                    };
+                    let idx = self.push_unit(u);
+                    self.scope_targets
+                        .entry(scope)
+                        .or_default()
+                        .push(Target::Unit(idx));
+                }
+            }
+        }
     }
 
     fn push_unit(&mut self, mut u: UnitB) -> usize {
@@ -318,6 +407,10 @@ impl<'a> Builder<'a> {
         let Some(scope) = scope else {
             return vec![];
         };
+        // Infrastructure declares components, not who uses them.
+        if scope == TF_SCOPE {
+            return vec![];
+        }
         if let Some(ts) = self.scope_targets.get(scope) {
             return ts
                 .iter()
@@ -514,6 +607,12 @@ impl<'a> Builder<'a> {
             .iter()
             .filter(|(k, _)| compose_parts(k).is_some_and(|(_, s)| s == service))
             .find_map(|(_, t)| t.first().copied())
+            // A Kubernetes workload of that name (its Service usually shares it).
+            .or_else(|| {
+                self.scope_targets
+                    .get(&k8s_scope(service))
+                    .and_then(|t| t.first().copied())
+            })
     }
 
     fn resolve_links(&mut self) {
@@ -915,6 +1014,25 @@ mod tests {
         assert_eq!(p.components[0].version.as_deref(), Some("16"));
         assert_eq!(p.links.len(), 1);
         assert_eq!(p.links[0].via, vec![LinkVia::DependsOn, LinkVia::Package]);
+    }
+
+    #[test]
+    fn k8s_workloads_on_one_image_stay_two_units() {
+        let deploy = |name: &str, args: &str| {
+            format!(
+                "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: {name}\nspec:\n  template:\n    spec:\n      containers:\n        - name: {name}\n          image: ghcr.io/acme/shop:1.4\n          args: [{args}]\n"
+            )
+        };
+        let p = profile(&[
+            (
+                "docker-compose.yml",
+                "services:\n  api:\n    image: ghcr.io/acme/shop:1.4\n",
+            ),
+            ("k8s/api.yaml", &deploy("api", "serve")),
+            ("k8s/worker.yaml", &deploy("worker", "work")),
+        ]);
+        let units: Vec<&str> = p.units.iter().map(|u| u.name.as_str()).collect();
+        assert_eq!(units, vec!["api", "worker"]);
     }
 
     #[test]

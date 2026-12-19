@@ -7,9 +7,13 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 const FIXTURES: &[&str] = &[
+    "compose-k8s",
     "compose-multi",
+    "go-echo",
     "go-gin",
+    "go-grpc",
     "java-spring",
+    "kotlin-spring",
     "node-express",
     "python-django",
     "python-fastapi",
@@ -26,6 +30,11 @@ const FIXTURES: &[&str] = &[
 /// Workflow snapshots: (fixture, flow).
 const FLOWS: &[(&str, &str)] = &[
     ("compose-multi", "orders"),
+    ("go-echo", "orders"),
+    ("go-gin", "payments"),
+    ("go-grpc", "inventory"),
+    ("java-spring", "orders"),
+    ("kotlin-spring", "invoices"),
     ("node-express", "events"),
     ("ts-fullstack", "cart"),
     ("ts-fullstack", "login"),
@@ -281,8 +290,19 @@ fn workflow_errors_name_what_was_found() {
         "{}",
         String::from_utf8_lossy(&bad.stderr)
     );
-    // No extractor for Go yet: nothing to trace.
-    let none = run("go-gin", &[]);
+    // A repo with manifests but no routes or screens: nothing to trace.
+    let bare = tempfile::tempdir().unwrap();
+    std::fs::write(
+        bare.path().join("docker-compose.yml"),
+        "services:\n  db:\n    image: postgres:16\n",
+    )
+    .unwrap();
+    let none = cmd(&test_cache())
+        .args(["workflow", bare.path().to_str().unwrap()])
+        .args(["--no-llm", "--no-open", "--non-interactive", "--out"])
+        .arg(tmp.path().join("y.drawio"))
+        .output()
+        .unwrap();
     assert!(!none.status.success());
     assert!(String::from_utf8_lossy(&none.stderr).contains("no user flows found"));
     let unfocused = run("ts-fullstack", &["--focus", "billing"]);

@@ -1,0 +1,17 @@
+---
+source: crates/codeviz-cli/tests/fixtures.rs
+expression: result
+---
+{
+  "assumptions": [
+    "Drew Database for orders: code at orders.go:27 uses SQL, but no config file names the store."
+  ],
+  "edges": 2,
+  "inferred_edges": 0,
+  "nodes": 3,
+  "output": "<out>",
+  "run_id": "937920ac97e15689",
+  "status": "done",
+  "synthesis": "facts-only",
+  "title": "go-echo — system"
+}

@@ -371,8 +371,7 @@ fn run_system(cfg: &RunConfig, stages: &Stages<'_>) -> Result<RunResult, CoreErr
     )
 }
 
-/// The question asked when several flows were found and `--flow` was not given.
-pub const FLOW_QUESTION: &str = "flow";
+pub use crate::clarify::FLOW_QUESTION;
 
 fn flow_question(flows: &[workflow::Flow]) -> Question {
     Question {
@@ -407,14 +406,7 @@ fn run_workflow(cfg: &RunConfig, stages: &Stages<'_>) -> Result<RunResult, CoreE
     let flows = app.candidates(cfg.focus.as_deref());
     let summaries: Vec<workflow::FlowSummary> = flows.iter().map(|f| f.summary.clone()).collect();
     if flows.is_empty() {
-        let scope = cfg
-            .focus
-            .as_deref()
-            .map(|f| format!(" matching --focus `{f}`"))
-            .unwrap_or_default();
-        return Err(CoreError::Unsupported(format!(
-            "no user flows found{scope}: no screens (pages, React Router routes) with actions or API calls, and no API routes. `codeviz system` draws the architecture"
-        )));
+        return Err(no_flows(cfg));
     }
 
     // Which flow: --flow, else the only one, else ask (one question).
@@ -540,13 +532,7 @@ fn run_workflow(cfg: &RunConfig, stages: &Stages<'_>) -> Result<RunResult, CoreE
         ));
     }
 
-    let out = cfg.out.clone().unwrap_or_else(|| {
-        cfg.root.join(cfg.config.output_dir()).join(format!(
-            "workflow-{}.{}",
-            flow.name(),
-            stages.renderer.extension()
-        ))
-    });
+    let out = workflow_output(cfg, stages, flow.name());
     finish(
         cfg,
         stages,
@@ -565,6 +551,26 @@ fn run_workflow(cfg: &RunConfig, stages: &Stages<'_>) -> Result<RunResult, CoreE
             flow: Some(flow.name().to_string()),
         },
     )
+}
+
+pub(crate) fn no_flows(cfg: &RunConfig) -> CoreError {
+    let scope = cfg
+        .focus
+        .as_deref()
+        .map(|f| format!(" matching --focus `{f}`"))
+        .unwrap_or_default();
+    CoreError::Unsupported(format!(
+        "no user flows found{scope}: no screens (pages, React Router routes) with actions or API calls, and no API routes. `codeviz system` draws the architecture"
+    ))
+}
+
+/// Where a workflow diagram goes: `--out`, else `workflow-<flow>.drawio`.
+pub(crate) fn workflow_output(cfg: &RunConfig, stages: &Stages<'_>, flow: &str) -> PathBuf {
+    cfg.out.clone().unwrap_or_else(|| {
+        cfg.root
+            .join(cfg.config.output_dir())
+            .join(format!("workflow-{flow}.{}", stages.renderer.extension()))
+    })
 }
 
 /// The outcome of synthesis (with any model-raised questions answered).
@@ -696,22 +702,22 @@ fn model_round(
 }
 
 /// Everything needed to validate, lay out, render and write a diagram.
-struct Finished<'a> {
-    run_id: String,
-    diagram: Diagram,
-    answered: Vec<Answered>,
-    check_profile: Option<&'a StackProfile>,
-    out: PathBuf,
+pub(crate) struct Finished<'a> {
+    pub(crate) run_id: String,
+    pub(crate) diagram: Diagram,
+    pub(crate) answered: Vec<Answered>,
+    pub(crate) check_profile: Option<&'a StackProfile>,
+    pub(crate) out: PathBuf,
     /// Answers given during the run, saved once the file is written.
-    given: BTreeMap<String, AnswerValue>,
-    synthesis: String,
-    cached: bool,
-    warnings: Vec<String>,
-    flows: Vec<workflow::FlowSummary>,
-    flow: Option<String>,
+    pub(crate) given: BTreeMap<String, AnswerValue>,
+    pub(crate) synthesis: String,
+    pub(crate) cached: bool,
+    pub(crate) warnings: Vec<String>,
+    pub(crate) flows: Vec<workflow::FlowSummary>,
+    pub(crate) flow: Option<String>,
 }
 
-fn finish(
+pub(crate) fn finish(
     cfg: &RunConfig,
     stages: &Stages<'_>,
     analysis: &Analysis,
@@ -806,7 +812,7 @@ fn asked_count(
 /// Rename nodes per `codeviz.toml` `[names]`. A key is a node id or a
 /// detected name; detected names are looked up on the draft built without
 /// overrides (`detected`), whose ids the model reuses.
-fn apply_names(
+pub(crate) fn apply_names(
     d: &mut Diagram,
     detected: &Diagram,
     names: &std::collections::BTreeMap<String, String>,
@@ -831,7 +837,7 @@ fn apply_names(
 }
 
 /// Record each defaulted answer on the legend, as the facts-only path does.
-fn add_default_notes(d: &mut Diagram, answered: &[Answered]) {
+pub(crate) fn add_default_notes(d: &mut Diagram, answered: &[Answered]) {
     for a in answered
         .iter()
         .filter(|a| a.source == AnswerSource::Default)

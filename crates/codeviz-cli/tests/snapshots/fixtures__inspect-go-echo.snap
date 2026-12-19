@@ -1,0 +1,478 @@
+---
+source: crates/codeviz-cli/tests/fixtures.rs
+expression: v
+---
+{
+  "fact_counts": {
+    "call": 1,
+    "data": 3,
+    "function": 6,
+    "route": 3,
+    "stack.cache": 1,
+    "stack.framework": 2,
+    "stack.language": 1,
+    "stack.unit": 1
+  },
+  "facts": {
+    "facts": [
+      {
+        "id": "fa2c6bd12f95",
+        "kind": {
+          "detail": "app",
+          "signal": "unit",
+          "type": "stack",
+          "value": "orders"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "go.mod",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "fa62b3a6d32f",
+        "kind": {
+          "signal": "language",
+          "type": "stack",
+          "value": "Go"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "go.mod",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "f8661b24708e",
+        "kind": {
+          "detail": "github.com/labstack/echo/v4",
+          "signal": "framework",
+          "type": "stack",
+          "value": "Echo"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "go.mod",
+          "line_end": 6,
+          "line_start": 6
+        }
+      },
+      {
+        "id": "f76eedee8b15",
+        "kind": {
+          "detail": "github.com/redis/go-redis/v9",
+          "signal": "cache",
+          "type": "stack",
+          "value": "Redis"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "go.mod",
+          "line_end": 7,
+          "line_start": 7
+        }
+      },
+      {
+        "id": "f53b4dbe5cc6",
+        "kind": {
+          "detail": "google.golang.org/grpc",
+          "signal": "framework",
+          "type": "stack",
+          "value": "gRPC"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "go.mod",
+          "line_end": 8,
+          "line_start": 8
+        }
+      },
+      {
+        "id": "f741a6f3b1ae",
+        "kind": {
+          "calls": [
+            {
+              "module": ".",
+              "name": "dialInventory"
+            }
+          ],
+          "effects": [
+            "f6ce7f4ddd1a"
+          ],
+          "name": "main",
+          "type": "function"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "main.go",
+          "line_end": 12,
+          "line_start": 12
+        }
+      },
+      {
+        "id": "f6ce7f4ddd1a",
+        "kind": {
+          "op": "use",
+          "store": "Redis",
+          "type": "data_access"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "main.go",
+          "line_end": 14,
+          "line_start": 14
+        }
+      },
+      {
+        "id": "f5a2c61e942c",
+        "kind": {
+          "calls": [
+            {
+              "module": ".",
+              "name": "getOrder"
+            }
+          ],
+          "route": "f765c2852632",
+          "type": "function"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "main.go",
+          "line_end": 19,
+          "line_start": 19
+        }
+      },
+      {
+        "id": "f765c2852632",
+        "kind": {
+          "framework": "Echo",
+          "handler": "s.getOrder",
+          "method": "GET",
+          "path": "/api/orders/:id",
+          "pattern": "/api/orders/{}",
+          "type": "route"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "main.go",
+          "line_end": 19,
+          "line_start": 19
+        }
+      },
+      {
+        "id": "f21a0effbff2",
+        "kind": {
+          "framework": "Echo",
+          "handler": "s.placeOrder",
+          "method": "POST",
+          "path": "/api/orders",
+          "pattern": "/api/orders",
+          "type": "route"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "main.go",
+          "line_end": 20,
+          "line_start": 20
+        }
+      },
+      {
+        "id": "f2afd6f3ced8",
+        "kind": {
+          "calls": [
+            {
+              "module": ".",
+              "name": "placeOrder"
+            }
+          ],
+          "route": "f21a0effbff2",
+          "type": "function"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "main.go",
+          "line_end": 20,
+          "line_start": 20
+        }
+      },
+      {
+        "id": "f557bb879926",
+        "kind": {
+          "framework": "Echo",
+          "method": "GET",
+          "path": "/healthz",
+          "pattern": "/healthz",
+          "type": "route"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "main.go",
+          "line_end": 21,
+          "line_start": 21
+        }
+      },
+      {
+        "id": "feda1dd89cc2",
+        "kind": {
+          "effects": [
+            "f66a2a8fa698"
+          ],
+          "name": "dialInventory",
+          "type": "function"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "orders.go",
+          "line_end": 20,
+          "line_start": 20
+        }
+      },
+      {
+        "id": "f66a2a8fa698",
+        "kind": {
+          "client": "grpc-go",
+          "protocol": "grpc",
+          "target": "inventory:50051",
+          "type": "outbound_call"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "orders.go",
+          "line_end": 21,
+          "line_start": 21
+        }
+      },
+      {
+        "id": "fba5432fde1a",
+        "kind": {
+          "effects": [
+            "f21941202b55"
+          ],
+          "name": "getOrder",
+          "type": "function"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "orders.go",
+          "line_end": 25,
+          "line_start": 25
+        }
+      },
+      {
+        "id": "f21941202b55",
+        "kind": {
+          "entity": "orders",
+          "op": "read",
+          "store": "SQL",
+          "type": "data_access"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "orders.go",
+          "line_end": 27,
+          "line_start": 27
+        }
+      },
+      {
+        "id": "f72bef22a4e1",
+        "kind": {
+          "effects": [
+            "fa3505a78f58"
+          ],
+          "name": "placeOrder",
+          "type": "function"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "orders.go",
+          "line_end": 34,
+          "line_start": 34
+        }
+      },
+      {
+        "id": "fa3505a78f58",
+        "kind": {
+          "entity": "orders",
+          "op": "write",
+          "store": "SQL",
+          "type": "data_access"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "orders.go",
+          "line_end": 36,
+          "line_start": 36
+        }
+      }
+    ]
+  },
+  "flows": [
+    {
+      "actions": 0,
+      "calls": 4,
+      "entry": "/api/orders",
+      "name": "orders",
+      "screens": 0
+    }
+  ],
+  "profile": {
+    "assumptions": [
+      "Drew Database for orders: code at orders.go:27 uses SQL, but no config file names the store."
+    ],
+    "components": [
+      {
+        "evidence": [
+          "f21941202b55"
+        ],
+        "id": "database",
+        "kind": "database",
+        "name": "Database",
+        "tech": "SQL"
+      },
+      {
+        "evidence": [
+          "f76eedee8b15"
+        ],
+        "id": "redis",
+        "kind": "cache",
+        "name": "Redis",
+        "tech": "Redis"
+      }
+    ],
+    "links": [
+      {
+        "evidence": [
+          "f21941202b55",
+          "fa3505a78f58"
+        ],
+        "from": "orders",
+        "label": "orders",
+        "to": "database",
+        "via": [
+          "code"
+        ]
+      },
+      {
+        "evidence": [
+          "f76eedee8b15",
+          "f6ce7f4ddd1a"
+        ],
+        "from": "orders",
+        "to": "redis",
+        "via": [
+          "package",
+          "code"
+        ]
+      }
+    ],
+    "questions": [],
+    "signals": [
+      {
+        "confidence": 0.9,
+        "detail": "app",
+        "evidence": [
+          {
+            "file": "go.mod",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "unit",
+        "scope": "dir:",
+        "value": "orders"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "go.mod",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "language",
+        "scope": "dir:",
+        "value": "Go"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "github.com/labstack/echo/v4",
+        "evidence": [
+          {
+            "file": "go.mod",
+            "line_end": 6,
+            "line_start": 6
+          }
+        ],
+        "kind": "framework",
+        "scope": "dir:",
+        "value": "Echo"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "github.com/redis/go-redis/v9",
+        "evidence": [
+          {
+            "file": "go.mod",
+            "line_end": 7,
+            "line_start": 7
+          }
+        ],
+        "kind": "cache",
+        "scope": "dir:",
+        "value": "Redis"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "google.golang.org/grpc",
+        "evidence": [
+          {
+            "file": "go.mod",
+            "line_end": 8,
+            "line_start": 8
+          }
+        ],
+        "kind": "framework",
+        "scope": "dir:",
+        "value": "gRPC"
+      }
+    ],
+    "units": [
+      {
+        "evidence": [
+          "fa2c6bd12f95",
+          "f8661b24708e",
+          "f53b4dbe5cc6"
+        ],
+        "frameworks": [
+          "Echo",
+          "gRPC"
+        ],
+        "id": "orders",
+        "kind": "service",
+        "languages": [
+          "Go"
+        ],
+        "name": "orders",
+        "path": ""
+      }
+    ]
+  },
+  "repo": {
+    "files": 3,
+    "languages": {
+      "Go": 2
+    },
+    "name": "go-echo",
+    "unit_roots": [
+      {
+        "manifests": [
+          "go.mod"
+        ],
+        "path": ""
+      }
+    ]
+  }
+}

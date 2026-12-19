@@ -104,6 +104,16 @@ pub fn parse_gradle(text: &str) -> (Vec<(String, u32)>, Option<u32>) {
     (deps, spring_plugin)
 }
 
+/// `rootProject.name = "billing"` in a Gradle settings file.
+fn root_project_name(settings: &str) -> Option<String> {
+    settings.lines().find_map(|l| {
+        let rest = l.trim().strip_prefix("rootProject.name")?;
+        let v = rest.trim_start().strip_prefix('=')?.trim();
+        let v = v.trim_matches(|c| c == '"' || c == '\'');
+        (!v.is_empty()).then(|| v.to_string())
+    })
+}
+
 fn kotlin_dir(index: &RepoIndex, dir: &str) -> bool {
     let prefix = join(dir, "src/main/kotlin/");
     index.files.iter().any(|f| f.path.starts_with(&prefix))
@@ -176,14 +186,14 @@ impl Detector for JvmDetector {
                     .next();
                 let multi =
                     settings.as_deref().is_some_and(|s| s.contains("include")) && deps.is_empty();
+                let name = settings
+                    .as_deref()
+                    .and_then(root_project_name)
+                    .unwrap_or_else(|| dir_name(dir, &index.name));
                 out.push(
-                    Signal::new(
-                        SignalKind::Unit,
-                        dir_name(dir, &index.name),
-                        Span::line(&f.path, 1),
-                    )
-                    .detail(if multi { unit_detail::WORKSPACE } else { entry })
-                    .scope(&scope),
+                    Signal::new(SignalKind::Unit, name, Span::line(&f.path, 1))
+                        .detail(if multi { unit_detail::WORKSPACE } else { entry })
+                        .scope(&scope),
                 );
                 out.push(language_signal(lang, &f.path, &scope));
                 let mut has_boot_web = false;

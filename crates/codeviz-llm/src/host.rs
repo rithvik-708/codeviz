@@ -20,7 +20,7 @@ impl LlmProvider for HostProvider {
         _req: StructuredRequest,
     ) -> Result<serde_json::Value, LlmError> {
         Err(LlmError::Unavailable(
-            "host mode works through the MCP server (`codeviz mcp`), where the host agent writes the graph; from the CLI, pick another provider or use --no-llm"
+            "host mode works through the MCP server (`codeviz mcp`): the host agent calls codeviz_extract, writes the graph, and passes it to codeviz_render. From the CLI, pick another provider or use --no-llm"
                 .into(),
         ))
     }

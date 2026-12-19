@@ -185,8 +185,9 @@ fn quote(errors: &[String]) -> String {
     s
 }
 
-/// Parse, normalize and validate one model response.
-fn check(
+/// Parse, normalize and validate one model response (or a host agent's
+/// diagram), with the draft's focus applied.
+pub fn check(
     value: &serde_json::Value,
     ctx: &SynthContext<'_>,
     profile: Option<&StackProfile>,

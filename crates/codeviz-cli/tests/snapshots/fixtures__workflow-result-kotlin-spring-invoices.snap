@@ -1,0 +1,25 @@
+---
+source: crates/codeviz-cli/tests/fixtures.rs
+expression: result
+---
+{
+  "assumptions": [],
+  "edges": 8,
+  "flow": "invoices",
+  "flows": [
+    {
+      "actions": 0,
+      "calls": 6,
+      "entry": "/api/invoices",
+      "name": "invoices",
+      "screens": 0
+    }
+  ],
+  "inferred_edges": 0,
+  "nodes": 7,
+  "output": "<out>",
+  "run_id": "3cc0d20e033dca21",
+  "status": "done",
+  "synthesis": "facts-only",
+  "title": "kotlin-spring — invoices flow"
+}

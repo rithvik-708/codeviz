@@ -1,0 +1,25 @@
+---
+source: crates/codeviz-cli/tests/fixtures.rs
+expression: result
+---
+{
+  "assumptions": [],
+  "edges": 12,
+  "flow": "orders",
+  "flows": [
+    {
+      "actions": 0,
+      "calls": 9,
+      "entry": "/api/orders",
+      "name": "orders",
+      "screens": 0
+    }
+  ],
+  "inferred_edges": 0,
+  "nodes": 8,
+  "output": "<out>",
+  "run_id": "85ce28150f90a587",
+  "status": "done",
+  "synthesis": "facts-only",
+  "title": "java-spring — orders flow"
+}

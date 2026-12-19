@@ -1,13 +1,12 @@
 ---
 source: crates/codeviz-cli/tests/fixtures.rs
-assertion_line: 134
 expression: v
 ---
 {
   "fact_counts": {
     "auth": 2,
     "data": 3,
-    "function": 2,
+    "function": 5,
     "mount": 2,
     "route": 3,
     "stack.datastore": 1,
@@ -35,6 +34,44 @@ expression: v
         }
       },
       {
+        "id": "fbf913dd9260",
+        "kind": {
+          "calls": [
+            {
+              "module": ".views",
+              "name": "InvoiceViewSet"
+            }
+          ],
+          "route": "fa0790825df0",
+          "type": "function"
+        },
+        "scope": "unit:python-django",
+        "span": {
+          "file": "orders/urls.py",
+          "line_end": 7,
+          "line_start": 7
+        }
+      },
+      {
+        "id": "f0652ce5400f",
+        "kind": {
+          "calls": [
+            {
+              "module": ".views",
+              "name": "order_list"
+            }
+          ],
+          "route": "f43ef888399a",
+          "type": "function"
+        },
+        "scope": "unit:python-django",
+        "span": {
+          "file": "orders/urls.py",
+          "line_end": 10,
+          "line_start": 10
+        }
+      },
+      {
         "id": "f43ef888399a",
         "kind": {
           "framework": "Django",
@@ -49,6 +86,25 @@ expression: v
           "file": "orders/urls.py",
           "line_end": 10,
           "line_start": 10
+        }
+      },
+      {
+        "id": "f3b8a6e71231",
+        "kind": {
+          "calls": [
+            {
+              "module": ".views",
+              "name": "order_detail"
+            }
+          ],
+          "route": "f680c508aaa7",
+          "type": "function"
+        },
+        "scope": "unit:python-django",
+        "span": {
+          "file": "orders/urls.py",
+          "line_end": 11,
+          "line_start": 11
         }
       },
       {
@@ -269,7 +325,7 @@ expression: v
   "flows": [
     {
       "actions": 0,
-      "calls": 2,
+      "calls": 4,
       "entry": "/api/orders/",
       "name": "orders",
       "screens": 0

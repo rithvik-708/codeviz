@@ -1,0 +1,1136 @@
+---
+source: crates/codeviz-cli/tests/fixtures.rs
+expression: v
+---
+{
+  "fact_counts": {
+    "data": 2,
+    "function": 2,
+    "route": 1,
+    "stack.cache": 1,
+    "stack.datastore": 2,
+    "stack.depends_on": 2,
+    "stack.env_host": 4,
+    "stack.external_service": 1,
+    "stack.framework": 1,
+    "stack.image": 6,
+    "stack.language": 1,
+    "stack.port": 3,
+    "stack.queue": 1,
+    "stack.unit": 8
+  },
+  "facts": {
+    "facts": [
+      {
+        "id": "f7435a359e9d",
+        "kind": {
+          "detail": "dockerfile",
+          "signal": "unit",
+          "type": "stack",
+          "value": "api"
+        },
+        "scope": "dir:api",
+        "span": {
+          "file": "api/Dockerfile",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "fa827df77ddf",
+        "kind": {
+          "detail": "base",
+          "signal": "image",
+          "type": "stack",
+          "value": "python:3.12-slim"
+        },
+        "scope": "dir:api",
+        "span": {
+          "file": "api/Dockerfile",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "f562dccd730d",
+        "kind": {
+          "op": "use",
+          "store": "Redis",
+          "type": "data_access"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/main.py",
+          "line_end": 9,
+          "line_start": 9
+        }
+      },
+      {
+        "id": "f7fcc3b22b33",
+        "kind": {
+          "effects": [
+            "f562dccd730d",
+            "fe014cb14909"
+          ],
+          "route": "fc667a8bfd0c",
+          "type": "function"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/main.py",
+          "line_end": 12,
+          "line_start": 12
+        }
+      },
+      {
+        "id": "fc667a8bfd0c",
+        "kind": {
+          "framework": "FastAPI",
+          "handler": "get_product",
+          "method": "GET",
+          "path": "/products/{product_id}",
+          "pattern": "/products/{}",
+          "type": "route"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/main.py",
+          "line_end": 12,
+          "line_start": 12
+        }
+      },
+      {
+        "id": "f9036ad36f75",
+        "kind": {
+          "effects": [
+            "f562dccd730d",
+            "fe014cb14909"
+          ],
+          "name": "get_product",
+          "type": "function"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/main.py",
+          "line_end": 13,
+          "line_start": 13
+        }
+      },
+      {
+        "id": "fe014cb14909",
+        "kind": {
+          "entity": "products",
+          "op": "read",
+          "store": "SQL",
+          "type": "data_access"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/main.py",
+          "line_end": 17,
+          "line_start": 17
+        }
+      },
+      {
+        "id": "f005e29892b1",
+        "kind": {
+          "detail": "fastapi",
+          "signal": "framework",
+          "type": "stack",
+          "value": "FastAPI"
+        },
+        "scope": "dir:api",
+        "span": {
+          "file": "api/requirements.txt",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "f4d047c37343",
+        "kind": {
+          "signal": "language",
+          "type": "stack",
+          "value": "Python"
+        },
+        "scope": "dir:api",
+        "span": {
+          "file": "api/requirements.txt",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "f8554449bc7b",
+        "kind": {
+          "detail": "app",
+          "signal": "unit",
+          "type": "stack",
+          "value": "api"
+        },
+        "scope": "dir:api",
+        "span": {
+          "file": "api/requirements.txt",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "f55929f7ad26",
+        "kind": {
+          "detail": "psycopg",
+          "signal": "datastore",
+          "type": "stack",
+          "value": "PostgreSQL"
+        },
+        "scope": "dir:api",
+        "span": {
+          "file": "api/requirements.txt",
+          "line_end": 3,
+          "line_start": 3
+        }
+      },
+      {
+        "id": "fe646e27d728",
+        "kind": {
+          "detail": "redis",
+          "signal": "cache",
+          "type": "stack",
+          "value": "Redis"
+        },
+        "scope": "dir:api",
+        "span": {
+          "file": "api/requirements.txt",
+          "line_end": 4,
+          "line_start": 4
+        }
+      },
+      {
+        "id": "f551472eba66",
+        "kind": {
+          "detail": "build:api",
+          "signal": "unit",
+          "type": "stack",
+          "value": "api"
+        },
+        "scope": "compose:api",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 2,
+          "line_start": 2
+        }
+      },
+      {
+        "id": "f25d3903d3ce",
+        "kind": {
+          "signal": "port",
+          "type": "stack",
+          "value": "8000:8000"
+        },
+        "scope": "compose:api",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 5,
+          "line_start": 5
+        }
+      },
+      {
+        "id": "ff1e2553e0fe",
+        "kind": {
+          "detail": "DATABASE_URL",
+          "signal": "env_host",
+          "type": "stack",
+          "value": "postgres://postgres"
+        },
+        "scope": "compose:api",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 7,
+          "line_start": 7
+        }
+      },
+      {
+        "id": "ffdef638eda2",
+        "kind": {
+          "detail": "REDIS_URL",
+          "signal": "env_host",
+          "type": "stack",
+          "value": "redis://redis"
+        },
+        "scope": "compose:api",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 8,
+          "line_start": 8
+        }
+      },
+      {
+        "id": "f8480c037b6a",
+        "kind": {
+          "signal": "depends_on",
+          "type": "stack",
+          "value": "postgres"
+        },
+        "scope": "compose:api",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 10,
+          "line_start": 10
+        }
+      },
+      {
+        "id": "fe6d2b57918b",
+        "kind": {
+          "signal": "depends_on",
+          "type": "stack",
+          "value": "redis"
+        },
+        "scope": "compose:api",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 11,
+          "line_start": 11
+        }
+      },
+      {
+        "id": "f15751fb9b09",
+        "kind": {
+          "detail": "image:postgres:16",
+          "signal": "unit",
+          "type": "stack",
+          "value": "postgres"
+        },
+        "scope": "compose:postgres",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 12,
+          "line_start": 12
+        }
+      },
+      {
+        "id": "f4c825ebf473",
+        "kind": {
+          "signal": "image",
+          "type": "stack",
+          "value": "postgres:16"
+        },
+        "scope": "compose:postgres",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 13,
+          "line_start": 13
+        }
+      },
+      {
+        "id": "f40ae44f708c",
+        "kind": {
+          "detail": "image:redis:7",
+          "signal": "unit",
+          "type": "stack",
+          "value": "redis"
+        },
+        "scope": "compose:redis",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 14,
+          "line_start": 14
+        }
+      },
+      {
+        "id": "f887504b8007",
+        "kind": {
+          "signal": "image",
+          "type": "stack",
+          "value": "redis:7"
+        },
+        "scope": "compose:redis",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 15,
+          "line_start": 15
+        }
+      },
+      {
+        "id": "fc6e4823e87d",
+        "kind": {
+          "detail": "aws_db_instance.shop",
+          "signal": "datastore",
+          "type": "stack",
+          "value": "PostgreSQL"
+        },
+        "scope": "terraform",
+        "span": {
+          "file": "infra/main.tf",
+          "line_end": 9,
+          "line_start": 9
+        }
+      },
+      {
+        "id": "f4a88957f447",
+        "kind": {
+          "detail": "aws_sqs_queue.emails",
+          "signal": "queue",
+          "type": "stack",
+          "value": "SQS"
+        },
+        "scope": "terraform",
+        "span": {
+          "file": "infra/main.tf",
+          "line_end": 16,
+          "line_start": 16
+        }
+      },
+      {
+        "id": "f74581645f21",
+        "kind": {
+          "detail": "image:ghcr.io/acme/shop-api:1.8.0",
+          "signal": "unit",
+          "type": "stack",
+          "value": "api"
+        },
+        "scope": "k8s:api",
+        "span": {
+          "file": "k8s/api.yaml",
+          "line_end": 15,
+          "line_start": 15
+        }
+      },
+      {
+        "id": "fc2e9d4b3936",
+        "kind": {
+          "signal": "image",
+          "type": "stack",
+          "value": "ghcr.io/acme/shop-api:1.8.0"
+        },
+        "scope": "k8s:api",
+        "span": {
+          "file": "k8s/api.yaml",
+          "line_end": 28,
+          "line_start": 28
+        }
+      },
+      {
+        "id": "f2719f0469f2",
+        "kind": {
+          "signal": "port",
+          "type": "stack",
+          "value": "8000"
+        },
+        "scope": "k8s:api",
+        "span": {
+          "file": "k8s/api.yaml",
+          "line_end": 30,
+          "line_start": 30
+        }
+      },
+      {
+        "id": "fa93f51f6a76",
+        "kind": {
+          "detail": "REDIS_URL",
+          "signal": "env_host",
+          "type": "stack",
+          "value": "redis://redis"
+        },
+        "scope": "k8s:api",
+        "span": {
+          "file": "k8s/api.yaml",
+          "line_end": 37,
+          "line_start": 37
+        }
+      },
+      {
+        "id": "f1113e154922",
+        "kind": {
+          "detail": "image:redis:7",
+          "signal": "unit",
+          "type": "stack",
+          "value": "redis"
+        },
+        "scope": "k8s:redis",
+        "span": {
+          "file": "k8s/redis.yaml",
+          "line_end": 4,
+          "line_start": 4
+        }
+      },
+      {
+        "id": "f27f36591cbe",
+        "kind": {
+          "signal": "image",
+          "type": "stack",
+          "value": "redis:7"
+        },
+        "scope": "k8s:redis",
+        "span": {
+          "file": "k8s/redis.yaml",
+          "line_end": 11,
+          "line_start": 11
+        }
+      },
+      {
+        "id": "f7975c9e75b3",
+        "kind": {
+          "signal": "port",
+          "type": "stack",
+          "value": "6379"
+        },
+        "scope": "k8s:redis",
+        "span": {
+          "file": "k8s/redis.yaml",
+          "line_end": 13,
+          "line_start": 13
+        }
+      },
+      {
+        "id": "fc888e5fbc6c",
+        "kind": {
+          "detail": "image:ghcr.io/acme/email-worker:0.3.1",
+          "signal": "unit",
+          "type": "stack",
+          "value": "email-worker"
+        },
+        "scope": "k8s:email-worker",
+        "span": {
+          "file": "k8s/worker.yaml",
+          "line_end": 4,
+          "line_start": 4
+        }
+      },
+      {
+        "id": "f0d3e793e7b1",
+        "kind": {
+          "signal": "image",
+          "type": "stack",
+          "value": "ghcr.io/acme/email-worker:0.3.1"
+        },
+        "scope": "k8s:email-worker",
+        "span": {
+          "file": "k8s/worker.yaml",
+          "line_end": 10,
+          "line_start": 10
+        }
+      },
+      {
+        "id": "f482491107c2",
+        "kind": {
+          "detail": "QUEUE_URL",
+          "signal": "env_host",
+          "type": "stack",
+          "value": "https://sqs.eu-west-1.amazonaws.com"
+        },
+        "scope": "k8s:email-worker",
+        "span": {
+          "file": "k8s/worker.yaml",
+          "line_end": 12,
+          "line_start": 12
+        }
+      },
+      {
+        "id": "f4a7f339cba3",
+        "kind": {
+          "detail": "SENDGRID_API_KEY",
+          "signal": "external_service",
+          "type": "stack",
+          "value": "SendGrid"
+        },
+        "scope": "k8s:email-worker",
+        "span": {
+          "file": "k8s/worker.yaml",
+          "line_end": 14,
+          "line_start": 14
+        }
+      }
+    ]
+  },
+  "flows": [
+    {
+      "actions": 0,
+      "calls": 3,
+      "entry": "/products/{product_id}",
+      "name": "products",
+      "screens": 0
+    }
+  ],
+  "profile": {
+    "assumptions": [],
+    "components": [
+      {
+        "evidence": [
+          "f482491107c2"
+        ],
+        "id": "aws",
+        "kind": "external_api",
+        "name": "AWS",
+        "tech": "AWS"
+      },
+      {
+        "compose_file": "docker-compose.yml",
+        "evidence": [
+          "f15751fb9b09",
+          "f55929f7ad26",
+          "fc6e4823e87d"
+        ],
+        "id": "postgres",
+        "kind": "database",
+        "name": "postgres",
+        "tech": "PostgreSQL",
+        "version": "16"
+      },
+      {
+        "compose_file": "docker-compose.yml",
+        "evidence": [
+          "f40ae44f708c",
+          "f1113e154922",
+          "fe646e27d728"
+        ],
+        "id": "redis",
+        "kind": "cache",
+        "name": "redis",
+        "tech": "Redis",
+        "version": "7"
+      },
+      {
+        "evidence": [
+          "f4a7f339cba3"
+        ],
+        "id": "sendgrid",
+        "kind": "external_api",
+        "name": "SendGrid",
+        "tech": "SendGrid"
+      },
+      {
+        "evidence": [
+          "f4a88957f447"
+        ],
+        "id": "sqs",
+        "kind": "queue",
+        "name": "SQS",
+        "tech": "SQS"
+      }
+    ],
+    "links": [
+      {
+        "evidence": [
+          "f55929f7ad26",
+          "ff1e2553e0fe",
+          "f8480c037b6a",
+          "fe014cb14909"
+        ],
+        "from": "api",
+        "label": "products",
+        "to": "postgres",
+        "via": [
+          "depends_on",
+          "env",
+          "package",
+          "code"
+        ]
+      },
+      {
+        "evidence": [
+          "fe646e27d728",
+          "ffdef638eda2",
+          "fe6d2b57918b",
+          "fa93f51f6a76",
+          "f562dccd730d"
+        ],
+        "from": "api",
+        "to": "redis",
+        "via": [
+          "depends_on",
+          "env",
+          "package",
+          "code"
+        ]
+      },
+      {
+        "evidence": [
+          "f482491107c2"
+        ],
+        "from": "email-worker",
+        "to": "aws",
+        "via": [
+          "env"
+        ]
+      },
+      {
+        "evidence": [
+          "f4a7f339cba3"
+        ],
+        "from": "email-worker",
+        "to": "sendgrid",
+        "via": [
+          "package"
+        ]
+      }
+    ],
+    "questions": [],
+    "signals": [
+      {
+        "confidence": 0.9,
+        "detail": "build:api",
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 2,
+            "line_start": 2
+          }
+        ],
+        "kind": "unit",
+        "scope": "compose:api",
+        "value": "api"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 5,
+            "line_start": 5
+          }
+        ],
+        "kind": "port",
+        "scope": "compose:api",
+        "value": "8000:8000"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "DATABASE_URL",
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 7,
+            "line_start": 7
+          }
+        ],
+        "kind": "env_host",
+        "scope": "compose:api",
+        "value": "postgres://postgres"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "REDIS_URL",
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 8,
+            "line_start": 8
+          }
+        ],
+        "kind": "env_host",
+        "scope": "compose:api",
+        "value": "redis://redis"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 10,
+            "line_start": 10
+          }
+        ],
+        "kind": "depends_on",
+        "scope": "compose:api",
+        "value": "postgres"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 11,
+            "line_start": 11
+          }
+        ],
+        "kind": "depends_on",
+        "scope": "compose:api",
+        "value": "redis"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "image:postgres:16",
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 12,
+            "line_start": 12
+          }
+        ],
+        "kind": "unit",
+        "scope": "compose:postgres",
+        "value": "postgres"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 13,
+            "line_start": 13
+          }
+        ],
+        "kind": "image",
+        "scope": "compose:postgres",
+        "value": "postgres:16"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "image:redis:7",
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 14,
+            "line_start": 14
+          }
+        ],
+        "kind": "unit",
+        "scope": "compose:redis",
+        "value": "redis"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 15,
+            "line_start": 15
+          }
+        ],
+        "kind": "image",
+        "scope": "compose:redis",
+        "value": "redis:7"
+      },
+      {
+        "confidence": 0.7,
+        "detail": "dockerfile",
+        "evidence": [
+          {
+            "file": "api/Dockerfile",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "unit",
+        "scope": "dir:api",
+        "value": "api"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "base",
+        "evidence": [
+          {
+            "file": "api/Dockerfile",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "image",
+        "scope": "dir:api",
+        "value": "python:3.12-slim"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "app",
+        "evidence": [
+          {
+            "file": "api/requirements.txt",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "unit",
+        "scope": "dir:api",
+        "value": "api"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "api/requirements.txt",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "language",
+        "scope": "dir:api",
+        "value": "Python"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "fastapi",
+        "evidence": [
+          {
+            "file": "api/requirements.txt",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "framework",
+        "scope": "dir:api",
+        "value": "FastAPI"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "psycopg",
+        "evidence": [
+          {
+            "file": "api/requirements.txt",
+            "line_end": 3,
+            "line_start": 3
+          }
+        ],
+        "kind": "datastore",
+        "scope": "dir:api",
+        "value": "PostgreSQL"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "redis",
+        "evidence": [
+          {
+            "file": "api/requirements.txt",
+            "line_end": 4,
+            "line_start": 4
+          }
+        ],
+        "kind": "cache",
+        "scope": "dir:api",
+        "value": "Redis"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "image:ghcr.io/acme/shop-api:1.8.0",
+        "evidence": [
+          {
+            "file": "k8s/api.yaml",
+            "line_end": 15,
+            "line_start": 15
+          }
+        ],
+        "kind": "unit",
+        "scope": "k8s:api",
+        "value": "api"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "k8s/api.yaml",
+            "line_end": 28,
+            "line_start": 28
+          }
+        ],
+        "kind": "image",
+        "scope": "k8s:api",
+        "value": "ghcr.io/acme/shop-api:1.8.0"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "k8s/api.yaml",
+            "line_end": 30,
+            "line_start": 30
+          }
+        ],
+        "kind": "port",
+        "scope": "k8s:api",
+        "value": "8000"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "REDIS_URL",
+        "evidence": [
+          {
+            "file": "k8s/api.yaml",
+            "line_end": 37,
+            "line_start": 37
+          }
+        ],
+        "kind": "env_host",
+        "scope": "k8s:api",
+        "value": "redis://redis"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "image:ghcr.io/acme/email-worker:0.3.1",
+        "evidence": [
+          {
+            "file": "k8s/worker.yaml",
+            "line_end": 4,
+            "line_start": 4
+          }
+        ],
+        "kind": "unit",
+        "scope": "k8s:email-worker",
+        "value": "email-worker"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "k8s/worker.yaml",
+            "line_end": 10,
+            "line_start": 10
+          }
+        ],
+        "kind": "image",
+        "scope": "k8s:email-worker",
+        "value": "ghcr.io/acme/email-worker:0.3.1"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "QUEUE_URL",
+        "evidence": [
+          {
+            "file": "k8s/worker.yaml",
+            "line_end": 12,
+            "line_start": 12
+          }
+        ],
+        "kind": "env_host",
+        "scope": "k8s:email-worker",
+        "value": "https://sqs.eu-west-1.amazonaws.com"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "SENDGRID_API_KEY",
+        "evidence": [
+          {
+            "file": "k8s/worker.yaml",
+            "line_end": 14,
+            "line_start": 14
+          }
+        ],
+        "kind": "external_service",
+        "scope": "k8s:email-worker",
+        "value": "SendGrid"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "image:redis:7",
+        "evidence": [
+          {
+            "file": "k8s/redis.yaml",
+            "line_end": 4,
+            "line_start": 4
+          }
+        ],
+        "kind": "unit",
+        "scope": "k8s:redis",
+        "value": "redis"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "k8s/redis.yaml",
+            "line_end": 11,
+            "line_start": 11
+          }
+        ],
+        "kind": "image",
+        "scope": "k8s:redis",
+        "value": "redis:7"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "k8s/redis.yaml",
+            "line_end": 13,
+            "line_start": 13
+          }
+        ],
+        "kind": "port",
+        "scope": "k8s:redis",
+        "value": "6379"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "aws_db_instance.shop",
+        "evidence": [
+          {
+            "file": "infra/main.tf",
+            "line_end": 9,
+            "line_start": 9
+          }
+        ],
+        "kind": "datastore",
+        "scope": "terraform",
+        "value": "PostgreSQL"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "aws_sqs_queue.emails",
+        "evidence": [
+          {
+            "file": "infra/main.tf",
+            "line_end": 16,
+            "line_start": 16
+          }
+        ],
+        "kind": "queue",
+        "scope": "terraform",
+        "value": "SQS"
+      }
+    ],
+    "units": [
+      {
+        "compose_file": "docker-compose.yml",
+        "evidence": [
+          "f7435a359e9d",
+          "f8554449bc7b",
+          "f551472eba66",
+          "f74581645f21",
+          "fa827df77ddf",
+          "fc2e9d4b3936",
+          "f005e29892b1",
+          "f25d3903d3ce",
+          "f2719f0469f2"
+        ],
+        "frameworks": [
+          "FastAPI"
+        ],
+        "id": "api",
+        "image": "ghcr.io/acme/shop-api:1.8.0",
+        "kind": "service",
+        "languages": [
+          "Python"
+        ],
+        "name": "api",
+        "path": "api",
+        "ports": [
+          "8000",
+          "8000:8000"
+        ]
+      },
+      {
+        "evidence": [
+          "fc888e5fbc6c",
+          "f0d3e793e7b1"
+        ],
+        "id": "email-worker",
+        "image": "ghcr.io/acme/email-worker:0.3.1",
+        "kind": "service",
+        "name": "email-worker"
+      }
+    ]
+  },
+  "repo": {
+    "files": 10,
+    "languages": {
+      "Python": 1
+    },
+    "name": "compose-k8s",
+    "unit_roots": [
+      {
+        "manifests": [
+          "requirements.txt"
+        ],
+        "path": "api"
+      }
+    ]
+  }
+}

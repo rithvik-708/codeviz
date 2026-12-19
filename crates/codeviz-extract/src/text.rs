@@ -51,7 +51,28 @@ pub fn literal(node: Node<'_>, src: &[u8]) -> Option<String> {
             }
             Some(out)
         }
+        // Kotlin: string_content and interpolations ("$base/x", "${id}").
+        "string_literal"
+            if has_child(node, "string_content")
+                || has_child(node, "interpolated_identifier")
+                || has_child(node, "interpolated_expression") =>
+        {
+            let mut out = String::new();
+            let mut cursor = node.walk();
+            for c in node.named_children(&mut cursor) {
+                match c.kind() {
+                    "string_content" | "escape_sequence" | "character_escape_seq" => {
+                        out.push_str(text(c, src))
+                    }
+                    "interpolated_identifier" | "interpolated_expression" => out.push_str("{}"),
+                    _ => {}
+                }
+            }
+            Some(out)
+        }
         "string_literal" => Some(strip_quotes(text(node, src))),
+        // Go: "double quoted".
+        "interpreted_string_literal" => Some(strip_quotes(text(node, src))),
         "raw_string_literal" => {
             let t = text(node, src).trim_start_matches('r');
             let hashes = t.len() - t.trim_start_matches('#').len();
@@ -239,7 +260,31 @@ pub fn classify_op(name: &str) -> &'static str {
 
 /// Uppercase HTTP method; framework spellings of "any method" become `ANY`.
 pub fn normalize_method(m: &str) -> String {
-    let m = m.trim().to_ascii_uppercase();
+    // Go `http.MethodDelete`, Java `RequestMethod.PUT`, `HttpMethod.POST`.
+    let m = m
+        .trim()
+        .rsplit('.')
+        .next()
+        .unwrap_or(m)
+        .to_ascii_uppercase();
+    let m = match m.strip_prefix("METHOD") {
+        Some(rest) if !rest.is_empty() => rest.to_string(),
+        _ => m,
+    };
+    // Spring RestTemplate `postForObject`, `getForEntity`; Go `http.PostForm`.
+    let m = ["FOROBJECT", "FORENTITY", "FORLOCATION", "FORM"]
+        .iter()
+        .find_map(|sfx| {
+            m.strip_suffix(sfx)
+                .filter(|r| !r.is_empty())
+                .map(str::to_string)
+        })
+        .unwrap_or(m);
+    // Spring `@GetMapping`.
+    let m = match m.strip_suffix("MAPPING") {
+        Some(rest) if !rest.is_empty() => rest.to_string(),
+        _ => m,
+    };
     match m.as_str() {
         "ALL" | "ROUTE" | "ANY" | "API_ROUTE" | "API_VIEW" => "ANY".into(),
         "DEL" => "DELETE".into(),
@@ -303,6 +348,9 @@ mod tests {
         assert_eq!(classify_op("connect"), "use");
         assert_eq!(normalize_method("get"), "GET");
         assert_eq!(normalize_method("all"), "ANY");
+        assert_eq!(normalize_method("PostForm"), "POST");
+        assert_eq!(normalize_method("postForObject"), "POST");
+        assert_eq!(normalize_method("http.MethodDelete"), "DELETE");
     }
 
     #[test]

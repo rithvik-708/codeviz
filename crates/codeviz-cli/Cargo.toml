@@ -21,12 +21,14 @@ codeviz-extract = { version = "0.1.0", path = "../codeviz-extract" }
 codeviz-infer = { version = "0.1.0", path = "../codeviz-infer" }
 codeviz-layout = { version = "0.1.0", path = "../codeviz-layout" }
 codeviz-llm = { version = "0.1.0", path = "../codeviz-llm" }
+codeviz-mcp = { version = "0.1.0", path = "../codeviz-mcp" }
 codeviz-scan = { version = "0.1.0", path = "../codeviz-scan" }
 dialoguer = { version = "0.12.1", default-features = false }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 serde_norway = "0.9.42"
 which = "8.0.7"
+tokio = { version = "1.54.2", features = ["rt-multi-thread"] }
 
 [dev-dependencies]
 insta = { version = "1.49.0", features = ["json"] }

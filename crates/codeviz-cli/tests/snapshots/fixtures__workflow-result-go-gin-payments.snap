@@ -1,0 +1,25 @@
+---
+source: crates/codeviz-cli/tests/fixtures.rs
+expression: result
+---
+{
+  "assumptions": [],
+  "edges": 13,
+  "flow": "payments",
+  "flows": [
+    {
+      "actions": 0,
+      "calls": 11,
+      "entry": "/api/v1/payments",
+      "name": "payments",
+      "screens": 0
+    }
+  ],
+  "inferred_edges": 0,
+  "nodes": 8,
+  "output": "<out>",
+  "run_id": "3165a0ecdb0e234d",
+  "status": "done",
+  "synthesis": "facts-only",
+  "title": "go-gin — payments flow"
+}

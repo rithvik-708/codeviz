@@ -237,7 +237,7 @@ pub fn run(path: &str, src: &[u8], tree: &Tree, queries: &[&Compiled]) -> Vec<Fa
         })
         .collect();
     let mut facts: Vec<Fact> = kept.into_iter().map(|f| f.fact).collect();
-    if !effects.is_empty() || !marked.is_empty() || routes.iter().any(|r| r.page) {
+    if !effects.is_empty() || !marked.is_empty() || !routes.is_empty() {
         let s = Structure::new(tree, path, src, &imports, effects);
         facts.extend(s.functions(path, &routes));
         facts.extend(s.marked(path, &marked));
@@ -264,6 +264,10 @@ fn route_body(node: Node<'_>) -> Range<usize> {
             .parent()
             .filter(|p| matches!(p.kind(), "decorated_definition" | "method_definition"))
             .map(|p| p.byte_range())
+            .unwrap_or_else(|| node.byte_range()),
+        // Java and Kotlin annotations sit in the method's modifiers.
+        "annotation" | "marker_annotation" => annotated_decl(node)
+            .map(|d| d.byte_range())
             .unwrap_or_else(|| node.byte_range()),
         // Rust `#[get("/x")]` precedes the function item.
         "attribute_item" => {
@@ -325,18 +329,40 @@ impl Prefixes {
             by_var: BTreeMap::new(),
             by_scope: Vec::new(),
         };
+        // Go route groups made from other groups: `v1 := api.Group("/v1")`.
+        let mut parents: BTreeMap<String, String> = BTreeMap::new();
         for hit in hits.iter().filter(|h| h.prop("fact") == Some("prefix")) {
-            let Some(prefix) = hit.one("prefix").and_then(|n| literal(n, src)) else {
+            let Some(prefix) = hit.one("prefix").and_then(|n| literal_deep(n, src)) else {
                 continue;
             };
             if let Some(r) = hit.one("router") {
                 p.by_var
                     .entry(text(r, src).to_string())
                     .or_insert(prefix.clone());
+                if let Some(parent) = hit.one("parent") {
+                    parents
+                        .entry(text(r, src).to_string())
+                        .or_insert_with(|| text(parent, src).to_string());
+                }
             }
             if let Some(s) = hit.one("scope") {
                 p.by_scope.push((s.byte_range(), prefix));
             }
+        }
+        let own = p.by_var.clone();
+        for var in own.keys() {
+            let mut full = own[var].clone();
+            let mut at = var.clone();
+            for _ in 0..8 {
+                let Some(parent) = parents.get(&at) else {
+                    break;
+                };
+                if let Some(pp) = own.get(parent) {
+                    full = join_paths(pp, &full);
+                }
+                at = parent.clone();
+            }
+            p.by_var.insert(var.clone(), full);
         }
         // A router mounted in the same file (`app.use("/api", router)`,
         // `app.include_router(router, prefix="/api")`) adds its mount prefix.
@@ -400,6 +426,12 @@ fn route(
                     nextjs::app_page(path).or_else(|| nextjs::pages_route(path, false))
                 }
                 "nextjs-pages-api" => nextjs::pages_route(path, true),
+                // Go `RegisterOrdersServer(s, srv)`: the service, `/Orders`.
+                "grpc-register" => hit.one("name").and_then(|n| {
+                    let t = text(n, src);
+                    let svc = t.strip_prefix("Register")?.strip_suffix("Server")?;
+                    (!svc.is_empty()).then(|| format!("/{svc}"))
+                }),
                 _ => None,
             };
             let Some(p) = p else {
@@ -415,6 +447,18 @@ fn route(
             None => String::new(),
         },
     };
+
+    // Go 1.22 mux patterns carry the method: `"GET /orders/{id}"`.
+    let mut route_path = route_path;
+    let mut path_method = None;
+    if hit.prop("method_in_path").is_some()
+        && let Some((m, p)) = route_path.split_once(' ')
+        && m.chars().all(|c| c.is_ascii_uppercase())
+        && p.trim_start().starts_with('/')
+    {
+        path_method = Some(m.to_string());
+        route_path = p.trim_start().to_string();
+    }
 
     if hit.prop("methods_from") == Some("chain") {
         if let Some(c) = hit.one("chain") {
@@ -439,6 +483,8 @@ fn route(
                 }
             } else if let Some(m) = hit.prop("method") {
                 listed.push(m.to_string());
+            } else if let Some(m) = path_method {
+                listed.push(m);
             } else {
                 listed.push("ANY".to_string());
             }
@@ -579,7 +625,12 @@ fn last_arg_name(hit: &Hit<'_>, src: &[u8]) -> Option<String> {
     }
     matches!(
         last.kind(),
-        "identifier" | "member_expression" | "attribute" | "scoped_identifier" | "field_expression"
+        "identifier"
+            | "member_expression"
+            | "attribute"
+            | "scoped_identifier"
+            | "field_expression"
+            | "selector_expression"
     )
     .then(|| text(last, src).to_string())
 }
@@ -597,8 +648,29 @@ fn exported_name(node: Node<'_>, src: &[u8]) -> Option<String> {
         .map(|n| text(n, src).to_string())
 }
 
+/// The method or function a Java or Kotlin annotation is on.
+fn annotated_decl(node: Node<'_>) -> Option<Node<'_>> {
+    let m = node.parent().filter(|p| p.kind() == "modifiers")?;
+    m.parent().filter(|d| {
+        matches!(
+            d.kind(),
+            "method_declaration" | "function_declaration" | "class_declaration"
+        )
+    })
+}
+
 /// Name of the function a decorator or attribute belongs to.
 fn next_fn_name(node: Node<'_>, src: &[u8]) -> Option<String> {
+    if let Some(d) = annotated_decl(node) {
+        if let Some(n) = d.child_by_field_name("name") {
+            return Some(text(n, src).to_string());
+        }
+        let mut c = d.walk();
+        return d
+            .named_children(&mut c)
+            .find(|x| x.kind() == "simple_identifier")
+            .map(|x| text(x, src).to_string());
+    }
     // JS puts method decorators inside the method definition.
     if let Some(p) = node.parent().filter(|p| p.kind() == "method_definition") {
         return p
@@ -685,6 +757,9 @@ fn call(hit: &Hit<'_>, src: &[u8]) -> Option<FactKind> {
             let n = hit.one("target")?;
             if protocol == "sdk" {
                 value(n, src)
+            } else if protocol == "grpc" {
+                // `grpc.Dial("inventory:50051")`: a host and port.
+                literal_deep(n, src).filter(|t| !t.is_empty())?
             } else {
                 let t = literal_deep(n, src)?;
                 if !looks_like_url(&t) {
@@ -762,7 +837,14 @@ fn data(hit: &Hit<'_>, src: &[u8]) -> Option<FactKind> {
 
 fn message(hit: &Hit<'_>, src: &[u8]) -> Option<FactKind> {
     let system = hit.prop("system")?.to_string();
-    let topic = value(hit.one("topic")?, src);
+    let t = hit.one("topic")?;
+    // `topics = {"a", "b"}` / `["a", "b"]`: the first.
+    let topic = match t.kind() {
+        "element_value_array_initializer" | "collection_literal" | "array_initializer" => {
+            literal_deep(t, src)?
+        }
+        _ => value(t, src),
+    };
     if topic.is_empty() {
         return None;
     }

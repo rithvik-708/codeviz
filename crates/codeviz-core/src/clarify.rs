@@ -247,7 +247,56 @@ pub struct RunRecord {
     pub paused: bool,
 }
 
+/// The question asked when several flows were found and `--flow` was not given.
+pub const FLOW_QUESTION: &str = "flow";
+
+/// What answers to a recorded run's questions lead to.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Resume {
+    /// Answers to save to `codeviz.toml` before drawing again.
+    pub save: BTreeMap<String, AnswerValue>,
+    /// Workflow: the flow to draw (the run's `--flow`, or the one picked).
+    pub flow: Option<String>,
+    /// Ids of answers that do not fit their question.
+    pub ignored: Vec<String>,
+}
+
 impl RunRecord {
+    /// Apply answers (indices, option text, or for the flow question a flow
+    /// name) to this record's questions. Answers to unknown ids are dropped;
+    /// the flow choice is never saved.
+    pub fn resume(&self, given: &BTreeMap<String, AnswerValue>) -> Resume {
+        let mut out = Resume {
+            flow: self.flow.clone(),
+            ..Resume::default()
+        };
+        let normalized = normalize(given, &self.questions);
+        for q in &self.questions {
+            let Some(a) = normalized.get(&q.id) else {
+                continue;
+            };
+            if q.id == FLOW_QUESTION {
+                // A bare flow name (`cart`) is not an option's text.
+                let picked = self.flow_choice(a).or_else(|| match given.get(&q.id) {
+                    Some(AnswerValue::Text(t)) => {
+                        self.flow_choice(&AnswerValue::Text(t.trim().to_string()))
+                    }
+                    _ => None,
+                });
+                match picked {
+                    Some(f) => out.flow = Some(f),
+                    None => out.ignored.push(q.id.clone()),
+                }
+            } else if is_valid_answer(q, a) {
+                let model = self.from_model.contains(&q.id);
+                out.save.insert(q.id.clone(), self.saved_value(q, a, model));
+            } else {
+                out.ignored.push(q.id.clone());
+            }
+        }
+        out
+    }
+
     /// The flow an answer to the flow question picks.
     pub fn flow_choice(&self, answer: &AnswerValue) -> Option<String> {
         match answer {

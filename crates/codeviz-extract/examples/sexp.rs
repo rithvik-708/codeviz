@@ -1,5 +1,5 @@
 //! Print the syntax tree of a file, for writing query files.
-//! Usage: cargo run -p codeviz-extract --example sexp -- <python|ts|tsx|js|rust> <file>
+//! Usage: cargo run -p codeviz-extract --example sexp -- <python|ts|tsx|js|rust|go|java|kotlin> <file>
 
 #![allow(clippy::unwrap_used)]
 
@@ -11,6 +11,9 @@ fn main() {
         "tsx" => tree_sitter_typescript::LANGUAGE_TSX.into(),
         "js" => tree_sitter_javascript::LANGUAGE.into(),
         "rust" => tree_sitter_rust::LANGUAGE.into(),
+        "go" => tree_sitter_go::LANGUAGE.into(),
+        "java" => tree_sitter_java::LANGUAGE.into(),
+        "kotlin" => tree_sitter_kotlin_sg::LANGUAGE.into(),
         other => panic!("unknown language {other}"),
     };
     let text = std::fs::read_to_string(&args[2]).unwrap();

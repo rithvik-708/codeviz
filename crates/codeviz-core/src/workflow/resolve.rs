@@ -145,6 +145,19 @@ impl<'a> Index<'a> {
 
     /// Named `Function` facts a callee resolves to.
     pub fn functions_for(&self, from: &str, c: &Callee) -> Vec<&'a Fact> {
+        // Go: a function of the package, in any file of the caller's directory.
+        // Only a name defined once: methods of two types may share a name, and
+        // without types there is no telling which one is meant.
+        if from.ends_with(".go") && c.module.as_deref() == Some(".") {
+            let dir = parent(from);
+            let found: Vec<&'a Fact> = self
+                .functions
+                .iter()
+                .filter(|((f, n), _)| *n == c.name && f.ends_with(".go") && parent(f) == dir)
+                .flat_map(|(_, v)| v.iter().copied())
+                .collect();
+            return if found.len() == 1 { found } else { vec![] };
+        }
         let file = match &c.module {
             None => Some(from),
             Some(m) => self.resolve_module(from, m),
@@ -603,6 +616,41 @@ mod tests {
         );
         assert_eq!(r("api/app/main.py", "express"), None);
         assert_eq!(r("api/src/index.ts", "./nope"), None);
+    }
+
+    #[test]
+    fn go_package_functions_resolve_once_in_the_directory() {
+        let func = |file: &str, line: u32, name: &str| {
+            fact(
+                file,
+                line,
+                "api",
+                FactKind::Function {
+                    name: Some(name.into()),
+                    route: None,
+                    effects: vec![],
+                    calls: vec![],
+                },
+            )
+        };
+        let facts = Facts::new(vec![
+            func("api/handlers.go", 3, "getOrder"),
+            func("api/orders.go", 3, "Create"),
+            func("api/payments.go", 3, "Create"),
+            func("api/sub/other.go", 3, "listAll"),
+        ]);
+        let p = profile();
+        let ix = Index::new(&p, &facts);
+        let pkg = |name: &str| Callee {
+            name: name.into(),
+            module: Some(".".into()),
+        };
+        let found = |name: &str| ix.functions_for("api/main.go", &pkg(name)).len();
+        assert_eq!(found("getOrder"), 1);
+        // Two receivers' `Create`: neither is linked.
+        assert_eq!(found("Create"), 0);
+        // Another directory is another package.
+        assert_eq!(found("listAll"), 0);
     }
 
     #[test]

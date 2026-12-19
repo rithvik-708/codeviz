@@ -8,9 +8,11 @@ pub mod dotenv;
 pub mod env;
 pub mod gomod;
 pub mod jvm;
+pub mod k8s;
 pub mod node;
 pub mod python;
 pub mod source;
+pub mod terraform;
 
 use codeviz_core::facts::Span;
 use codeviz_core::repo::RepoIndex;
@@ -69,6 +71,8 @@ pub fn default_detectors() -> Vec<Box<dyn Detector>> {
         Box::new(gomod::GoDetector),
         Box::new(jvm::JvmDetector),
         Box::new(compose::ComposeDetector),
+        Box::new(k8s::K8sDetector),
+        Box::new(terraform::TerraformDetector),
         Box::new(dockerfile::DockerfileDetector),
         Box::new(dotenv::DotenvDetector),
         Box::new(source::SourceDetector),

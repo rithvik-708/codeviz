@@ -1,10 +1,14 @@
 ---
 source: crates/codeviz-cli/tests/fixtures.rs
-assertion_line: 134
 expression: v
 ---
 {
   "fact_counts": {
+    "call": 2,
+    "data": 4,
+    "function": 7,
+    "message": 3,
+    "route": 4,
     "stack.datastore": 1,
     "stack.external_service": 1,
     "stack.framework": 1,
@@ -15,6 +19,37 @@ expression: v
   },
   "facts": {
     "facts": [
+      {
+        "id": "f74a7440ea47",
+        "kind": {
+          "effects": [
+            "f9af378aaaa7"
+          ],
+          "name": "consumeOrders",
+          "type": "function"
+        },
+        "scope": "unit:payments",
+        "span": {
+          "file": "events.go",
+          "line_end": 17,
+          "line_start": 17
+        }
+      },
+      {
+        "id": "f9af378aaaa7",
+        "kind": {
+          "direction": "consume",
+          "system": "Kafka",
+          "topic": "orders.created",
+          "type": "message"
+        },
+        "scope": "unit:payments",
+        "span": {
+          "file": "events.go",
+          "line_end": 18,
+          "line_start": 18
+        }
+      },
       {
         "id": "f6e6e036ac7f",
         "kind": {
@@ -118,16 +153,321 @@ expression: v
           "line_end": 10,
           "line_start": 10
         }
+      },
+      {
+        "id": "fb96dc038773",
+        "kind": {
+          "effects": [
+            "f0feca388711"
+          ],
+          "name": "getPayment",
+          "type": "function"
+        },
+        "scope": "unit:payments",
+        "span": {
+          "file": "handlers.go",
+          "line_end": 26,
+          "line_start": 26
+        }
+      },
+      {
+        "id": "f0feca388711",
+        "kind": {
+          "op": "read",
+          "store": "GORM",
+          "type": "data_access"
+        },
+        "scope": "unit:payments",
+        "span": {
+          "file": "handlers.go",
+          "line_end": 28,
+          "line_start": 28
+        }
+      },
+      {
+        "id": "fad3ef1140ad",
+        "kind": {
+          "effects": [
+            "f51490cb0b7a",
+            "ff5c16331219",
+            "f6ade1b1be21"
+          ],
+          "name": "createPayment",
+          "type": "function"
+        },
+        "scope": "unit:payments",
+        "span": {
+          "file": "handlers.go",
+          "line_end": 35,
+          "line_start": 35
+        }
+      },
+      {
+        "id": "f51490cb0b7a",
+        "kind": {
+          "client": "stripe-go",
+          "protocol": "sdk",
+          "target": "Stripe",
+          "type": "outbound_call"
+        },
+        "scope": "unit:payments",
+        "span": {
+          "file": "handlers.go",
+          "line_end": 40,
+          "line_start": 40
+        }
+      },
+      {
+        "id": "ff5c16331219",
+        "kind": {
+          "op": "write",
+          "store": "GORM",
+          "type": "data_access"
+        },
+        "scope": "unit:payments",
+        "span": {
+          "file": "handlers.go",
+          "line_end": 46,
+          "line_start": 46
+        }
+      },
+      {
+        "id": "f6ade1b1be21",
+        "kind": {
+          "direction": "produce",
+          "system": "Kafka",
+          "topic": "payments.created",
+          "type": "message"
+        },
+        "scope": "unit:payments",
+        "span": {
+          "file": "handlers.go",
+          "line_end": 47,
+          "line_start": 47
+        }
+      },
+      {
+        "id": "fc84fb22d4b7",
+        "kind": {
+          "effects": [
+            "fbf942e4b950",
+            "f2dc5a8feacd",
+            "f1db927a8a97",
+            "fb766980d618"
+          ],
+          "name": "refund",
+          "type": "function"
+        },
+        "scope": "unit:payments",
+        "span": {
+          "file": "handlers.go",
+          "line_end": 51,
+          "line_start": 51
+        }
+      },
+      {
+        "id": "fbf942e4b950",
+        "kind": {
+          "op": "read",
+          "store": "GORM",
+          "type": "data_access"
+        },
+        "scope": "unit:payments",
+        "span": {
+          "file": "handlers.go",
+          "line_end": 53,
+          "line_start": 53
+        }
+      },
+      {
+        "id": "f2dc5a8feacd",
+        "kind": {
+          "client": "stripe-go",
+          "protocol": "sdk",
+          "target": "Stripe",
+          "type": "outbound_call"
+        },
+        "scope": "unit:payments",
+        "span": {
+          "file": "handlers.go",
+          "line_end": 54,
+          "line_start": 54
+        }
+      },
+      {
+        "id": "f1db927a8a97",
+        "kind": {
+          "entity": "Payment",
+          "op": "write",
+          "store": "GORM",
+          "type": "data_access"
+        },
+        "scope": "unit:payments",
+        "span": {
+          "file": "handlers.go",
+          "line_end": 55,
+          "line_start": 55
+        }
+      },
+      {
+        "id": "fb766980d618",
+        "kind": {
+          "direction": "produce",
+          "system": "Kafka",
+          "topic": "payments.refunded",
+          "type": "message"
+        },
+        "scope": "unit:payments",
+        "span": {
+          "file": "handlers.go",
+          "line_end": 56,
+          "line_start": 56
+        }
+      },
+      {
+        "id": "fb54370ffdaa",
+        "kind": {
+          "framework": "Gin",
+          "handler": "h.getPayment",
+          "method": "GET",
+          "path": "/api/v1/payments/:id",
+          "pattern": "/api/v1/payments/{}",
+          "type": "route"
+        },
+        "scope": "unit:payments",
+        "span": {
+          "file": "main.go",
+          "line_end": 21,
+          "line_start": 21
+        }
+      },
+      {
+        "id": "fc4351e2ebb7",
+        "kind": {
+          "calls": [
+            {
+              "module": ".",
+              "name": "getPayment"
+            }
+          ],
+          "route": "fb54370ffdaa",
+          "type": "function"
+        },
+        "scope": "unit:payments",
+        "span": {
+          "file": "main.go",
+          "line_end": 21,
+          "line_start": 21
+        }
+      },
+      {
+        "id": "f4a891411521",
+        "kind": {
+          "calls": [
+            {
+              "module": ".",
+              "name": "createPayment"
+            }
+          ],
+          "route": "fe5bb1a71cc0",
+          "type": "function"
+        },
+        "scope": "unit:payments",
+        "span": {
+          "file": "main.go",
+          "line_end": 22,
+          "line_start": 22
+        }
+      },
+      {
+        "id": "fe5bb1a71cc0",
+        "kind": {
+          "framework": "Gin",
+          "handler": "h.createPayment",
+          "method": "POST",
+          "path": "/api/v1/payments",
+          "pattern": "/api/v1/payments",
+          "type": "route"
+        },
+        "scope": "unit:payments",
+        "span": {
+          "file": "main.go",
+          "line_end": 22,
+          "line_start": 22
+        }
+      },
+      {
+        "id": "f4209b094a83",
+        "kind": {
+          "calls": [
+            {
+              "module": ".",
+              "name": "refund"
+            }
+          ],
+          "route": "f62a4723bddd",
+          "type": "function"
+        },
+        "scope": "unit:payments",
+        "span": {
+          "file": "main.go",
+          "line_end": 23,
+          "line_start": 23
+        }
+      },
+      {
+        "id": "f62a4723bddd",
+        "kind": {
+          "framework": "Gin",
+          "handler": "h.refund",
+          "method": "POST",
+          "path": "/api/v1/payments/:id/refund",
+          "pattern": "/api/v1/payments/{}/refund",
+          "type": "route"
+        },
+        "scope": "unit:payments",
+        "span": {
+          "file": "main.go",
+          "line_end": 23,
+          "line_start": 23
+        }
+      },
+      {
+        "id": "ff1a7dd21aca",
+        "kind": {
+          "framework": "Gin",
+          "method": "GET",
+          "path": "/healthz",
+          "pattern": "/healthz",
+          "type": "route"
+        },
+        "scope": "unit:payments",
+        "span": {
+          "file": "main.go",
+          "line_end": 24,
+          "line_start": 24
+        }
       }
     ]
   },
-  "flows": [],
+  "flows": [
+    {
+      "actions": 0,
+      "calls": 11,
+      "entry": "/api/v1/payments",
+      "name": "payments",
+      "screens": 0
+    }
+  ],
   "profile": {
     "assumptions": [],
     "components": [
       {
         "evidence": [
-          "f57e4b5995f3"
+          "f57e4b5995f3",
+          "f9af378aaaa7",
+          "f6ade1b1be21",
+          "fb766980d618"
         ],
         "id": "kafka",
         "kind": "queue",
@@ -145,7 +485,9 @@ expression: v
       },
       {
         "evidence": [
-          "f54e6f11a840"
+          "f54e6f11a840",
+          "f51490cb0b7a",
+          "f2dc5a8feacd"
         ],
         "id": "stripe",
         "kind": "external_api",
@@ -156,32 +498,56 @@ expression: v
     "links": [
       {
         "evidence": [
-          "f57e4b5995f3"
+          "f9af378aaaa7"
+        ],
+        "from": "kafka",
+        "label": "consumes orders.created",
+        "to": "payments",
+        "via": [
+          "code"
+        ]
+      },
+      {
+        "evidence": [
+          "f57e4b5995f3",
+          "f6ade1b1be21",
+          "fb766980d618"
         ],
         "from": "payments",
+        "label": "publishes payments.created, payments.re…",
         "to": "kafka",
         "via": [
-          "package"
+          "package",
+          "code"
         ]
       },
       {
         "evidence": [
-          "f4c9f6fbfc57"
+          "f4c9f6fbfc57",
+          "f0feca388711",
+          "ff5c16331219",
+          "fbf942e4b950",
+          "f1db927a8a97"
         ],
         "from": "payments",
+        "label": "Payment",
         "to": "postgresql",
         "via": [
-          "package"
+          "package",
+          "code"
         ]
       },
       {
         "evidence": [
-          "f54e6f11a840"
+          "f54e6f11a840",
+          "f51490cb0b7a",
+          "f2dc5a8feacd"
         ],
         "from": "payments",
         "to": "stripe",
         "via": [
-          "package"
+          "package",
+          "code"
         ]
       }
     ],
@@ -306,9 +672,9 @@ expression: v
     ]
   },
   "repo": {
-    "files": 2,
+    "files": 4,
     "languages": {
-      "Go": 1
+      "Go": 3
     },
     "name": "go-gin",
     "unit_roots": [

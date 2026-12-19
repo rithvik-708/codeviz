@@ -241,7 +241,13 @@ pub fn root_name<'s>(node: Node<'_>, src: &'s [u8]) -> Option<&'s str> {
     for _ in 0..16 {
         match n.kind() {
             "identifier" => return Some(text(n, src)),
-            "member_expression" | "attribute" => n = n.child_by_field_name("object")?,
+            "member_expression" | "attribute" | "field_access" => {
+                n = n.child_by_field_name("object")?
+            }
+            // Go `a.b`, Kotlin `a.b` (no field names: the first child).
+            "selector_expression" => n = n.child_by_field_name("operand")?,
+            "navigation_expression" => n = n.named_child(0)?,
+            "simple_identifier" => return Some(text(n, src)),
             _ => return None,
         }
     }
@@ -254,6 +260,17 @@ fn last_name<'s>(node: Node<'_>, src: &'s [u8]) -> Option<&'s str> {
         "identifier" => Some(text(node, src)),
         "member_expression" => node.child_by_field_name("property").map(|p| text(p, src)),
         "attribute" => node.child_by_field_name("attribute").map(|p| text(p, src)),
+        "selector_expression" => node.child_by_field_name("field").map(|p| text(p, src)),
+        "field_access" => node.child_by_field_name("field").map(|p| text(p, src)),
+        "simple_identifier" => Some(text(node, src)),
+        "navigation_expression" => {
+            let suffix = node.named_child(node.named_child_count().checked_sub(1)? as u32)?;
+            let mut c = suffix.walk();
+            let name = suffix
+                .named_children(&mut c)
+                .find(|n| n.kind() == "simple_identifier");
+            name.map(|n| text(n, src))
+        }
         _ => None,
     }
 }
@@ -319,9 +336,37 @@ const FUNCTION_KINDS: &[&str] = &[
     "lambda",
     "function_item",
     "closure_expression",
+    // Go
+    "method_declaration",
+    "func_literal",
+    // Java (method_declaration above)
+    "constructor_declaration",
+    "lambda_expression",
+    // Kotlin (function_declaration above)
+    "anonymous_function",
+    "lambda_literal",
 ];
 
 const CALL_KINDS: &[&str] = &["call_expression", "call"];
+
+/// The callee of a call node: `function:` in most grammars, a Java
+/// `method_invocation`'s name when it has no receiver (`helper()`), and a
+/// Kotlin call's first child.
+fn callee(n: Node<'_>) -> Option<Node<'_>> {
+    if n.kind() == "method_invocation" {
+        return match n.child_by_field_name("object") {
+            None => n.child_by_field_name("name"),
+            Some(_) => None,
+        };
+    }
+    if !CALL_KINDS.contains(&n.kind()) {
+        return None;
+    }
+    n.child_by_field_name("function").or_else(|| {
+        n.named_child(0)
+            .filter(|c| matches!(c.kind(), "simple_identifier" | "navigation_expression"))
+    })
+}
 
 #[derive(Debug, Clone)]
 struct Func {
@@ -386,6 +431,10 @@ pub struct Structure<'a> {
     funcs: Vec<Func>,
     calls: Vec<Call>,
     effects: Vec<Effect>,
+    /// A Go file: functions of the package may live in sibling files.
+    go: bool,
+    /// Go: local names of imported packages (`handlers`, an alias).
+    go_pkgs: Vec<String>,
 }
 
 impl<'a> Structure<'a> {
@@ -398,6 +447,7 @@ impl<'a> Structure<'a> {
     ) -> Self {
         effects.sort_by(|a, b| (a.at, &a.id).cmp(&(b.at, &b.id)));
         let python = path.ends_with(".py");
+        let go = path.ends_with(".go");
         let mut funcs = Vec::new();
         let mut raw_calls: Vec<(usize, Node<'_>)> = Vec::new();
         let mut cursor = tree.walk();
@@ -414,9 +464,7 @@ impl<'a> Structure<'a> {
                             .is_some_and(|p| p.kind() == "jsx_attribute"),
                 });
             }
-            if CALL_KINDS.contains(&n.kind())
-                && let Some(f) = n.child_by_field_name("function")
-            {
+            if let Some(f) = callee(n) {
                 raw_calls.push((n.start_byte(), f));
             }
             if cursor.goto_first_child() {
@@ -458,7 +506,7 @@ impl<'a> Structure<'a> {
             // A call that is itself a fact (`api.get("/orders")`) is not followed.
             .filter(|(at, _)| !effects.iter().any(|e| e.at == *at))
             .filter_map(|(at, f)| {
-                let target = resolve_callee(f, src, imports, &named)?;
+                let target = resolve_callee(f, src, imports, &named, go)?;
                 if let Target::Imported(c) = &target
                     && !c
                         .module
@@ -470,12 +518,19 @@ impl<'a> Structure<'a> {
                 Some(Call { at, target })
             })
             .collect();
+        let go_pkgs = if go {
+            go_package_names(tree.root_node(), src)
+        } else {
+            vec![]
+        };
         Structure {
             src,
             imports,
             funcs,
             calls,
             effects,
+            go,
+            go_pkgs,
         }
     }
 
@@ -649,6 +704,31 @@ impl<'a> Structure<'a> {
         }
         let root = handler.split(['.', ':']).next().unwrap_or(handler);
         let last = handler.rsplit(['.', ':']).next().unwrap_or(handler);
+        if self.imports.get(root).is_none() && !last.is_empty() && last != handler {
+            // A method value (Go `h.getOrder`): a method defined in this file.
+            let local: Vec<&Func> = self
+                .named(last)
+                .into_iter()
+                .filter(|f| !(body.start <= f.range.start && f.range.end <= body.end))
+                .collect();
+            for f in &local {
+                let (e, c) = self.gather(&f.range, true);
+                effects.extend(e);
+                calls.extend(c);
+            }
+            if !local.is_empty() {
+                return;
+            }
+        }
+        // Not `handlers.GetOrder` from another package: that is not followed.
+        if self.go && !last.is_empty() && !self.go_pkgs.iter().any(|p| p == root) {
+            // A handler defined in a sibling file of the package.
+            calls.push(Callee {
+                name: last.to_string(),
+                module: Some(GO_PACKAGE.into()),
+            });
+            return;
+        }
         if let Some(imp) = self.imports.get(root) {
             let name = if root == handler {
                 imp.name.clone().unwrap_or_else(|| last.to_string())
@@ -869,7 +949,71 @@ fn is_repo_module(m: &str, path: &str, python: bool) -> bool {
     !first.is_empty() && path.split('/').rev().skip(1).any(|d| d == first)
 }
 
-fn resolve_callee(f: Node<'_>, src: &[u8], imports: &Imports, named: &[String]) -> Option<Target> {
+/// Local names of a Go file's imports: the alias, else the last path segment
+/// that is not a major version (`echo` for `.../echo/v4`, `yaml` for `yaml.v3`).
+fn go_package_names(root: Node<'_>, src: &[u8]) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut stack = vec![root];
+    while let Some(n) = stack.pop() {
+        match n.kind() {
+            "source_file" | "import_declaration" | "import_spec_list" => {
+                let mut c = n.walk();
+                stack.extend(n.named_children(&mut c));
+            }
+            "import_spec" => {
+                if let Some(alias) = n.child_by_field_name("name") {
+                    out.push(text(alias, src).to_string());
+                    continue;
+                }
+                let Some(path) = n.child_by_field_name("path") else {
+                    continue;
+                };
+                let path = text(path, src).trim_matches(['"', '`']);
+                let is_version = |s: &&str| {
+                    s.strip_prefix('v')
+                        .is_some_and(|d| !d.is_empty() && d.chars().all(|c| c.is_ascii_digit()))
+                };
+                if let Some(last) = path.split('/').rev().find(|s| !is_version(s)) {
+                    out.push(last.split('.').next().unwrap_or(last).to_string());
+                }
+            }
+            _ => {}
+        }
+    }
+    out
+}
+
+/// Go builtins: never a function of the package.
+const GO_BUILTINS: &[&str] = &[
+    "append", "cap", "clear", "close", "complex", "copy", "delete", "imag", "len", "make", "max",
+    "min", "new", "panic", "print", "println", "real", "recover",
+];
+
+/// Same-package callee in Go (`.`): a function in this directory.
+pub const GO_PACKAGE: &str = ".";
+
+fn resolve_callee(
+    f: Node<'_>,
+    src: &[u8],
+    imports: &Imports,
+    named: &[String],
+    go: bool,
+) -> Option<Target> {
+    // Go: `notify(o)` with no definition in this file is a function of the
+    // package, defined in a sibling file.
+    if go && f.kind() == "identifier" {
+        let name = text(f, src);
+        if named.iter().any(|n| n == name) {
+            return Some(Target::Local(name.to_string()));
+        }
+        if GO_BUILTINS.contains(&name) {
+            return None;
+        }
+        return Some(Target::Imported(Callee {
+            name: name.to_string(),
+            module: Some(GO_PACKAGE.into()),
+        }));
+    }
     let root = root_name(f, src)?;
     let last = last_name(f, src)?;
     // Classes (`Order.objects.filter`, `new Client()`) are not functions to follow.
@@ -893,13 +1037,21 @@ fn resolve_callee(f: Node<'_>, src: &[u8], imports: &Imports, named: &[String]) 
             module: Some(imp.module.clone()),
         }));
     }
-    (f.kind() == "identifier" && named.iter().any(|n| n == last))
+    (matches!(f.kind(), "identifier" | "simple_identifier") && named.iter().any(|n| n == last))
         .then(|| Target::Local(last.to_string()))
 }
 
 fn function_name(n: Node<'_>, src: &[u8]) -> Option<String> {
     if let Some(name) = n.child_by_field_name("name") {
         return Some(text(name, src).to_string());
+    }
+    // Kotlin: `fun name(...)` has no field names.
+    if n.kind() == "function_declaration" {
+        let mut c = n.walk();
+        return n
+            .named_children(&mut c)
+            .find(|x| x.kind() == "simple_identifier")
+            .map(|x| text(x, src).to_string());
     }
     let parent = n.parent()?;
     let named = match parent.kind() {

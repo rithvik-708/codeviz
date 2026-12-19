@@ -4,11 +4,11 @@ expression: result
 ---
 {
   "assumptions": [],
-  "edges": 2,
+  "edges": 3,
   "inferred_edges": 0,
   "nodes": 3,
   "output": "<out>",
-  "run_id": "e32fe4f3f0541785",
+  "run_id": "0607f7d7c4d74d84",
   "status": "done",
   "synthesis": "facts-only",
   "title": "java-spring — system"

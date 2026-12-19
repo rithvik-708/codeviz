@@ -6,23 +6,18 @@ mod prompt;
 use std::io::IsTerminal;
 use std::path::{Path, PathBuf};
 
-use anyhow::{Context, Result, anyhow, bail};
+use anyhow::{Context, Result, bail};
 use clap::{Args, Parser, Subcommand};
 use codeviz_core::cache::Cache;
-use codeviz_core::clarify::{self, Clarified, Clarifier};
-use codeviz_core::config::{CACHE_DIR, CONFIG_FILE, Config};
+use codeviz_core::clarify::{Clarified, Clarifier};
+use codeviz_core::config::{CONFIG_FILE, Config};
 use codeviz_core::facts::{FactKind, MessageDirection};
 use codeviz_core::fallback::unit_node_id;
 use codeviz_core::ir::AnswerSource;
 use codeviz_core::ir::DiagramKind;
-use codeviz_core::pipeline::{self, Analysis, RunConfig, RunResult, RunStatus, Stages};
+use codeviz_core::pipeline::{Analysis, RunResult, RunStatus};
 use codeviz_core::stack::{ComponentKind, UnitKind};
-use codeviz_drawio::{DrawioRenderer, StylePresets};
-use codeviz_extract::CodeExtractor;
-use codeviz_infer::Inferrer;
-use codeviz_layout::DefaultLayouter;
-use codeviz_llm::{LlmSynthesizer, ProviderSpec, Selection, Source};
-use codeviz_scan::FsScanner;
+use codeviz_mcp::app::{self, DrawOptions, cache_dir, repo_root};
 use serde::Serialize;
 
 #[derive(Parser)]
@@ -80,6 +75,10 @@ enum Command {
         #[arg(long)]
         force: bool,
     },
+    /// Serve the codeviz tools over MCP on stdin and stdout, for agents such
+    /// as Claude Code and Codex. Logs go to stderr; stdout carries only
+    /// protocol messages.
+    Mcp,
     /// Manage the .codeviz/ cache.
     Cache {
         #[command(subcommand)]
@@ -167,117 +166,6 @@ struct Target {
     flow: Option<String>,
 }
 
-/// The cache directory: `$CODEVIZ_CACHE_DIR`, else `.codeviz/` in the repo.
-fn cache_dir(root: &Path) -> PathBuf {
-    match std::env::var_os("CODEVIZ_CACHE_DIR") {
-        Some(d) if !d.is_empty() => PathBuf::from(d),
-        _ => root.join(CACHE_DIR),
-    }
-}
-
-struct DefaultStages {
-    scanner: FsScanner,
-    inferrer: Inferrer,
-    extractor: CodeExtractor,
-    layouter: DefaultLayouter,
-    renderer: DrawioRenderer,
-    synthesizer: Option<LlmSynthesizer>,
-    clarifier: Option<prompt::TerminalClarifier>,
-}
-
-impl DefaultStages {
-    fn new(root: &Path, config: &Config, use_cache: bool) -> Result<Self> {
-        let styles = match &config.styles {
-            Some(p) => {
-                let path = root.join(p);
-                let text = std::fs::read_to_string(&path)
-                    .with_context(|| format!("reading styles file {}", path.display()))?;
-                StylePresets::builtin_with_overrides(&text)?
-            }
-            None => StylePresets::builtin()?,
-        };
-        Ok(DefaultStages {
-            scanner: FsScanner::default(),
-            inferrer: Inferrer::default(),
-            extractor: CodeExtractor::new(use_cache.then(|| Cache::new(cache_dir(root)))),
-            layouter: DefaultLayouter::default(),
-            renderer: DrawioRenderer::new(styles),
-            synthesizer: None,
-            clarifier: None,
-        })
-    }
-
-    fn stages(&self) -> Stages<'_> {
-        Stages {
-            scanner: &self.scanner,
-            inferrer: &self.inferrer,
-            extractor: &self.extractor,
-            layouter: &self.layouter,
-            renderer: &self.renderer,
-            synthesizer: self
-                .synthesizer
-                .as_ref()
-                .map(|s| s as &dyn codeviz_core::synth::Synthesizer),
-            clarifier: self.clarifier.as_ref().map(|c| c as &dyn Clarifier),
-        }
-    }
-}
-
-fn env_var(k: &str) -> Option<String> {
-    std::env::var(k).ok().filter(|v| !v.is_empty())
-}
-
-/// Pick the provider: flags, then codeviz.toml, then the environment.
-/// Returns the synthesizer (None for facts-only) and the spec to record.
-fn synthesizer(
-    root: &Path,
-    config: &Config,
-    args: &DrawArgs,
-) -> Result<(Option<LlmSynthesizer>, Option<String>, Option<String>)> {
-    if args.no_llm {
-        return Ok((None, None, None));
-    }
-    let flag = ProviderSpec::from_flags(args.provider.as_deref(), args.model.as_deref())?;
-    let recorded = flag.as_ref().map(|s| match &s.model {
-        Some(m) => format!("{}:{m}", s.kind.as_str()),
-        None => s.kind.as_str().to_string(),
-    });
-    let selection = codeviz_llm::select(
-        flag.as_ref(),
-        config.provider.as_deref(),
-        &env_var,
-        &codeviz_llm::ollama_reachable,
-    )
-    .map_err(|e| match flag.is_some() || config.provider.is_none() {
-        true => anyhow!("{e}"),
-        false => anyhow!("{e} (provider set in {CONFIG_FILE})"),
-    })?;
-    match selection {
-        Selection::None { reason } => Ok((None, None, Some(reason))),
-        Selection::Provider { provider, source } => {
-            let cache = (!args.no_cache).then(|| Cache::new(cache_dir(root)));
-            let note = (source == Source::Env).then(|| {
-                format!(
-                    "Sending the extracted facts to {} (found in the environment; --no-llm keeps everything local).",
-                    provider.name()
-                )
-            });
-            let synth = LlmSynthesizer::new(provider, cache)?;
-            Ok((Some(synth), recorded, note))
-        }
-    }
-}
-
-fn repo_root(path: &Path) -> Result<PathBuf> {
-    let root = path
-        .canonicalize()
-        .with_context(|| format!("cannot open {}", path.display()))?;
-    if !root.is_dir() {
-        bail!("{} is not a directory", root.display());
-    }
-    Ok(root)
-}
-
 /// Show a path relative to the current directory when it is inside it.
 fn display_path(p: &Path) -> String {
     std::env::current_dir()
@@ -320,6 +208,13 @@ fn main() -> Result<()> {
             no_open,
         } => answer(&run_id, &path, answers.as_deref(), json, no_open),
         Command::Init { path, force } => init(&path, force),
+        Command::Mcp => {
+            let rt = tokio::runtime::Builder::new_multi_thread()
+                .enable_all()
+                .build()?;
+            rt.block_on(codeviz_mcp::serve_stdio())?;
+            Ok(())
+        }
         Command::Cache {
             action: CacheAction::Clear { path },
         } => {
@@ -343,48 +238,45 @@ fn interactive(non_interactive: bool) -> bool {
 }
 
 fn draw(args: DrawArgs, target: Target) -> Result<()> {
-    let root = repo_root(&args.path)?;
-    let mut config = Config::load(&root)?;
+    let mut answers = std::collections::BTreeMap::new();
     if let Some(file) = &args.answers {
         // Answers from a file apply to this run only; they are not saved.
-        config.answers.extend(prompt::load_answers(file)?);
-    }
-    let mut stages = DefaultStages::new(&root, &config, !args.no_cache)?;
-    let (synth, recorded, note) = synthesizer(&root, &config, &args)?;
-    let no_llm = args.no_llm || synth.is_none();
-    stages.synthesizer = synth;
-    let non_interactive = !interactive(args.non_interactive);
-    if !non_interactive {
-        stages.clarifier = Some(prompt::TerminalClarifier);
-    }
-    if recorded.is_some() {
-        config.provider = recorded;
+        answers = prompt::load_answers(file)?;
     }
     let out = match &args.out {
         Some(o) if o.is_absolute() => Some(o.clone()),
         Some(o) => Some(std::env::current_dir()?.join(o)),
         None => None,
     };
-    let cfg = RunConfig {
-        root: root.clone(),
+    let non_interactive = !interactive(args.non_interactive);
+    let opts = DrawOptions {
+        path: args.path.clone(),
         kind: target.kind,
         focus: target.focus,
         depth: target.depth,
-        out,
-        no_llm,
-        non_interactive,
-        config,
-        cache_dir: (!args.no_cache).then(|| cache_dir(&root)),
         flow: target.flow,
+        out,
+        no_llm: args.no_llm,
+        provider: args.provider.clone(),
+        model: args.model.clone(),
+        non_interactive,
+        use_cache: !args.no_cache,
+        answers,
     };
+    let prepared = app::prepare(&opts)?;
     // Say which model gets the repo's facts before the call, not after it.
-    if !no_llm && let Some(n) = &note {
+    if !prepared.cfg.no_llm
+        && let Some(n) = &prepared.note
+    {
         eprintln!("{n}");
     }
-    let mut result = pipeline::run(&cfg, &stages.stages())?;
-    if no_llm && let Some(n) = note {
-        result.warnings.insert(0, n);
-    }
+    let clarifier = prompt::TerminalClarifier;
+    let result = prepared.run(
+        (!non_interactive).then_some(&clarifier as &dyn Clarifier),
+        false,
+    )?;
+    let root = prepared.cfg.root.clone();
+    drop(prepared);
 
     if args.json {
         println!("{}", serde_json::to_string_pretty(&result)?);
@@ -413,13 +305,7 @@ fn answer(
     no_open: bool,
 ) -> Result<()> {
     let root = repo_root(path)?;
-    let dir = cache_dir(&root);
-    let rec = pipeline::load_record(&dir, run_id).ok_or_else(|| {
-        anyhow!(
-            "no record of run {run_id} under {}; a run is recorded when it pauses or answers a question with its default",
-            dir.display()
-        )
-    })?;
+    let rec = app::load_record(&root, run_id)?;
     let given = match answers {
         Some(file) => prompt::load_answers(file)?,
         None if interactive(false) => match prompt::TerminalClarifier.ask(&rec.questions)? {
@@ -428,32 +314,24 @@ fn answer(
         },
         None => bail!("not a terminal: pass the answers with --answers <file>"),
     };
-    let given = clarify::normalize(&given, &rec.questions);
-    let mut valid = std::collections::BTreeMap::new();
-    // The flow choice is this run's `--flow`, not a saved answer.
-    let mut flow = rec.flow.clone();
-    for q in &rec.questions {
-        match given.get(&q.id) {
-            Some(a) if clarify::is_valid_answer(q, a) && q.id == pipeline::FLOW_QUESTION => {
-                flow = rec.flow_choice(a).or(flow);
-            }
-            Some(a) if clarify::is_valid_answer(q, a) => {
-                let model = rec.from_model.contains(&q.id);
-                valid.insert(q.id.clone(), rec.saved_value(q, a, model));
-            }
-            Some(_) => eprintln!("warning: ignored an answer that does not fit `{}`", q.id),
-            None => {}
-        }
+    let done = app::answer(&rec, &given)?;
+    for id in &done.ignored {
+        eprintln!("warning: ignored an answer that does not fit `{id}`");
     }
-    if let Some(p) = clarify::save_answers(&rec.root, &valid)? {
-        eprintln!("Saved {} answer(s) to {}.", valid.len(), display_path(&p));
+    if let Some(p) = &done.saved {
+        eprintln!(
+            "Saved {} answer(s) to {}.",
+            done.saved_count,
+            display_path(p)
+        );
     }
+    let o = done.opts;
     let args = DrawArgs {
-        path: rec.root,
-        out: rec.out,
-        no_llm: rec.no_llm,
+        path: o.path,
+        out: o.out,
+        no_llm: o.no_llm,
         non_interactive: true,
-        provider: rec.provider,
+        provider: o.provider,
         model: None,
         answers: None,
         open: false,
@@ -462,14 +340,10 @@ fn answer(
         no_cache: false,
     };
     let target = Target {
-        kind: rec.kind,
-        focus: rec.focus,
-        depth: rec.depth,
-        flow: if rec.kind == DiagramKind::Workflow {
-            flow
-        } else {
-            None
-        },
+        kind: o.kind,
+        focus: o.focus,
+        depth: o.depth,
+        flow: o.flow,
     };
     draw(args, target)
 }
@@ -596,12 +470,7 @@ struct RepoSummary {
 }
 
 fn analyze(path: &Path, use_cache: bool) -> Result<(Analysis, PathBuf)> {
-    let root = repo_root(path)?;
-    let config = Config::load(&root)?;
-    let stages = DefaultStages::new(&root, &config, use_cache)?;
-    let mut cfg = RunConfig::new(root.clone(), DiagramKind::System);
-    cfg.config = config;
-    Ok((pipeline::analyze(&cfg, &stages.stages())?, root))
+    Ok(app::analyze(path, use_cache)?)
 }
 
 fn inspect(path: &Path, json: bool, use_cache: bool) -> Result<()> {

@@ -1,11 +1,10 @@
 ---
 source: crates/codeviz-cli/tests/fixtures.rs
-assertion_line: 189
 expression: result
 ---
 {
   "assumptions": [],
-  "edges": 22,
+  "edges": 23,
   "flow": "login",
   "flows": [
     {

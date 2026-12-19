@@ -70,6 +70,18 @@ pub fn url_host(target: &str) -> Option<String> {
     valid.then_some(host)
 }
 
+/// The host a call goes to. gRPC targets are often bare `host:port`, or
+/// `dns:///host:port`, with no scheme.
+pub fn call_host(protocol: &str, target: &str) -> Option<String> {
+    if protocol == "grpc" && !target.contains("://") {
+        return url_host(&format!("grpc://{target}"));
+    }
+    match target.strip_prefix("dns:///") {
+        Some(rest) => url_host(&format!("grpc://{rest}")),
+        None => url_host(target),
+    }
+}
+
 impl Enricher<'_> {
     fn component_by(&self, pred: impl Fn(&Component) -> bool) -> Option<String> {
         self.profile
@@ -126,7 +138,7 @@ impl Enricher<'_> {
             });
             Some(found.unwrap_or_else(|| self.create(ComponentKind::ExternalApi, target, target)))
         } else {
-            let Some(host) = url_host(target) else {
+            let Some(host) = call_host(protocol, target) else {
                 return;
             };
             if is_local_host(&host) {
@@ -537,6 +549,17 @@ mod tests {
                     client: "fetch".into(),
                 },
             ),
+            fact(
+                "f7",
+                "api",
+                7,
+                FactKind::OutboundCall {
+                    protocol: "grpc".into(),
+                    target: "worker:50051".into(),
+                    method: None,
+                    client: "grpc-go".into(),
+                },
+            ),
         ]);
         enrich(&mut p, &facts);
         let links: Vec<(String, String, Option<String>)> = p
@@ -567,6 +590,15 @@ mod tests {
         assert_eq!(db.evidence, vec![FactId("pkg".into()), FactId("f4".into())]);
         let ids: Vec<&str> = p.components.iter().map(|c| c.id.as_str()).collect();
         assert_eq!(ids, vec!["db", "kafka", "stripe"]);
+        // The HTTP call and the bare gRPC target both back api -> worker.
+        let worker = p.links.iter().find(|l| l.to == "worker" && l.from == "api");
+        let ev: Vec<&str> = worker
+            .unwrap()
+            .evidence
+            .iter()
+            .map(|f| f.0.as_str())
+            .collect();
+        assert_eq!(ev, vec!["f5", "f7"]);
     }
 
     #[test]
@@ -578,6 +610,15 @@ mod tests {
         assert_eq!(url_host("http://worker:8000").as_deref(), Some("worker"));
         assert_eq!(url_host("/api/x"), None);
         assert_eq!(url_host("https://${HOST}/x"), None);
+        assert_eq!(
+            call_host("grpc", "inventory:50051").as_deref(),
+            Some("inventory")
+        );
+        assert_eq!(
+            call_host("grpc", "dns:///inventory:50051").as_deref(),
+            Some("inventory")
+        );
+        assert_eq!(call_host("http", "inventory:50051"), None);
     }
 }
 

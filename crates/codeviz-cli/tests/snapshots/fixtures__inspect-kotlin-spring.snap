@@ -1,0 +1,591 @@
+---
+source: crates/codeviz-cli/tests/fixtures.rs
+expression: v
+---
+{
+  "fact_counts": {
+    "auth": 1,
+    "call": 1,
+    "data": 4,
+    "function": 6,
+    "message": 2,
+    "route": 2,
+    "stack.datastore": 1,
+    "stack.framework": 2,
+    "stack.language": 1,
+    "stack.orm": 1,
+    "stack.queue": 1,
+    "stack.unit": 1
+  },
+  "facts": {
+    "facts": [
+      {
+        "id": "f75ceb7478d6",
+        "kind": {
+          "signal": "language",
+          "type": "stack",
+          "value": "Kotlin"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "build.gradle.kts",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "ff6f3e620a7a",
+        "kind": {
+          "detail": "app",
+          "signal": "unit",
+          "type": "stack",
+          "value": "billing"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "build.gradle.kts",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "ff46b23ca2e0",
+        "kind": {
+          "detail": "spring-boot-starter-web",
+          "signal": "framework",
+          "type": "stack",
+          "value": "Spring Boot"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "build.gradle.kts",
+          "line_end": 8,
+          "line_start": 8
+        }
+      },
+      {
+        "id": "fbd8ef74647b",
+        "kind": {
+          "detail": "spring-boot-starter-webflux",
+          "signal": "framework",
+          "type": "stack",
+          "value": "Spring WebFlux"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "build.gradle.kts",
+          "line_end": 9,
+          "line_start": 9
+        }
+      },
+      {
+        "id": "f0e8270538e5",
+        "kind": {
+          "detail": "spring-boot-starter-data-jpa",
+          "signal": "orm",
+          "type": "stack",
+          "value": "Spring Data JPA"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "build.gradle.kts",
+          "line_end": 10,
+          "line_start": 10
+        }
+      },
+      {
+        "id": "f86ce8194ab7",
+        "kind": {
+          "detail": "spring-kafka",
+          "signal": "queue",
+          "type": "stack",
+          "value": "Kafka"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "build.gradle.kts",
+          "line_end": 12,
+          "line_start": 12
+        }
+      },
+      {
+        "id": "fd49668be89f",
+        "kind": {
+          "detail": "postgresql",
+          "signal": "datastore",
+          "type": "stack",
+          "value": "PostgreSQL"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "build.gradle.kts",
+          "line_end": 13,
+          "line_start": 13
+        }
+      },
+      {
+        "id": "f2667a989475",
+        "kind": {
+          "effects": [
+            "f05baa90e844"
+          ],
+          "name": "get",
+          "type": "function"
+        },
+        "scope": "unit:billing",
+        "span": {
+          "file": "src/main/kotlin/com/acme/billing/InvoiceController.kt",
+          "line_end": 15,
+          "line_start": 15
+        }
+      },
+      {
+        "id": "f732cf91c74a",
+        "kind": {
+          "framework": "Spring",
+          "handler": "get",
+          "method": "GET",
+          "path": "/api/invoices/{id}",
+          "pattern": "/api/invoices/{}",
+          "type": "route"
+        },
+        "scope": "unit:billing",
+        "span": {
+          "file": "src/main/kotlin/com/acme/billing/InvoiceController.kt",
+          "line_end": 15,
+          "line_start": 15
+        }
+      },
+      {
+        "id": "f82014b92f8b",
+        "kind": {
+          "effects": [
+            "f05baa90e844"
+          ],
+          "route": "f732cf91c74a",
+          "type": "function"
+        },
+        "scope": "unit:billing",
+        "span": {
+          "file": "src/main/kotlin/com/acme/billing/InvoiceController.kt",
+          "line_end": 15,
+          "line_start": 15
+        }
+      },
+      {
+        "id": "f05baa90e844",
+        "kind": {
+          "op": "read",
+          "store": "Spring Data",
+          "type": "data_access"
+        },
+        "scope": "unit:billing",
+        "span": {
+          "file": "src/main/kotlin/com/acme/billing/InvoiceController.kt",
+          "line_end": 16,
+          "line_start": 16
+        }
+      },
+      {
+        "id": "f143bdeb76e9",
+        "kind": {
+          "effects": [
+            "fdb10cefc46c",
+            "fc43ce34922c",
+            "fe981fde75af"
+          ],
+          "route": "f5109a5a9131",
+          "type": "function"
+        },
+        "scope": "unit:billing",
+        "span": {
+          "file": "src/main/kotlin/com/acme/billing/InvoiceController.kt",
+          "line_end": 18,
+          "line_start": 18
+        }
+      },
+      {
+        "id": "f5109a5a9131",
+        "kind": {
+          "framework": "Spring",
+          "handler": "create",
+          "method": "POST",
+          "path": "/api/invoices",
+          "pattern": "/api/invoices",
+          "type": "route"
+        },
+        "scope": "unit:billing",
+        "span": {
+          "file": "src/main/kotlin/com/acme/billing/InvoiceController.kt",
+          "line_end": 18,
+          "line_start": 18
+        }
+      },
+      {
+        "id": "f7e3feef9307",
+        "kind": {
+          "effects": [
+            "fdb10cefc46c",
+            "fc43ce34922c"
+          ],
+          "name": "create",
+          "type": "function"
+        },
+        "scope": "unit:billing",
+        "span": {
+          "file": "src/main/kotlin/com/acme/billing/InvoiceController.kt",
+          "line_end": 18,
+          "line_start": 18
+        }
+      },
+      {
+        "id": "f5a106da38db",
+        "kind": {
+          "detail": "hasRole('ADMIN')",
+          "mechanism": "Spring Security",
+          "type": "auth"
+        },
+        "scope": "unit:billing",
+        "span": {
+          "file": "src/main/kotlin/com/acme/billing/InvoiceController.kt",
+          "line_end": 19,
+          "line_start": 19
+        }
+      },
+      {
+        "id": "fdb10cefc46c",
+        "kind": {
+          "op": "write",
+          "store": "Spring Data",
+          "type": "data_access"
+        },
+        "scope": "unit:billing",
+        "span": {
+          "file": "src/main/kotlin/com/acme/billing/InvoiceController.kt",
+          "line_end": 21,
+          "line_start": 21
+        }
+      },
+      {
+        "id": "fc43ce34922c",
+        "kind": {
+          "direction": "produce",
+          "system": "Kafka",
+          "topic": "invoices.created",
+          "type": "message"
+        },
+        "scope": "unit:billing",
+        "span": {
+          "file": "src/main/kotlin/com/acme/billing/InvoiceController.kt",
+          "line_end": 22,
+          "line_start": 22
+        }
+      },
+      {
+        "id": "f9255c076756",
+        "kind": {
+          "effects": [
+            "fe981fde75af"
+          ],
+          "name": "charge",
+          "type": "function"
+        },
+        "scope": "unit:billing",
+        "span": {
+          "file": "src/main/kotlin/com/acme/billing/InvoiceController.kt",
+          "line_end": 27,
+          "line_start": 27
+        }
+      },
+      {
+        "id": "fe981fde75af",
+        "kind": {
+          "client": "WebClient",
+          "method": "POST",
+          "protocol": "http",
+          "target": "http://payments:8080/api/v1/payments",
+          "type": "outbound_call"
+        },
+        "scope": "unit:billing",
+        "span": {
+          "file": "src/main/kotlin/com/acme/billing/InvoiceController.kt",
+          "line_end": 28,
+          "line_start": 28
+        }
+      },
+      {
+        "id": "fe239401f15e",
+        "kind": {
+          "entity": "Invoice",
+          "op": "use",
+          "store": "JPA",
+          "type": "data_access"
+        },
+        "scope": "unit:billing",
+        "span": {
+          "file": "src/main/kotlin/com/acme/billing/InvoiceRepository.kt",
+          "line_end": 10,
+          "line_start": 10
+        }
+      },
+      {
+        "id": "f26a16529538",
+        "kind": {
+          "direction": "consume",
+          "system": "Kafka",
+          "topic": "orders.created",
+          "type": "message"
+        },
+        "scope": "unit:billing",
+        "span": {
+          "file": "src/main/kotlin/com/acme/billing/OrderEvents.kt",
+          "line_end": 8,
+          "line_start": 8
+        }
+      },
+      {
+        "id": "f34a18f53ceb",
+        "kind": {
+          "effects": [
+            "f26a16529538",
+            "f58acd209b19"
+          ],
+          "name": "onOrder",
+          "type": "function"
+        },
+        "scope": "unit:billing",
+        "span": {
+          "file": "src/main/kotlin/com/acme/billing/OrderEvents.kt",
+          "line_end": 8,
+          "line_start": 8
+        }
+      },
+      {
+        "id": "f58acd209b19",
+        "kind": {
+          "op": "write",
+          "store": "Spring Data",
+          "type": "data_access"
+        },
+        "scope": "unit:billing",
+        "span": {
+          "file": "src/main/kotlin/com/acme/billing/OrderEvents.kt",
+          "line_end": 10,
+          "line_start": 10
+        }
+      }
+    ]
+  },
+  "flows": [
+    {
+      "actions": 0,
+      "calls": 6,
+      "entry": "/api/invoices",
+      "name": "invoices",
+      "screens": 0
+    }
+  ],
+  "profile": {
+    "assumptions": [],
+    "components": [
+      {
+        "evidence": [
+          "f86ce8194ab7",
+          "fc43ce34922c",
+          "f26a16529538"
+        ],
+        "id": "kafka",
+        "kind": "queue",
+        "name": "Kafka",
+        "tech": "Kafka"
+      },
+      {
+        "evidence": [
+          "fd49668be89f"
+        ],
+        "id": "postgresql",
+        "kind": "database",
+        "name": "PostgreSQL",
+        "tech": "PostgreSQL"
+      }
+    ],
+    "links": [
+      {
+        "evidence": [
+          "f86ce8194ab7",
+          "fc43ce34922c"
+        ],
+        "from": "billing",
+        "label": "publishes invoices.created",
+        "to": "kafka",
+        "via": [
+          "package",
+          "code"
+        ]
+      },
+      {
+        "evidence": [
+          "fd49668be89f",
+          "f05baa90e844",
+          "fdb10cefc46c",
+          "fe239401f15e",
+          "f58acd209b19"
+        ],
+        "from": "billing",
+        "label": "Invoice",
+        "to": "postgresql",
+        "via": [
+          "package",
+          "code"
+        ]
+      },
+      {
+        "evidence": [
+          "f26a16529538"
+        ],
+        "from": "kafka",
+        "label": "consumes orders.created",
+        "to": "billing",
+        "via": [
+          "code"
+        ]
+      }
+    ],
+    "questions": [],
+    "signals": [
+      {
+        "confidence": 0.9,
+        "detail": "app",
+        "evidence": [
+          {
+            "file": "build.gradle.kts",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "unit",
+        "scope": "dir:",
+        "value": "billing"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "build.gradle.kts",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "language",
+        "scope": "dir:",
+        "value": "Kotlin"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "spring-boot-starter-web",
+        "evidence": [
+          {
+            "file": "build.gradle.kts",
+            "line_end": 8,
+            "line_start": 8
+          }
+        ],
+        "kind": "framework",
+        "scope": "dir:",
+        "value": "Spring Boot"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "spring-boot-starter-webflux",
+        "evidence": [
+          {
+            "file": "build.gradle.kts",
+            "line_end": 9,
+            "line_start": 9
+          }
+        ],
+        "kind": "framework",
+        "scope": "dir:",
+        "value": "Spring WebFlux"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "spring-boot-starter-data-jpa",
+        "evidence": [
+          {
+            "file": "build.gradle.kts",
+            "line_end": 10,
+            "line_start": 10
+          }
+        ],
+        "kind": "orm",
+        "scope": "dir:",
+        "value": "Spring Data JPA"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "spring-kafka",
+        "evidence": [
+          {
+            "file": "build.gradle.kts",
+            "line_end": 12,
+            "line_start": 12
+          }
+        ],
+        "kind": "queue",
+        "scope": "dir:",
+        "value": "Kafka"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "postgresql",
+        "evidence": [
+          {
+            "file": "build.gradle.kts",
+            "line_end": 13,
+            "line_start": 13
+          }
+        ],
+        "kind": "datastore",
+        "scope": "dir:",
+        "value": "PostgreSQL"
+      }
+    ],
+    "units": [
+      {
+        "evidence": [
+          "ff6f3e620a7a",
+          "ff46b23ca2e0",
+          "fbd8ef74647b"
+        ],
+        "frameworks": [
+          "Spring Boot",
+          "Spring WebFlux",
+          "Spring Data JPA"
+        ],
+        "id": "billing",
+        "kind": "service",
+        "languages": [
+          "Kotlin"
+        ],
+        "name": "billing",
+        "path": ""
+      }
+    ]
+  },
+  "repo": {
+    "files": 6,
+    "languages": {
+      "Kotlin": 6
+    },
+    "name": "kotlin-spring",
+    "unit_roots": [
+      {
+        "manifests": [
+          "build.gradle.kts"
+        ],
+        "path": ""
+      }
+    ]
+  }
+}

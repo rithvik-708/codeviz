@@ -1,0 +1,304 @@
+---
+source: crates/codeviz-cli/tests/fixtures.rs
+expression: v
+---
+{
+  "fact_counts": {
+    "data": 2,
+    "function": 3,
+    "route": 1,
+    "stack.datastore": 1,
+    "stack.framework": 1,
+    "stack.language": 1,
+    "stack.unit": 1
+  },
+  "facts": {
+    "facts": [
+      {
+        "id": "fa62b3a6d32f",
+        "kind": {
+          "signal": "language",
+          "type": "stack",
+          "value": "Go"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "go.mod",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "fba9b60ffc5c",
+        "kind": {
+          "detail": "app",
+          "signal": "unit",
+          "type": "stack",
+          "value": "inventory"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "go.mod",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "fdf28d608f05",
+        "kind": {
+          "detail": "go.mongodb.org/mongo-driver",
+          "signal": "datastore",
+          "type": "stack",
+          "value": "MongoDB"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "go.mod",
+          "line_end": 6,
+          "line_start": 6
+        }
+      },
+      {
+        "id": "fd0b4820ef1d",
+        "kind": {
+          "detail": "google.golang.org/grpc",
+          "signal": "framework",
+          "type": "stack",
+          "value": "gRPC"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "go.mod",
+          "line_end": 7,
+          "line_start": 7
+        }
+      },
+      {
+        "id": "f7465da56800",
+        "kind": {
+          "framework": "gRPC",
+          "method": "RPC",
+          "path": "/Inventory",
+          "pattern": "/Inventory",
+          "type": "route"
+        },
+        "scope": "unit:inventory",
+        "span": {
+          "file": "main.go",
+          "line_end": 17,
+          "line_start": 17
+        }
+      },
+      {
+        "id": "ffbf94e5e40b",
+        "kind": {
+          "calls": [
+            {
+              "module": ".",
+              "name": "newServer"
+            }
+          ],
+          "route": "f7465da56800",
+          "type": "function"
+        },
+        "scope": "unit:inventory",
+        "span": {
+          "file": "main.go",
+          "line_end": 17,
+          "line_start": 17
+        }
+      },
+      {
+        "id": "f46cec077f4d",
+        "kind": {
+          "effects": [
+            "f6acb005f280"
+          ],
+          "name": "newServer",
+          "type": "function"
+        },
+        "scope": "unit:inventory",
+        "span": {
+          "file": "server.go",
+          "line_end": 16,
+          "line_start": 16
+        }
+      },
+      {
+        "id": "f6acb005f280",
+        "kind": {
+          "entity": "items",
+          "op": "use",
+          "store": "MongoDB",
+          "type": "data_access"
+        },
+        "scope": "unit:inventory",
+        "span": {
+          "file": "server.go",
+          "line_end": 18,
+          "line_start": 18
+        }
+      },
+      {
+        "id": "fede6b59b0e9",
+        "kind": {
+          "effects": [
+            "f8736c97a895"
+          ],
+          "name": "Reserve",
+          "type": "function"
+        },
+        "scope": "unit:inventory",
+        "span": {
+          "file": "server.go",
+          "line_end": 21,
+          "line_start": 21
+        }
+      },
+      {
+        "id": "f8736c97a895",
+        "kind": {
+          "op": "write",
+          "store": "MongoDB",
+          "type": "data_access"
+        },
+        "scope": "unit:inventory",
+        "span": {
+          "file": "server.go",
+          "line_end": 22,
+          "line_start": 22
+        }
+      }
+    ]
+  },
+  "flows": [
+    {
+      "actions": 0,
+      "calls": 2,
+      "entry": "/Inventory",
+      "name": "inventory",
+      "screens": 0
+    }
+  ],
+  "profile": {
+    "assumptions": [],
+    "components": [
+      {
+        "evidence": [
+          "fdf28d608f05"
+        ],
+        "id": "mongodb",
+        "kind": "database",
+        "name": "MongoDB",
+        "tech": "MongoDB"
+      }
+    ],
+    "links": [
+      {
+        "evidence": [
+          "fdf28d608f05",
+          "f6acb005f280",
+          "f8736c97a895"
+        ],
+        "from": "inventory",
+        "label": "items",
+        "to": "mongodb",
+        "via": [
+          "package",
+          "code"
+        ]
+      }
+    ],
+    "questions": [],
+    "signals": [
+      {
+        "confidence": 0.9,
+        "detail": "app",
+        "evidence": [
+          {
+            "file": "go.mod",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "unit",
+        "scope": "dir:",
+        "value": "inventory"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "go.mod",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "language",
+        "scope": "dir:",
+        "value": "Go"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "go.mongodb.org/mongo-driver",
+        "evidence": [
+          {
+            "file": "go.mod",
+            "line_end": 6,
+            "line_start": 6
+          }
+        ],
+        "kind": "datastore",
+        "scope": "dir:",
+        "value": "MongoDB"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "google.golang.org/grpc",
+        "evidence": [
+          {
+            "file": "go.mod",
+            "line_end": 7,
+            "line_start": 7
+          }
+        ],
+        "kind": "framework",
+        "scope": "dir:",
+        "value": "gRPC"
+      }
+    ],
+    "units": [
+      {
+        "evidence": [
+          "fba9b60ffc5c",
+          "fd0b4820ef1d"
+        ],
+        "frameworks": [
+          "gRPC"
+        ],
+        "id": "inventory",
+        "kind": "service",
+        "languages": [
+          "Go"
+        ],
+        "name": "inventory",
+        "path": ""
+      }
+    ]
+  },
+  "repo": {
+    "files": 3,
+    "languages": {
+      "Go": 2
+    },
+    "name": "go-grpc",
+    "unit_roots": [
+      {
+        "manifests": [
+          "go.mod"
+        ],
+        "path": ""
+      }
+    ]
+  }
+}

@@ -1,10 +1,15 @@
 ---
 source: crates/codeviz-cli/tests/fixtures.rs
-assertion_line: 134
 expression: v
 ---
 {
   "fact_counts": {
+    "auth": 2,
+    "call": 1,
+    "data": 6,
+    "function": 8,
+    "message": 3,
+    "route": 3,
     "stack.datastore": 1,
     "stack.framework": 1,
     "stack.language": 1,
@@ -102,16 +107,387 @@ expression: v
           "line_end": 23,
           "line_start": 23
         }
+      },
+      {
+        "id": "fd8fc4d6d945",
+        "kind": {
+          "entity": "Order",
+          "op": "use",
+          "store": "JPA",
+          "type": "data_access"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "src/main/java/com/acme/orders/OrderRepository.java",
+          "line_end": 5,
+          "line_start": 5
+        }
+      },
+      {
+        "id": "f4c0da783dbf",
+        "kind": {
+          "effects": [
+            "f50f06e84f51"
+          ],
+          "route": "fd3f5a625227",
+          "type": "function"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "src/main/java/com/acme/orders/OrdersController.java",
+          "line_end": 20,
+          "line_start": 20
+        }
+      },
+      {
+        "id": "fd3f5a625227",
+        "kind": {
+          "framework": "Spring",
+          "handler": "get",
+          "method": "GET",
+          "path": "/api/orders/{id}",
+          "pattern": "/api/orders/{}",
+          "type": "route"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "src/main/java/com/acme/orders/OrdersController.java",
+          "line_end": 20,
+          "line_start": 20
+        }
+      },
+      {
+        "id": "fd61cd3fa2d6",
+        "kind": {
+          "effects": [
+            "f50f06e84f51"
+          ],
+          "name": "get",
+          "type": "function"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "src/main/java/com/acme/orders/OrdersController.java",
+          "line_end": 20,
+          "line_start": 20
+        }
+      },
+      {
+        "id": "f50f06e84f51",
+        "kind": {
+          "op": "read",
+          "store": "Spring Data",
+          "type": "data_access"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "src/main/java/com/acme/orders/OrdersController.java",
+          "line_end": 22,
+          "line_start": 22
+        }
+      },
+      {
+        "id": "f048e5c3217f",
+        "kind": {
+          "effects": [
+            "fd646a86e000",
+            "fe95ea431b93",
+            "f92f95b0f1cd"
+          ],
+          "route": "f10abbbfe83e",
+          "type": "function"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "src/main/java/com/acme/orders/OrdersController.java",
+          "line_end": 25,
+          "line_start": 25
+        }
+      },
+      {
+        "id": "f10abbbfe83e",
+        "kind": {
+          "framework": "Spring",
+          "handler": "create",
+          "method": "POST",
+          "path": "/api/orders",
+          "pattern": "/api/orders",
+          "type": "route"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "src/main/java/com/acme/orders/OrdersController.java",
+          "line_end": 25,
+          "line_start": 25
+        }
+      },
+      {
+        "id": "ff045d55e4af",
+        "kind": {
+          "effects": [
+            "fd646a86e000",
+            "fe95ea431b93"
+          ],
+          "name": "create",
+          "type": "function"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "src/main/java/com/acme/orders/OrdersController.java",
+          "line_end": 25,
+          "line_start": 25
+        }
+      },
+      {
+        "id": "fd555e7cc517",
+        "kind": {
+          "detail": "hasRole('USER')",
+          "mechanism": "Spring Security",
+          "type": "auth"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "src/main/java/com/acme/orders/OrdersController.java",
+          "line_end": 26,
+          "line_start": 26
+        }
+      },
+      {
+        "id": "fd646a86e000",
+        "kind": {
+          "op": "write",
+          "store": "Spring Data",
+          "type": "data_access"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "src/main/java/com/acme/orders/OrdersController.java",
+          "line_end": 28,
+          "line_start": 28
+        }
+      },
+      {
+        "id": "fe95ea431b93",
+        "kind": {
+          "direction": "produce",
+          "system": "Kafka",
+          "topic": "orders.created",
+          "type": "message"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "src/main/java/com/acme/orders/OrdersController.java",
+          "line_end": 29,
+          "line_start": 29
+        }
+      },
+      {
+        "id": "f0d39bf7f0de",
+        "kind": {
+          "framework": "Spring",
+          "handler": "cancel",
+          "method": "DELETE",
+          "path": "/api/orders/{id}",
+          "pattern": "/api/orders/{}",
+          "type": "route"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "src/main/java/com/acme/orders/OrdersController.java",
+          "line_end": 34,
+          "line_start": 34
+        }
+      },
+      {
+        "id": "fb0d626806f0",
+        "kind": {
+          "effects": [
+            "f8bb7844fc84",
+            "fdbd9c933c9f"
+          ],
+          "name": "cancel",
+          "type": "function"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "src/main/java/com/acme/orders/OrdersController.java",
+          "line_end": 34,
+          "line_start": 34
+        }
+      },
+      {
+        "id": "fe40bc4b1c47",
+        "kind": {
+          "effects": [
+            "f8bb7844fc84",
+            "fdbd9c933c9f"
+          ],
+          "route": "f0d39bf7f0de",
+          "type": "function"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "src/main/java/com/acme/orders/OrdersController.java",
+          "line_end": 34,
+          "line_start": 34
+        }
+      },
+      {
+        "id": "f5f82440ea64",
+        "kind": {
+          "detail": "hasRole('ADMIN')",
+          "mechanism": "Spring Security",
+          "type": "auth"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "src/main/java/com/acme/orders/OrdersController.java",
+          "line_end": 35,
+          "line_start": 35
+        }
+      },
+      {
+        "id": "f8bb7844fc84",
+        "kind": {
+          "op": "write",
+          "store": "Spring Data",
+          "type": "data_access"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "src/main/java/com/acme/orders/OrdersController.java",
+          "line_end": 37,
+          "line_start": 37
+        }
+      },
+      {
+        "id": "fdbd9c933c9f",
+        "kind": {
+          "direction": "produce",
+          "system": "Kafka",
+          "topic": "orders.cancelled",
+          "type": "message"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "src/main/java/com/acme/orders/OrdersController.java",
+          "line_end": 38,
+          "line_start": 38
+        }
+      },
+      {
+        "id": "fe6a0f3c1050",
+        "kind": {
+          "effects": [
+            "f92f95b0f1cd"
+          ],
+          "name": "reserveStock",
+          "type": "function"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "src/main/java/com/acme/orders/OrdersController.java",
+          "line_end": 41,
+          "line_start": 41
+        }
+      },
+      {
+        "id": "f92f95b0f1cd",
+        "kind": {
+          "client": "RestTemplate",
+          "method": "POST",
+          "protocol": "http",
+          "target": "http://inventory:8080/api/reservations",
+          "type": "outbound_call"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "src/main/java/com/acme/orders/OrdersController.java",
+          "line_end": 42,
+          "line_start": 42
+        }
+      },
+      {
+        "id": "f2d2cd154372",
+        "kind": {
+          "effects": [
+            "f520979a3116",
+            "f3bb7250cb10",
+            "f59973d5ecf7"
+          ],
+          "name": "onPayment",
+          "type": "function"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "src/main/java/com/acme/orders/PaymentListener.java",
+          "line_end": 14,
+          "line_start": 14
+        }
+      },
+      {
+        "id": "f520979a3116",
+        "kind": {
+          "direction": "consume",
+          "system": "Kafka",
+          "topic": "payments.created",
+          "type": "message"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "src/main/java/com/acme/orders/PaymentListener.java",
+          "line_end": 14,
+          "line_start": 14
+        }
+      },
+      {
+        "id": "f3bb7250cb10",
+        "kind": {
+          "op": "read",
+          "store": "Spring Data",
+          "type": "data_access"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "src/main/java/com/acme/orders/PaymentListener.java",
+          "line_end": 16,
+          "line_start": 16
+        }
+      },
+      {
+        "id": "f59973d5ecf7",
+        "kind": {
+          "op": "write",
+          "store": "Spring Data",
+          "type": "data_access"
+        },
+        "scope": "unit:orders",
+        "span": {
+          "file": "src/main/java/com/acme/orders/PaymentListener.java",
+          "line_end": 18,
+          "line_start": 18
+        }
       }
     ]
   },
-  "flows": [],
+  "flows": [
+    {
+      "actions": 0,
+      "calls": 9,
+      "entry": "/api/orders",
+      "name": "orders",
+      "screens": 0
+    }
+  ],
   "profile": {
     "assumptions": [],
     "components": [
       {
         "evidence": [
-          "f5cca6868fae"
+          "f5cca6868fae",
+          "fe95ea431b93",
+          "fdbd9c933c9f",
+          "f520979a3116"
         ],
         "id": "kafka",
         "kind": "queue",
@@ -131,22 +507,45 @@ expression: v
     "links": [
       {
         "evidence": [
-          "f5cca6868fae"
+          "f520979a3116"
         ],
-        "from": "orders",
-        "to": "kafka",
+        "from": "kafka",
+        "label": "consumes payments.created",
+        "to": "orders",
         "via": [
-          "package"
+          "code"
         ]
       },
       {
         "evidence": [
-          "f54c5173b23a"
+          "f5cca6868fae",
+          "fe95ea431b93",
+          "fdbd9c933c9f"
         ],
         "from": "orders",
+        "label": "publishes orders.cancelled, orders.crea…",
+        "to": "kafka",
+        "via": [
+          "package",
+          "code"
+        ]
+      },
+      {
+        "evidence": [
+          "f54c5173b23a",
+          "fd8fc4d6d945",
+          "f50f06e84f51",
+          "fd646a86e000",
+          "f8bb7844fc84",
+          "f3bb7250cb10",
+          "f59973d5ecf7"
+        ],
+        "from": "orders",
+        "label": "Order",
         "to": "postgresql",
         "via": [
-          "package"
+          "package",
+          "code"
         ]
       }
     ],
@@ -257,9 +656,9 @@ expression: v
     ]
   },
   "repo": {
-    "files": 2,
+    "files": 6,
     "languages": {
-      "Java": 1
+      "Java": 5
     },
     "name": "java-spring",
     "unit_roots": [

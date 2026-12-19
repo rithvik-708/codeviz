@@ -4,11 +4,11 @@ expression: result
 ---
 {
   "assumptions": [],
-  "edges": 3,
+  "edges": 4,
   "inferred_edges": 0,
   "nodes": 4,
   "output": "<out>",
-  "run_id": "95b09dd57d07888c",
+  "run_id": "badf59908462491f",
   "status": "done",
   "synthesis": "facts-only",
   "title": "go-gin — system"

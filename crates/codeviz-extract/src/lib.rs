@@ -33,7 +33,7 @@ use crate::grammar::Grammar;
 use crate::queries::{Compiled, QuerySet};
 
 /// Bump when the interpreter's output changes for the same queries.
-pub const EXTRACTOR_VERSION: &str = "2";
+pub const EXTRACTOR_VERSION: &str = "3";
 
 /// Cache namespace for per-file facts.
 pub const CACHE_NAMESPACE: &str = "facts";
@@ -97,6 +97,7 @@ pub fn is_test_path(path: &str) -> bool {
         || file.ends_with("_tests.py")
         || file == "conftest.py"
         || file == "tests.py"
+        || file.ends_with("_test.go")
 }
 
 /// The deepest unit whose directory contains `path`.

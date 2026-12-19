@@ -311,3 +311,131 @@ Newest phase last.
 17. **Module-level client linking (item 3) only covers SDK, data-store and messaging facts.** A
     module-level `const boot = fetch(...)` is one request, so `boot.then(...)` elsewhere is not
     linked to it.
+
+## Phase 5
+
+1. **Questions over MCP go through the run's pause and resume, by one of three routes.**
+   SPEC asks for elicitation when the client supports it, else a `needs_input` result plus
+   `codeviz_answer`. rmcp 3.16 implements MCP 2026-07-28, where a server may no longer send
+   requests to the client during a call. So:
+   - on 2026-07-28 with form elicitation, the tool returns an input-required result and the
+     client calls again with the answers (`request_state` carries the run id and repo root);
+   - on an older protocol with form elicitation, the server asks during the call
+     (`elicitation/create`) and draws again in the same call;
+   - otherwise, or when the user declines, the result is `needs_input`.
+
+   In every case the run is recorded first, so a declined form can still be answered with
+   `codeviz_answer`. One form holds all of a run's questions. Questions the model raises after
+   the answers take their defaults, as with `codeviz answer`, so each call asks at most once.
+2. **`codeviz_answer` takes an optional `path`.** SPEC's signature is `(run_id, answers)`, but
+   run records live under each repo's cache directory. The server remembers the repo of each
+   run it paused; after a restart, or for a run started from the CLI, pass `path`.
+3. **No API key under MCP means the facts-only diagram plus a pointer to host mode.** SPEC says
+   the default provider in an agent is host when no key is set. The server cannot make the host
+   agent write a graph, so it draws the facts-only diagram (always usable) and says how to do
+   better: `codeviz_extract`, then `codeviz_render`. `provider: "host"`, or `provider = "host"`
+   in `codeviz.toml`, does the same; `provider: "none"` draws facts-only with no hint.
+4. **Host mode is strict.** `codeviz_render` normalizes and validates the host's diagram exactly
+   like model output (same focus handling, same `[names]` overrides, same lanes), but with no
+   repair turn and no fall back: it returns `status: invalid` and the errors, and writes
+   nothing. Questions inside the host's diagram are dropped with a warning; the host can ask
+   the user itself. Results say `synthesis: "host"`.
+5. **Host-mode workflow flows.** `codeviz_extract` with `kind: workflow` and no `flow` drafts
+   the first candidate, lists all of them, and says so in `notes`. `codeviz_render` takes the
+   same `flow` (default: the first again), which picks the draft the diagram is checked against
+   and names the output `workflow-<flow>.drawio`.
+6. **`codeviz_extract` returns** the compressed context a model would get
+   (`codeviz_llm::context::build`), the versioned instructions for the kind, the facts-only
+   draft, and the Graph IR JSON schema. It runs no model and writes nothing.
+7. **The pipeline wiring moved into `codeviz-mcp::app`**, which the CLI now uses, so the CLI and
+   the server pick providers, record runs and resume them the same way. The server runs each
+   pipeline call on a blocking thread and builds and drops the stages there, since the model
+   client owns a runtime. `codeviz mcp` writes only JSON-RPC to stdout; one test spawns the
+   real binary and checks every line.
+8. **Deferred: the SVG preview resource link** (it needs `--format svg`, phase 6).
+9. **Go: Gin, Echo, Chi, Fiber, net/http and gRPC.**
+   - Gin, Echo and Fiber route groups (`api := r.Group("/api")`) are prefixes, nested groups
+     included. Chi `Route("/api", func(r) {...})` is a scoped prefix and `Mount` is a mount.
+   - Go 1.22 mux patterns (`"GET /orders/{id}"`) give the method.
+   - A gRPC `RegisterOrdersServer` call is a route `RPC /Orders`: one route per service, not
+     per method. Its effects are what the registration call reaches (the server's constructor),
+     not the RPC methods, which nothing links to the registration without types.
+     `grpc.Dial` and `grpc.NewClient` targets are outbound `grpc` calls; a bare `host:port` or
+     `dns:///host:port` target links to the unit of that name.
+   - MongoDB: `Collection("x")` names the collection; driver-only method names (`InsertOne`,
+     `UpdateOne`, `FindOne`, …) are reads and writes. GORM's `Find`/`First` are not taken.
+   - Handlers given as method values (`h.getOrder`) link to the method of that name in the same
+     file, else to a function or method of that name in any `.go` file of the same directory
+     (Go's package). Plain calls to names not defined in the file (`notify(o)`) resolve the same
+     way; Go builtins are skipped. Methods are matched by name only, so a name defined more
+     than once in the directory (`Create` on two handler types) links to neither. Handlers
+     from another package (`handlers.GetOrder`) are not followed.
+   - Echo takes the handler from the second argument (middleware may follow). An empty path in a
+     group (`g.POST("", h.create)`) is the group's own path.
+   - Kafka topics count only when they are string literals: a helper's `topic` parameter names
+     no topic.
+10. **Java and Kotlin: Spring Boot.**
+    - Class-level `@RequestMapping` is a prefix, and `@GetMapping` and the other mappings
+      (string, `value =`, `path =`, arrays: the first path) are routes.
+      `@RequestMapping(value, method = RequestMethod.X)` is supported; on a method with no
+      `method` it means any method.
+    - Calls: RestTemplate, WebClient/RestClient (`get().uri(...)`), `@FeignClient(url = ...)`
+      and `java.net.http`.
+    - Data: Spring Data repository interfaces (JPA, Mongo) give the entity. Calls on a variable
+      or field named `…Repository`/`…repo` are `Spring Data` reads and writes. Also JdbcTemplate
+      SQL and `RedisTemplate`.
+    - Messaging: `KafkaTemplate.send`, `@KafkaListener`, `RabbitTemplate`/`@RabbitListener`,
+      and JMS. Auth: `@PreAuthorize`, `@Secured`, `@RolesAllowed`, OAuth2 resource server, jjwt.
+    - Only the same-file call graph is followed (private helpers, as in the fixtures). A
+      controller that calls a repository directly is fine: the repository call is itself a data
+      fact, in the controller. A controller that calls a `@Service` bean in another file does
+      not reach that service's effects; they count for the unit, not for the route. Following
+      them needs field types, which a static name match cannot give safely.
+11. **Kotlin grammar: `tree-sitter-kotlin-sg` 0.4.1 (MIT).** `tree-sitter-kotlin-ng` parses
+    `@RequestMapping("/x") class C` as an expression followed by a separate class, which loses
+    the class prefix. `tree-sitter-kotlin` 0.3.8 requires tree-sitter below 0.23. The
+    `-sg` fork attaches annotations to the class and works with tree-sitter 0.26.
+12. **Gradle units are named by `rootProject.name`** in `settings.gradle(.kts)`, as Maven units
+    are named by `artifactId`.
+13. **Kubernetes: workloads only, merged by name.**
+    - Deployments, StatefulSets, DaemonSets, Jobs, CronJobs, ReplicaSets and Pods give a unit
+      (or a component, for a known image such as `postgres`), plus their image, container ports
+      and env.
+    - A workload with the name of an existing unit or component (a compose service, a package)
+      is merged into it, so a service deployed with both compose and Kubernetes is drawn once.
+      Workloads are not merged by image: an api and its worker often run one image with
+      different arguments, and stay two units.
+    - Env hosts resolve to workloads of that name. Kubernetes Services are not read, so a host
+      that is a Service name differing from its workload is not resolved.
+    - Helm templates (any file containing `{{`) are skipped, never rendered. Nothing runs
+      `helm` or `kubectl`.
+14. **Terraform: line-based, components only.**
+    - `resource "<type>" "<name>"` lines for managed datastores, caches and queues on AWS,
+      Google Cloud and Azure. For RDS, Cloud SQL, ElastiCache and Amazon MQ, the `engine` or
+      `database_version` line inside the block gives the technology.
+    - SPEC lists no HCL parser among the infer crate's dependencies, so this is a line scan, not
+      a parse. Terraform is never run.
+    - A resource is evidence for a component of that technology (merged with one found
+      elsewhere), but it is never linked to a unit: infrastructure says what exists, not who
+      uses it. Compute resources (Lambda, ECS, Cloud Run) are not read.
+15. **`EXTRACTOR_VERSION` is 3.** New fixtures: `go-echo` (Echo, SQL, Redis, a gRPC dial),
+    `go-grpc` (a registered gRPC service on MongoDB), `kotlin-spring`, and `compose-k8s`
+    (compose, Kubernetes, Terraform and a skipped Helm chart describing the same services).
+    Workflow snapshots were added for `go-echo`, `go-gin`, `go-grpc`, `java-spring` and
+    `kotlin-spring`.
+16. **A route's handler is linked even when the routes file does nothing else.** Before, a file
+    with routes but no effects of its own (a Go `main.go`, a Django `urls.py`, an Express
+    `index.ts` that only wires handlers) never got its route-to-handler links. Now it does, so
+    the `python-django`, `ts-fullstack` (login) and `go-gin` snapshots gained the edges they
+    were missing.
+17. **`codeviz_render` takes `(path, diagram)` as in SPEC.** `kind` is optional and defaults to
+    the diagram's own `kind`. If both are given and differ, the result is `invalid`.
+18. **If the question form cannot be built as an MCP elicitation schema, the tool returns
+    `needs_input`** instead of failing, so `codeviz_answer` still works.
+19. **Ollama is still auto-detected under MCP.** With no API key, a reachable Ollama at
+    `OLLAMA_HOST` is used before host mode, as on the CLI. Pass `provider: "host"` or
+    `provider: "none"` to skip it.
+20. **A gRPC dial to a host that is no unit of the repo is not drawn**, the same rule as HTTP
+    calls: a bare host with no dot that matches no unit names no known service or vendor. In
+    `go-echo` the dial to `inventory:50051` is dropped for that reason (the inventory service
+    is another repo, `go-grpc`); in a repo that has an `inventory` unit it becomes a link.

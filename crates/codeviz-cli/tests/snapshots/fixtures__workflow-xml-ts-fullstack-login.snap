@@ -1,6 +1,5 @@
 ---
 source: crates/codeviz-cli/tests/fixtures.rs
-assertion_line: 190
 expression: xml
 ---
 <mxfile host="codeviz" version="1">
@@ -59,14 +58,14 @@ expression: xml
             <mxGeometry x="120" y="376" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="api-get-api-cart" label="GET /api/cart&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;api&lt;/span&gt;" tooltip="api/src/routes/cart.ts:6" codeviz_id="api-get-api-cart" codeviz_kind="service" codeviz_auto_pos="120,488" evidence="api/src/routes/cart.ts:6">
-          <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="lane-backend">
-            <mxGeometry x="120" y="488" width="160" height="64" as="geometry"/>
-          </mxCell>
-        </object>
         <object id="db-db" label="db&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;PostgreSQL 16&lt;/span&gt;" tooltip="PostgreSQL 16 · docker-compose.yml:19" codeviz_id="db-db" codeviz_kind="database" codeviz_auto_pos="144,960" evidence="docker-compose.yml:19">
           <mxCell style="shape=cylinder3;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="lane-backend">
             <mxGeometry x="144" y="960" width="120" height="80" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="api-get-api-cart" label="GET /api/cart&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;api&lt;/span&gt;" tooltip="api/src/routes/cart.ts:6" codeviz_id="api-get-api-cart" codeviz_kind="service" codeviz_auto_pos="120,488" evidence="api/src/routes/cart.ts:6">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="lane-backend">
+            <mxGeometry x="120" y="488" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
         <object id="act-checkout" label="Checkout" tooltip="on click in CartPage (web/app/cart/page.tsx:26)" codeviz_id="act-checkout" codeviz_kind="action" codeviz_auto_pos="216,488" evidence="web/app/cart/page.tsx:26">
@@ -136,6 +135,11 @@ expression: xml
         </object>
         <object id="e-act-sign-in-api-post-api-auth-login" label="" codeviz_id="e-act-sign-in-api-post-api-auth-login" codeviz_kind="sync" evidence="web/lib/api.ts:32, api/src/index.ts:10">
           <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="act-sign-in" target="api-post-api-auth-login">
+            <mxGeometry relative="1" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="e-api-post-api-auth-login-db-db" label="read user" codeviz_id="e-api-post-api-auth-login-db-db" codeviz_kind="data" evidence="api/src/auth.ts:6">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=none;" edge="1" parent="1" source="api-post-api-auth-login" target="db-db">
             <mxGeometry relative="1" as="geometry"/>
           </mxCell>
         </object>

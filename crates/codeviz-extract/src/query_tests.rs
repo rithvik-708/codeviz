@@ -850,3 +850,411 @@ fn imports_are_parsed_per_language() {
     assert_eq!(py.get("O").unwrap().module, ".models.Order");
     assert_eq!(py.get("services").unwrap().module, "app.services");
 }
+
+#[test]
+fn go_gin() {
+    let src = r#"package main
+
+import (
+	"database/sql"
+	"net/http"
+
+	"github.com/IBM/sarama"
+	"github.com/gin-gonic/gin"
+	"github.com/golang-jwt/jwt/v5"
+	"github.com/stripe/stripe-go/v81/paymentintent"
+	"gorm.io/gorm"
+)
+
+type Handler struct{ db *gorm.DB; producer sarama.SyncProducer }
+
+func main() {
+	r := gin.Default()
+	api := r.Group("/api")
+	v1 := api.Group("/v1")
+	h := &Handler{}
+	v1.GET("/orders/:id", h.getOrder)
+	v1.POST("/orders", h.createOrder)
+	v1.DELETE("/orders/:id", func(c *gin.Context) { db.Delete(&Order{}, c.Param("id")) })
+	r.GET("/health", func(c *gin.Context) { c.String(http.StatusOK, "ok") })
+	r.Run(":8080")
+}
+
+func (h *Handler) getOrder(c *gin.Context) {
+	var o Order
+	h.db.First(&o, c.Param("id"))
+	rows, _ := db.Query(`SELECT id FROM payments WHERE order_id = $1`, o.ID)
+	_ = rows
+}
+
+func (h *Handler) createOrder(c *gin.Context) {
+	o := Order{}
+	h.db.Create(&o)
+	h.producer.SendMessage(&sarama.ProducerMessage{Topic: "orders.created", Value: nil})
+	paymentintent.New(&stripe.PaymentIntentParams{})
+	notify(o)
+}
+
+func notify(o Order) {
+	http.Post("http://notifications:8080/send", "application/json", nil)
+}
+
+func auth(t string) { jwt.Parse(t, nil) }
+
+func nearMisses(c *gin.Context) {
+	c.GET("not a route")
+	m := map[string]int{}
+	_ = m
+	c.Get("user")
+}
+"#;
+    assert_eq!(
+        brief("main.go", src),
+        vec![
+            // main's inline DELETE handler is inside main.
+            "16 fn main effects=[23] calls=[]",
+            "21 route GET /api/v1/orders/:id h.getOrder Gin",
+            "21 fn route[21] effects=[30,31] calls=[]",
+            "22 fn route[22] effects=[37,38,39,44] calls=[]",
+            "22 route POST /api/v1/orders h.createOrder Gin",
+            "23 fn route[23] effects=[23] calls=[]",
+            "23 data GORM write Order",
+            "23 route DELETE /api/v1/orders/:id - Gin",
+            "24 route GET /health - Gin",
+            "28 fn getOrder effects=[30,31] calls=[]",
+            "30 data GORM read -",
+            "31 data SQL read payments",
+            "35 fn createOrder effects=[37,38,39] calls=[]",
+            "37 data GORM write -",
+            "38 msg Kafka produce orders.created",
+            "39 call sdk Stripe -",
+            "43 fn notify effects=[44] calls=[]",
+            "44 call http http://notifications:8080/send POST",
+            "47 auth JWT Parse",
+        ]
+    );
+}
+
+#[test]
+fn go_routes_link_to_the_package() {
+    // Handlers in a sibling file of the package: the route names them, the
+    // workflow resolves them in the same directory.
+    let src = r#"package main
+
+import (
+	"github.com/acme/shop/handlers"
+	"github.com/gin-gonic/gin"
+)
+
+func main() {
+	r := gin.Default()
+	h := &Handler{}
+	r.GET("/payments/:id", h.getPayment)
+	r.POST("/payments", func(c *gin.Context) { createPayment(c, len("x")) })
+	r.GET("/orders", handlers.ListOrders)
+}
+"#;
+    assert_eq!(
+        brief("main.go", src),
+        vec![
+            "11 route GET /payments/:id h.getPayment Gin",
+            "11 fn route[11] effects=[] calls=[getPayment@.]",
+            "12 fn route[12] effects=[] calls=[createPayment@.]",
+            "12 route POST /payments - Gin",
+            // Another package's handler is not looked up in this one.
+            "13 route GET /orders handlers.ListOrders Gin",
+        ]
+    );
+}
+
+#[test]
+fn go_echo_chi_nethttp_grpc() {
+    let echo = r#"package main
+import "github.com/labstack/echo/v4"
+func main() {
+	e := echo.New()
+	g := e.Group("/api")
+	g.GET("/orders/:id", getOrder)
+	g.POST("/orders", createOrder, middleware.JWT(key))
+	g.GET("", listOrders)
+	e.GET("not-a-route")
+}
+"#;
+    assert_eq!(
+        brief_plain("main.go", echo),
+        vec![
+            "6 route GET /api/orders/:id getOrder Echo",
+            "7 route POST /api/orders createOrder Echo",
+            "8 route GET /api listOrders Echo",
+        ]
+    );
+
+    let chi = r#"package main
+import (
+	"net/http"
+	"github.com/go-chi/chi/v5"
+)
+func routes() http.Handler {
+	r := chi.NewRouter()
+	r.Route("/api", func(r chi.Router) {
+		r.Get("/orders/{id}", getOrder)
+		r.Post("/orders", createOrder)
+	})
+	r.Get("/health", health)
+	r.Mount("/admin", adminRouter())
+	return r
+}
+"#;
+    assert_eq!(
+        brief_plain("routes.go", chi),
+        vec![
+            "9 route GET /api/orders/{id} getOrder Chi",
+            "10 route POST /api/orders createOrder Chi",
+            "12 route GET /health health Chi",
+            "13 mount /admin -> adminRouter()",
+        ]
+    );
+
+    let mux = r#"package main
+import "net/http"
+func main() {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /orders/{id}", getOrder)
+	mux.HandleFunc("/health", health)
+	resp, _ := http.Get("http://inventory:8080/items")
+	req, _ := http.NewRequest("PUT", "http://inventory:8080/items/1", nil)
+	req2, _ := http.NewRequestWithContext(ctx, http.MethodDelete, "http://inventory:8080/items/1", nil)
+	http.Get(url)
+}
+"#;
+    assert_eq!(
+        brief_plain("main.go", mux),
+        vec![
+            "5 route GET /orders/{id} getOrder net/http",
+            "6 route ANY /health health net/http",
+            "7 call http http://inventory:8080/items GET",
+            "8 call http http://inventory:8080/items/1 PUT",
+            "9 call http http://inventory:8080/items/1 DELETE",
+        ]
+    );
+
+    let grpc = r#"package main
+import (
+	"google.golang.org/grpc"
+	pb "github.com/acme/orders/gen"
+)
+func main() {
+	s := grpc.NewServer()
+	pb.RegisterOrdersServer(s, &server{})
+	conn, _ := grpc.NewClient("inventory:50051", grpc.WithInsecure())
+	inv := pb.NewInventoryClient(conn)
+}
+"#;
+    assert_eq!(
+        brief_plain("main.go", grpc),
+        vec![
+            "8 route RPC /Orders - gRPC",
+            "9 call grpc inventory:50051 -",
+        ]
+    );
+}
+
+#[test]
+fn go_messaging_and_stores() {
+    let src = r#"package worker
+import (
+	"github.com/segmentio/kafka-go"
+	"github.com/nats-io/nats.go"
+	"github.com/redis/go-redis/v9"
+	"go.mongodb.org/mongo-driver/mongo"
+	amqp "github.com/rabbitmq/amqp091-go"
+)
+func run() {
+	w := &kafka.Writer{Addr: kafka.TCP("kafka:9092"), Topic: "payments.done"}
+	r := kafka.NewReader(kafka.ReaderConfig{Brokers: b, Topic: "orders.created"})
+	nc.Publish("audit.log", data)
+	nc.Subscribe("orders.*", func(m *nats.Msg) {})
+	rdb := redis.NewClient(&redis.Options{Addr: "cache:6379"})
+	coll := client.Database("shop").Collection("orders")
+	ch.PublishWithContext(ctx, "events", "order.shipped", false, false, msg)
+	ch.Consume("emails", "", true, false, false, false, nil)
+	_, _ = db.ExecContext(ctx, "INSERT INTO audit (msg) VALUES ($1)", m)
+	coll.InsertOne(ctx, o)
+	coll.FindOne(ctx, bson.M{"id": id})
+	s.items.UpdateOne(ctx, f, u)
+}
+"#;
+    assert_eq!(
+        brief_plain("worker.go", src),
+        vec![
+            "10 msg Kafka produce payments.done",
+            "11 msg Kafka consume orders.created",
+            "12 msg NATS produce audit.log",
+            "13 msg NATS consume orders.*",
+            "14 data Redis use -",
+            "15 data MongoDB use orders",
+            "16 msg RabbitMQ produce order.shipped",
+            "17 msg RabbitMQ consume emails",
+            "18 data SQL write audit",
+            "19 data MongoDB write -",
+            "20 data MongoDB read -",
+            "21 data MongoDB write -",
+        ]
+    );
+}
+
+#[test]
+fn java_spring() {
+    let java = r#"package com.acme.orders;
+
+import org.springframework.web.bind.annotation.*;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+@RestController
+@RequestMapping("/api/orders")
+public class OrdersController {
+    private final OrderRepository orderRepository;
+    private final KafkaTemplate<String, String> kafkaTemplate;
+    private final RestTemplate restTemplate;
+
+    @GetMapping("/{id}")
+    @PreAuthorize("hasRole('USER')")
+    public Order get(@PathVariable Long id) {
+        return orderRepository.findById(id).orElseThrow();
+    }
+
+    @PostMapping
+    public Order create(@RequestBody Order o) {
+        Order saved = orderRepository.save(o);
+        kafkaTemplate.send("orders.created", saved.getId().toString());
+        notifyShipping(saved);
+        return saved;
+    }
+
+    @RequestMapping(value = "/{id}/cancel", method = RequestMethod.PUT)
+    public void cancel(@PathVariable Long id) {
+        jdbcTemplate.update("UPDATE orders SET status = 'cancelled' WHERE id = ?", id);
+    }
+
+    @DeleteMapping(path = "/{id}")
+    public void delete(@PathVariable Long id) { orderRepository.deleteById(id); }
+
+    private void notifyShipping(Order o) {
+        restTemplate.postForObject("http://shipping:8080/shipments", o, Void.class);
+    }
+
+    @KafkaListener(topics = {"payments.done", "payments.failed"})
+    public void onPayment(String msg) {}
+}
+
+interface OrderRepository extends JpaRepository<Order, Long> {}
+"#;
+    assert_eq!(
+        brief("src/main/java/com/acme/orders/OrdersController.java", java),
+        vec![
+            "15 route GET /api/orders/{id} get Spring",
+            "15 fn get effects=[18] calls=[]",
+            "15 fn route[15] effects=[18] calls=[]",
+            "16 auth Spring Security hasRole('USER')",
+            "18 data Spring Data read -",
+            "21 fn create effects=[23,24] calls=[]",
+            // The private helper's call counts for the route.
+            "21 fn route[21] effects=[23,24,38] calls=[]",
+            "21 route POST /api/orders create Spring",
+            "23 data Spring Data write -",
+            "24 msg Kafka produce orders.created",
+            "29 route PUT /api/orders/{id}/cancel cancel Spring",
+            "29 fn route[29] effects=[31] calls=[]",
+            "29 fn cancel effects=[31] calls=[]",
+            "31 data SQL write orders",
+            "34 fn route[34] effects=[35] calls=[]",
+            "34 fn delete effects=[35] calls=[]",
+            "34 route DELETE /api/orders/{id} delete Spring",
+            "35 data Spring Data write -",
+            "37 fn notifyShipping effects=[38] calls=[]",
+            "38 call http http://shipping:8080/shipments POST",
+            "41 fn onPayment effects=[41] calls=[]",
+            "41 msg Kafka consume payments.done",
+            "45 data JPA use Order",
+        ]
+    );
+}
+
+#[test]
+fn kotlin_spring() {
+    let kt = r#"package com.acme.billing
+
+import org.springframework.web.bind.annotation.*
+import org.springframework.kafka.core.KafkaTemplate
+import org.springframework.web.reactive.function.client.WebClient
+
+@RestController
+@RequestMapping("/api/invoices")
+class InvoiceController(
+    private val invoiceRepository: InvoiceRepository,
+    private val kafkaTemplate: KafkaTemplate<String, String>,
+    private val webClient: WebClient,
+) {
+    @GetMapping("/{id}")
+    fun get(@PathVariable id: Long): Invoice = invoiceRepository.findById(id).orElseThrow()
+
+    @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
+    fun create(@RequestBody i: Invoice): Invoice {
+        val saved = invoiceRepository.save(i)
+        kafkaTemplate.send("invoices.created", "${saved.id}")
+        charge(saved)
+        return saved
+    }
+
+    private fun charge(i: Invoice) {
+        webClient.post().uri("http://payments:8080/charges").retrieve()
+    }
+
+    @KafkaListener(topics = ["orders.created"])
+    fun onOrder(msg: String) {}
+}
+
+interface InvoiceRepository : JpaRepository<Invoice, Long>
+"#;
+    assert_eq!(
+        brief("src/main/kotlin/com/acme/billing/InvoiceController.kt", kt),
+        vec![
+            "14 fn route[14] effects=[15] calls=[]",
+            "14 fn get effects=[15] calls=[]",
+            "14 route GET /api/invoices/{id} get Spring",
+            "15 data Spring Data read -",
+            "17 fn create effects=[20,21] calls=[]",
+            "17 route POST /api/invoices create Spring",
+            "17 fn route[17] effects=[20,21,27] calls=[]",
+            "18 auth Spring Security hasRole('ADMIN')",
+            "20 data Spring Data write -",
+            "21 msg Kafka produce invoices.created",
+            "26 fn charge effects=[27] calls=[]",
+            "27 call http http://payments:8080/charges POST",
+            "30 msg Kafka consume orders.created",
+            "30 fn onOrder effects=[30] calls=[]",
+            "34 data JPA use Invoice",
+        ]
+    );
+}
+
+#[test]
+fn spring_near_misses() {
+    // No Spring import: annotations with the same names do nothing; a
+    // `send` without KafkaTemplate in the file is not Kafka.
+    let java = r#"package x;
+class A {
+    @GetMapping("/x")
+    void a() { mailer.send("hello"); }
+    void b() { list.save(x); cache.find(y); }
+}
+"#;
+    assert!(
+        brief("A.java", java).is_empty(),
+        "{:?}",
+        brief("A.java", java)
+    );
+}

@@ -1,0 +1,15 @@
+services:
+  api:
+    build: ./api
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgres://shop:shop@postgres:5432/shop
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      - postgres
+      - redis
+  postgres:
+    image: postgres:16
+  redis:
+    image: redis:7

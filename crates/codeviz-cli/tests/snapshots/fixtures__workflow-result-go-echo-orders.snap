@@ -1,0 +1,25 @@
+---
+source: crates/codeviz-cli/tests/fixtures.rs
+expression: result
+---
+{
+  "assumptions": [],
+  "edges": 6,
+  "flow": "orders",
+  "flows": [
+    {
+      "actions": 0,
+      "calls": 4,
+      "entry": "/api/orders",
+      "name": "orders",
+      "screens": 0
+    }
+  ],
+  "inferred_edges": 0,
+  "nodes": 5,
+  "output": "<out>",
+  "run_id": "19ee1cd3e68334aa",
+  "status": "done",
+  "synthesis": "facts-only",
+  "title": "go-echo — orders flow"
+}
