@@ -213,6 +213,64 @@ async fn system_facts_only_is_done() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn without_a_provider_the_agent_is_the_model() {
+    let (_d, path) = repo("ts-fullstack");
+    let p = plain();
+    let r = call(&p, "codeviz_system", json!({"path": path})).await;
+    let v = structured(&r);
+    assert_eq!(v["status"], "done", "{v}");
+    assert!(Path::new(v["output"].as_str().unwrap()).is_file());
+    // Everything needed to write the diagram, and no talk of API keys
+    // beyond saying none is needed.
+    let host = &v["host"];
+    assert_eq!(host["kind"], "system");
+    for k in ["instructions", "context", "draft", "schema"] {
+        assert!(!host[k].is_null(), "missing {k}");
+    }
+    let next = v["next"].as_str().unwrap();
+    assert!(next.contains("codeviz_render") && next.contains("no API key"));
+    assert!(!v.to_string().contains("ANTHROPIC_API_KEY"));
+
+    // The draft as returned renders.
+    let r = call(
+        &p,
+        "codeviz_render",
+        json!({"path": path, "diagram": host["draft"]}),
+    )
+    .await;
+    assert_eq!(structured(&r)["status"], "done");
+
+    // `none` stops at the draft.
+    let r = call(
+        &p,
+        "codeviz_system",
+        json!({"path": path, "provider": "none"}),
+    )
+    .await;
+    assert!(structured(&r).get("host").is_none());
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn host_mode_survives_a_question() {
+    let (_d, path) = repo("ts-fullstack");
+    let p = plain();
+    let r = call(&p, "codeviz_workflow", json!({"path": path})).await;
+    let v = structured(&r).clone();
+    assert_eq!(v["status"], "needs_input");
+    assert!(v.get("host").is_none());
+    let r = call(
+        &p,
+        "codeviz_answer",
+        json!({"run_id": v["run_id"], "answers": {"flow": "cart"}}),
+    )
+    .await;
+    let v = structured(&r);
+    assert_eq!(v["status"], "done", "{v}");
+    assert_eq!(v["host"]["flow"], "cart");
+    assert_eq!(v["host"]["kind"], "workflow");
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn errors_are_tool_errors() {
     let p = plain();
     let r = call(

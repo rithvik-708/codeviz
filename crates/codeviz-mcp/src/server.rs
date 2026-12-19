@@ -10,12 +10,19 @@
 //!   call and draws again in the same call.
 //! - Otherwise, or when the user declines: a `needs_input` result, answered
 //!   with `codeviz_answer`.
+//!
+//! No model API key is involved by default. The calling agent is the model
+//! (host mode): codeviz_system and codeviz_workflow write the draft from
+//! static analysis and return the facts, instructions and schema the agent
+//! needs to write the diagram, which it sends to codeviz_render. codeviz
+//! calls a model API itself only when `provider` or codeviz.toml names one.
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use codeviz_core::clarify::{Clarified, Clarifier};
+use codeviz_core::config::Config;
 use codeviz_core::error::StageError;
 use codeviz_core::host::{self, Rendered};
 use codeviz_core::ir::{AnswerValue, DiagramKind, Question, QuestionKind};
@@ -35,8 +42,8 @@ use serde_json::{Value, json};
 
 use crate::app::{self, AppError, DrawOptions};
 
-/// Shown when no model drew the diagram.
-pub const HOST_HINT: &str = "No model API key was found, so this is the facts-only diagram. To draw a richer one yourself, call codeviz_extract with the same path and kind, write the Graph IR it describes, and pass it to codeviz_render.";
+/// What a host-mode result asks the agent to do next.
+pub const HOST_NEXT: &str = "This file is the draft from static analysis alone. You are the model here, so no API key is needed: `host` holds the facts (each with an id and file:line), the instructions, the draft whose ids to reuse, and the Graph IR schema. Write the diagram, then call codeviz_render with the same path, kind, focus and flow; it replaces this draft. Every edge needs evidence from the facts, or set it as inferred.";
 
 /// The key of the one elicitation a paused run asks for.
 const FORM: &str = "answers";
@@ -60,10 +67,10 @@ pub struct SystemParams {
     /// 1 draws deployable units (default).
     #[serde(default)]
     pub depth: Option<u8>,
-    /// Who groups and names the facts: `anthropic`, `openai`, `ollama` (optionally `:model`),
-    /// `none` for the facts-only diagram, or `host` to write the diagram yourself with
-    /// codeviz_extract and codeviz_render. Default: `codeviz.toml`, then an API key in the
-    /// environment, else facts-only.
+    /// Leave unset: you write the diagram from the returned facts (host mode, no API key).
+    /// `none` stops at the facts-only draft. `anthropic`, `openai` or `ollama` (optionally
+    /// `:model`) make codeviz call that model itself, which needs its key; only use these when
+    /// the user asks. A `provider` in codeviz.toml applies when this is unset.
     #[serde(default)]
     pub provider: Option<String>,
 }
@@ -225,41 +232,80 @@ async fn blocking<T: Send + 'static>(
     tokio::task::spawn_blocking(f).await.map_err(internal)
 }
 
+fn is_host(p: &str) -> bool {
+    p.trim().eq_ignore_ascii_case("host")
+}
+
+/// Whether the calling agent writes the diagram: `provider: host`, or no
+/// provider at all (neither `none`, nor a model named here or in
+/// codeviz.toml). API keys in the environment are never looked at.
+fn wants_host(opts: &DrawOptions) -> Result<bool, AppError> {
+    match opts.provider.as_deref() {
+        Some(p) => Ok(is_host(p)),
+        None if opts.no_llm => Ok(false),
+        None => {
+            let config = Config::load(&app::repo_root(&opts.path)?)?;
+            Ok(config.provider.as_deref().is_none_or(is_host))
+        }
+    }
+}
+
+/// A finished or paused run, and in host mode what the agent needs to
+/// write the diagram itself.
+struct Drawn {
+    result: RunResult,
+    host: Option<Value>,
+}
+
 /// Draw with the default stages. The stages are built and dropped on this
 /// blocking thread: the model client owns a runtime.
-fn draw(opts: DrawOptions, ask: bool) -> Result<RunResult, AppError> {
-    let host_provider = opts
-        .provider
-        .as_deref()
-        .is_some_and(|p| p.trim().eq_ignore_ascii_case("host"));
+fn draw(opts: DrawOptions, ask: bool) -> Result<Drawn, AppError> {
+    let host = wants_host(&opts)?;
     let mut opts = opts;
-    if host_provider {
+    if host {
         opts.provider = None;
         opts.no_llm = true;
     }
     let mut prepared = app::prepare(&opts)?;
-    let host_config = prepared
-        .cfg
-        .config
-        .provider
-        .as_deref()
-        .is_some_and(|p| p.trim().eq_ignore_ascii_case("host"));
-    if host_config {
-        prepared.stages.synthesizer = None;
-        prepared.cfg.no_llm = true;
-    }
-    if prepared.stages.synthesizer.is_none() && (host_provider || host_config || !opts.no_llm) {
-        prepared.note = Some(HOST_HINT.into());
+    if host {
+        // Recorded with a paused run, so its answers resume in host mode.
+        prepared.cfg.config.provider = Some("host".into());
     }
     let clarifier = PauseClarifier;
     let root = prepared.cfg.root.clone();
-    let mut r = prepared.run(ask.then_some(&clarifier as &dyn Clarifier), true)?;
-    app::preview(&mut r, &root);
-    Ok(r)
+    let mut result = prepared.run(ask.then_some(&clarifier as &dyn Clarifier), true)?;
+    app::preview(&mut result, &root);
+    let host = match host && result.status == RunStatus::Done {
+        true => Some(host_payload(&prepared)?),
+        false => None,
+    };
+    Ok(Drawn { result, host })
 }
 
-fn result_value(r: &RunResult) -> Result<Value, ErrorData> {
+/// The facts, instructions, draft and schema for writing a diagram.
+fn host_payload(prepared: &app::Prepared) -> Result<Value, AppError> {
+    let stages = prepared.stages.stages(None);
+    let h = host::draft(&prepared.cfg, &stages)?;
+    let context = codeviz_llm::context::build(&h.context(&prepared.cfg));
+    let (_, instructions) = codeviz_llm::prompts::for_kind(prepared.cfg.kind);
+    Ok(json!({
+        "kind": prepared.cfg.kind.as_str(),
+        "flow": h.flow,
+        "flows": h.flows,
+        "notes": h.notes,
+        "instructions": instructions,
+        "context": context,
+        "draft": h.draft,
+        "schema": codeviz_llm::schema::diagram_schema(),
+    }))
+}
+
+fn result_value(r: &RunResult, host: Option<Value>) -> Result<Value, ErrorData> {
     let mut v = serde_json::to_value(r).map_err(internal)?;
+    if let (Some(h), Some(o)) = (host, v.as_object_mut()) {
+        o.insert("host".into(), h);
+        o.insert("next".into(), json!(HOST_NEXT));
+    }
     if r.status == RunStatus::NeedsInput
         && let Some(o) = v.as_object_mut()
     {
@@ -274,8 +320,9 @@ fn result_value(r: &RunResult) -> Result<Value, ErrorData> {
     Ok(v)
 }
 
-fn done(r: &RunResult) -> Result<CallToolResponse, ErrorData> {
-    let mut res = CallToolResult::structured(result_value(r)?);
+fn done(d: Drawn) -> Result<CallToolResponse, ErrorData> {
+    let r = &d.result;
+    let mut res = CallToolResult::structured(result_value(r, d.host)?);
     // An SVG preview, so agents that view images can check the diagram.
     if let Some(p) = &r.preview {
         let path = std::path::Path::new(p);
@@ -453,20 +500,21 @@ impl CodevizServer {
         };
         let mut opts = opts;
         opts.non_interactive = false;
-        let r = match blocking(move || draw(opts, true)).await? {
-            Ok(r) => r,
+        let d = match blocking(move || draw(opts, true)).await? {
+            Ok(d) => d,
             Err(e) => return Ok(failed(e)),
         };
-        if r.status != RunStatus::NeedsInput {
-            return done(&r);
+        if d.result.status != RunStatus::NeedsInput {
+            return done(d);
         }
+        let r = &d.result;
         self.remember(&r.run_id, root.clone());
         match mode {
-            Asking::Result => done(&r),
+            Asking::Result => done(d),
             Asking::Retry => {
                 // A form the elicitation schema cannot hold: answer with codeviz_answer.
                 let Some(schema) = elicitation_schema(&r.questions) else {
-                    return done(&r);
+                    return done(d);
                 };
                 let mut requests = InputRequests::new();
                 requests.insert(
@@ -474,7 +522,7 @@ impl CodevizServer {
                     InputRequest::Elicitation(ElicitRequest::new(
                         ElicitRequestParams::FormElicitationParams {
                             meta: None,
-                            message: form_message(&r),
+                            message: form_message(r),
                             requested_schema: schema,
                         },
                     )),
@@ -488,22 +536,23 @@ impl CodevizServer {
             }
             Asking::InCall => {
                 let Some(schema) = elicitation_schema(&r.questions) else {
-                    return done(&r);
+                    return done(d);
                 };
                 let asked = ctx
                     .peer
                     .create_elicitation(ElicitRequestParams::FormElicitationParams {
                         meta: None,
-                        message: form_message(&r),
+                        message: form_message(r),
                         requested_schema: schema,
                     })
                     .await;
                 match asked {
                     Ok(res) if res.action == ElicitationAction::Accept => {
-                        self.resume(&root, &r.run_id, res.content, None).await
+                        let id = r.run_id.clone();
+                        self.resume(&root, &id, res.content, None).await
                     }
                     // Declined, cancelled or failed: answer later.
-                    _ => done(&r),
+                    _ => done(d),
                 }
             }
         }
@@ -550,18 +599,18 @@ impl CodevizServer {
                 (None, None) => BTreeMap::new(),
             };
             let answered = app::answer(&rec, &given)?;
-            let mut r = draw(answered.opts, false)?;
+            let mut d = draw(answered.opts, false)?;
             if !answered.ignored.is_empty() {
-                r.warnings.push(format!(
+                d.result.warnings.push(format!(
                     "ignored answers that fit no question: {}",
                     answered.ignored.join(", ")
                 ));
             }
-            Ok(r)
+            Ok(d)
         })
         .await?;
         match out {
-            Ok(r) => done(&r),
+            Ok(d) => done(d),
             Err(e) => Ok(failed(e)),
         }
     }
@@ -584,7 +633,7 @@ fn opts_for(path: &str, kind: DiagramKind, provider: Option<String>) -> DrawOpti
 impl CodevizServer {
     #[tool(
         name = "codeviz_system",
-        description = "Draw the architecture of a local repository as an editable draw.io file: deployable units, datastores, queues and external services, with every edge backed by file:line evidence. Static analysis only; no code from the repo is run. Returns status `done` with the file path, node and edge counts and the assumptions made, or `needs_input` with questions and a run_id (answer with codeviz_answer). Without a model API key it draws the facts-only diagram; then codeviz_extract and codeviz_render let you write a richer one yourself."
+        description = "Draw the architecture of a local repository as an editable draw.io file: deployable units, datastores, queues and external services, with every edge backed by file:line evidence. Static analysis only; no code from the repo is run. Needs no API key: you are the model. Returns status `done` with the path of a draft drawn from static analysis, plus `host` (the facts with file:line, instructions, the draft and the Graph IR schema): write the diagram from it and call codeviz_render to finish. Or returns `needs_input` with questions and a run_id (answer with codeviz_answer)."
     )]
     async fn codeviz_system(
         &self,
@@ -656,21 +705,9 @@ impl CodevizServer {
             opts.focus = p.focus;
             opts.flow = p.flow;
             let prepared = app::prepare(&opts)?;
-            let stages = prepared.stages.stages(None);
-            let h = host::draft(&prepared.cfg, &stages)?;
-            let context = codeviz_llm::context::build(&h.context(&prepared.cfg));
-            let (_, instructions) = codeviz_llm::prompts::for_kind(prepared.cfg.kind);
-            Ok(json!({
-                "kind": prepared.cfg.kind.as_str(),
-                "flow": h.flow,
-                "flows": h.flows,
-                "notes": h.notes,
-                "instructions": instructions,
-                "context": context,
-                "draft": h.draft,
-                "schema": codeviz_llm::schema::diagram_schema(),
-                "next": "Write a diagram matching `schema`, reusing the draft's ids, and call codeviz_render with the same path, kind, focus and flow.",
-            }))
+            let mut v = host_payload(&prepared)?;
+            v["next"] = json!("Write a diagram matching `schema`, reusing the draft's ids, and call codeviz_render with the same path, kind, focus and flow.");
+            Ok(v)
         })
         .await?;
         match out {
@@ -706,7 +743,10 @@ impl CodevizServer {
         })
         .await?;
         match out {
-            Ok(Rendered::Done(r)) => done(&r),
+            Ok(Rendered::Done(r)) => done(Drawn {
+                result: *r,
+                host: None,
+            }),
             Ok(Rendered::Invalid(errors)) => Ok(invalid(errors)),
             Err(e) => Ok(failed(e)),
         }
@@ -754,7 +794,7 @@ impl ServerHandler for CodevizServer {
         info.protocol_version = ProtocolVersion::V_2026_07_28;
         info.server_info = Implementation::new("codeviz", env!("CARGO_PKG_VERSION"));
         info.instructions = Some(
-            "codeviz turns a local codebase into editable draw.io diagrams. Use codeviz_system for the architecture and codeviz_workflow for one user flow. Without a model API key they draw the facts-only diagram; to draw a richer one yourself, use codeviz_extract then codeviz_render.".into(),
+            "codeviz turns a local codebase into editable draw.io diagrams. No API key is needed: you are the model. Call codeviz_system (architecture) or codeviz_workflow (one user flow); each writes a draft from static analysis and returns the facts and schema in `host`. Write the Graph IR from them and call codeviz_render to finish the diagram. Never write the .drawio XML yourself.".into(),
         );
         info
     }

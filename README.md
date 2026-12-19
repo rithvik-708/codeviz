@@ -47,7 +47,7 @@ When codeviz has questions (what is `ACME_API_KEY`, which flow to draw), it asks
 
 ## Models
 
-The model is chosen by `--provider`, then `provider` in `codeviz.toml`, then the environment: `ANTHROPIC_API_KEY` (default model `claude-opus-5-5`), then `OPENAI_API_KEY` (or `OPENAI_BASE_URL` for any OpenAI-compatible server), then a reachable Ollama at `OLLAMA_HOST` (default model `qwen3`). With none of these, codeviz draws the facts-only diagram.
+On the command line, the model is chosen by `--provider`, then `provider` in `codeviz.toml`, then the environment: `ANTHROPIC_API_KEY` (default model `claude-opus-5-5`), then `OPENAI_API_KEY` (or `OPENAI_BASE_URL` for any OpenAI-compatible server), then a reachable Ollama at `OLLAMA_HOST` (default model `qwen3`). With none of these, codeviz draws the facts-only diagram.
 
 What is sent is a compressed summary of the extracted facts (units, routes, calls, stores, each with its `file:line`), never whole files. Responses are cached in `.codeviz/`, so a re-run with no code changes costs nothing. `--no-llm` keeps everything local.
 
@@ -83,7 +83,7 @@ args = ["mcp"]
 
 How questions reach the user: clients that support MCP forms (elicitation) get a form. Otherwise the result has `status: "needs_input"` with the questions and a `run_id`, and the agent asks the user and calls `codeviz_answer`.
 
-**Host mode: let the agent's own model do the synthesis.** Without an API key, `codeviz_system` and `codeviz_workflow` draw the facts-only diagram and say so in `warnings`. For a richer diagram the agent calls `codeviz_extract`, writes the Graph IR JSON itself (reusing the draft's ids), and passes it to `codeviz_render`, which checks it as strictly as model output and writes nothing if it is invalid. Pass `provider: "host"` to skip a local Ollama, or `provider: "none"` for facts only.
+**Host mode, the default over MCP: the agent is the model.** No API key is read or needed. `codeviz_system` and `codeviz_workflow` write a draft from static analysis and return `host`: the facts (each with file:line), the instructions, the draft and the Graph IR schema. The agent writes the Graph IR itself (reusing the draft's ids) and passes it to `codeviz_render`, which checks it as strictly as model output and writes nothing if it is invalid. `codeviz_extract` returns the same `host` data without drawing. Pass `provider: "none"` to stop at the facts-only draft, or `anthropic`, `openai` or `ollama` to have codeviz call that model itself; a `provider` in `codeviz.toml` applies too. API keys in the environment are never used over MCP unless one of those is named.
 
 When the draw.io desktop app is installed, tool results also link an SVG preview (a `resource_link`), so agents that read images can check the diagram.
 

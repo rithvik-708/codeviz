@@ -42,11 +42,13 @@ fn stdio_server_speaks_only_json_rpc() {
     let mut child = Command::new(env!("CARGO_BIN_EXE_codeviz"))
         .arg("mcp")
         .env("CODEVIZ_CACHE_DIR", tmp.path().join("cache"))
-        .env_remove("ANTHROPIC_API_KEY")
+        // A key in the environment is ignored: the agent is the model. The
+        // base URLs go nowhere, so a call would fail rather than spend.
+        .env("ANTHROPIC_API_KEY", "sk-ant-not-used")
+        .env("ANTHROPIC_BASE_URL", "http://127.0.0.1:9")
         .env_remove("ANTHROPIC_AUTH_TOKEN")
-        .env_remove("ANTHROPIC_BASE_URL")
         .env_remove("OPENAI_API_KEY")
-        .env_remove("OPENAI_BASE_URL")
+        .env("OPENAI_BASE_URL", "http://127.0.0.1:9")
         .env("OLLAMA_HOST", "http://127.0.0.1:9")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -80,7 +82,7 @@ fn stdio_server_speaks_only_json_rpc() {
     assert_eq!(recv(1)["result"]["serverInfo"]["name"], "codeviz");
     send(json!({"jsonrpc": "2.0", "method": "notifications/initialized"}));
 
-    // No key anywhere: the facts-only diagram, and a pointer to host mode.
+    // No provider: the draft, plus what the agent needs to finish it.
     send(
         json!({"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {
         "name": "codeviz_system", "arguments": {"path": repo}}}),
@@ -88,13 +90,8 @@ fn stdio_server_speaks_only_json_rpc() {
     let r = recv(2)["result"]["structuredContent"].clone();
     assert_eq!(r["status"], "done", "{r}");
     assert_eq!(r["synthesis"], "facts-only");
-    assert!(
-        r["warnings"][0]
-            .as_str()
-            .unwrap()
-            .contains("codeviz_extract"),
-        "{r}"
-    );
+    assert_eq!(r["host"]["kind"], "system", "{r}");
+    assert!(r["next"].as_str().unwrap().contains("codeviz_render"));
 
     // A recorded model response, through the model client's own runtime.
     send(

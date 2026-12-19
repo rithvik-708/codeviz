@@ -178,7 +178,7 @@ pub fn select(
             source: Source::Env,
         }),
         None => Ok(Selection::None {
-            reason: "no LLM provider found (set ANTHROPIC_API_KEY or OPENAI_API_KEY, start Ollama, or pass --provider); drew a facts-only diagram".into(),
+            reason: "no LLM provider found (set ANTHROPIC_API_KEY or OPENAI_API_KEY, start Ollama, or pass --provider); drew a facts-only diagram. In Claude Code or Codex, use the codeviz MCP tools instead: the agent writes the diagram, with no API key".into(),
         }),
     }
 }
