@@ -177,6 +177,8 @@ pub enum LinkVia {
     DependsOn,
     Env,
     Package,
+    /// Found in source code by an extractor.
+    Code,
 }
 
 /// A unit-to-unit or unit-to-component dependency with evidence.
@@ -186,6 +188,9 @@ pub struct Link {
     pub to: String,
     pub via: Vec<LinkVia>,
     pub evidence: Vec<FactId>,
+    /// Short description from code facts, e.g. "publishes order.created".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub label: Option<String>,
 }
 
 /// Everything the infer stage learned about the repo's stack.

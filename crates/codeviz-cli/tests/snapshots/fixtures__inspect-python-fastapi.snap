@@ -4,6 +4,11 @@ expression: v
 ---
 {
   "fact_counts": {
+    "auth": 1,
+    "call": 1,
+    "data": 2,
+    "mount": 1,
+    "route": 4,
     "stack.cache": 1,
     "stack.datastore": 1,
     "stack.env_host": 2,
@@ -58,6 +63,146 @@ expression: v
           "file": ".env.example",
           "line_end": 3,
           "line_start": 3
+        }
+      },
+      {
+        "id": "fb292796f16d",
+        "kind": {
+          "framework": "FastAPI",
+          "prefix": "/api",
+          "target": "notes.router",
+          "type": "mount"
+        },
+        "scope": "unit:notes-api",
+        "span": {
+          "file": "app/main.py",
+          "line_end": 6,
+          "line_start": 6
+        }
+      },
+      {
+        "id": "fec1974ffa24",
+        "kind": {
+          "framework": "FastAPI",
+          "handler": "health",
+          "method": "GET",
+          "path": "/health",
+          "pattern": "/health",
+          "type": "route"
+        },
+        "scope": "unit:notes-api",
+        "span": {
+          "file": "app/main.py",
+          "line_end": 9,
+          "line_start": 9
+        }
+      },
+      {
+        "id": "f0d95f2f04fc",
+        "kind": {
+          "mechanism": "OAuth2",
+          "type": "auth"
+        },
+        "scope": "unit:notes-api",
+        "span": {
+          "file": "app/routers/notes.py",
+          "line_end": 12,
+          "line_start": 12
+        }
+      },
+      {
+        "id": "fc79a3bc5d4c",
+        "kind": {
+          "op": "use",
+          "store": "Redis",
+          "type": "data_access"
+        },
+        "scope": "unit:notes-api",
+        "span": {
+          "file": "app/routers/notes.py",
+          "line_end": 13,
+          "line_start": 13
+        }
+      },
+      {
+        "id": "f6b7fa30461a",
+        "kind": {
+          "client": "anthropic",
+          "protocol": "sdk",
+          "target": "Anthropic",
+          "type": "outbound_call"
+        },
+        "scope": "unit:notes-api",
+        "span": {
+          "file": "app/routers/notes.py",
+          "line_end": 14,
+          "line_start": 14
+        }
+      },
+      {
+        "id": "f5b3a0b83519",
+        "kind": {
+          "framework": "FastAPI",
+          "handler": "list_notes",
+          "method": "GET",
+          "path": "/notes",
+          "pattern": "/notes",
+          "type": "route"
+        },
+        "scope": "unit:notes-api",
+        "span": {
+          "file": "app/routers/notes.py",
+          "line_end": 17,
+          "line_start": 17
+        }
+      },
+      {
+        "id": "f6d5e5f7f7fd",
+        "kind": {
+          "entity": "Note",
+          "op": "read",
+          "store": "SQLAlchemy",
+          "type": "data_access"
+        },
+        "scope": "unit:notes-api",
+        "span": {
+          "file": "app/routers/notes.py",
+          "line_end": 19,
+          "line_start": 19
+        }
+      },
+      {
+        "id": "f8b2bc9e7ee2",
+        "kind": {
+          "framework": "FastAPI",
+          "handler": "get_note",
+          "method": "GET",
+          "path": "/notes/{note_id}",
+          "pattern": "/notes/{}",
+          "type": "route"
+        },
+        "scope": "unit:notes-api",
+        "span": {
+          "file": "app/routers/notes.py",
+          "line_end": 23,
+          "line_start": 23
+        }
+      },
+      {
+        "id": "fe2894d2f782",
+        "kind": {
+          "framework": "FastAPI",
+          "handler": "summarize",
+          "method": "POST",
+          "path": "/notes/{note_id}/summary",
+          "pattern": "/notes/{}/summary",
+          "type": "route"
+        },
+        "scope": "unit:notes-api",
+        "span": {
+          "file": "app/routers/notes.py",
+          "line_end": 31,
+          "line_start": 31
         }
       },
       {
@@ -172,7 +317,8 @@ expression: v
       {
         "evidence": [
           "f498fbe1752a",
-          "fd92cad08521"
+          "fd92cad08521",
+          "f6b7fa30461a"
         ],
         "id": "anthropic",
         "kind": "external_api",
@@ -204,36 +350,43 @@ expression: v
       {
         "evidence": [
           "f498fbe1752a",
-          "fd92cad08521"
+          "fd92cad08521",
+          "f6b7fa30461a"
         ],
         "from": "notes-api",
         "to": "anthropic",
         "via": [
-          "package"
+          "package",
+          "code"
         ]
       },
       {
         "evidence": [
           "f04418a11908",
-          "ffde77494fb2"
+          "ffde77494fb2",
+          "f6d5e5f7f7fd"
         ],
         "from": "notes-api",
+        "label": "Note",
         "to": "postgresql",
         "via": [
           "env",
-          "package"
+          "package",
+          "code"
         ]
       },
       {
         "evidence": [
           "f00999e5bf55",
-          "f3177d24f928"
+          "f3177d24f928",
+          "fc79a3bc5d4c"
         ],
         "from": "notes-api",
         "to": "redis",
         "via": [
           "env",
-          "package"
+          "package",
+          "code"
         ]
       }
     ],
@@ -400,9 +553,9 @@ expression: v
     ]
   },
   "repo": {
-    "files": 3,
+    "files": 5,
     "languages": {
-      "Python": 1
+      "Python": 3
     },
     "name": "python-fastapi",
     "unit_roots": [

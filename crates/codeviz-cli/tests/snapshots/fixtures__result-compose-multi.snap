@@ -22,11 +22,11 @@ expression: result
     "What is `Geocoder` (found via GEOCODER_API_KEY at .env.example:4)? Assumed: Third-party API. [what-is-geocoder]",
     "What is `Partner` (found via PARTNER_URL at .env.example:5)? Assumed: Third-party API. [what-is-partner]"
   ],
-  "edges": 11,
+  "edges": 12,
   "inferred_edges": 0,
   "nodes": 12,
   "output": "<out>",
-  "run_id": "5b8cd21414bd5e8b",
+  "run_id": "a51eac721cde45c0",
   "status": "done",
   "synthesis": "facts-only",
   "title": "compose-multi — system"

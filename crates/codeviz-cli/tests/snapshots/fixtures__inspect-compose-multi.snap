@@ -4,6 +4,10 @@ expression: v
 ---
 {
   "fact_counts": {
+    "call": 5,
+    "data": 5,
+    "message": 2,
+    "route": 4,
     "stack.cache": 1,
     "stack.datastore": 2,
     "stack.depends_on": 8,
@@ -196,6 +200,128 @@ expression: v
           "file": "api/package.json",
           "line_end": 12,
           "line_start": 12
+        }
+      },
+      {
+        "id": "fd319ac570dc",
+        "kind": {
+          "client": "stripe",
+          "protocol": "sdk",
+          "target": "Stripe",
+          "type": "outbound_call"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/src/index.ts",
+          "line_end": 9,
+          "line_start": 9
+        }
+      },
+      {
+        "id": "fb475a5aa997",
+        "kind": {
+          "op": "use",
+          "store": "Redis",
+          "type": "data_access"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/src/index.ts",
+          "line_end": 10,
+          "line_start": 10
+        }
+      },
+      {
+        "id": "ffdcdda286e5",
+        "kind": {
+          "framework": "Express",
+          "method": "GET",
+          "path": "/api/orders",
+          "pattern": "/api/orders",
+          "type": "route"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/src/index.ts",
+          "line_end": 12,
+          "line_start": 12
+        }
+      },
+      {
+        "id": "f473b39e4435",
+        "kind": {
+          "entity": "order",
+          "op": "read",
+          "store": "Prisma",
+          "type": "data_access"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/src/index.ts",
+          "line_end": 13,
+          "line_start": 13
+        }
+      },
+      {
+        "id": "f8effc6224ae",
+        "kind": {
+          "framework": "Express",
+          "method": "POST",
+          "path": "/api/orders",
+          "pattern": "/api/orders",
+          "type": "route"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/src/index.ts",
+          "line_end": 16,
+          "line_start": 16
+        }
+      },
+      {
+        "id": "fda87be0dc82",
+        "kind": {
+          "entity": "order",
+          "op": "write",
+          "store": "Prisma",
+          "type": "data_access"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/src/index.ts",
+          "line_end": 17,
+          "line_start": 17
+        }
+      },
+      {
+        "id": "f2dfbcc1389c",
+        "kind": {
+          "client": "fetch",
+          "method": "POST",
+          "protocol": "http",
+          "target": "https://api.partner-logistics.example.com/v2/quotes",
+          "type": "outbound_call"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/src/index.ts",
+          "line_end": 19,
+          "line_start": 19
+        }
+      },
+      {
+        "id": "f7a2aee262d6",
+        "kind": {
+          "direction": "produce",
+          "system": "RabbitMQ",
+          "topic": "emails",
+          "type": "message"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/src/index.ts",
+          "line_end": 21,
+          "line_start": 21
         }
       },
       {
@@ -633,6 +759,72 @@ expression: v
         }
       },
       {
+        "id": "fd3620d837c0",
+        "kind": {
+          "framework": "Next.js",
+          "handler": "Orders",
+          "method": "PAGE",
+          "path": "/orders",
+          "pattern": "/orders",
+          "type": "route"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/app/orders/page.tsx",
+          "line_end": 3,
+          "line_start": 3
+        }
+      },
+      {
+        "id": "fae201fe420b",
+        "kind": {
+          "framework": "Next.js",
+          "handler": "Home",
+          "method": "PAGE",
+          "path": "/",
+          "pattern": "/",
+          "type": "route"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/app/page.tsx",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "f5446668d325",
+        "kind": {
+          "client": "fetch",
+          "method": "GET",
+          "protocol": "http",
+          "target": "{}/api/orders",
+          "type": "outbound_call"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/lib/api.ts",
+          "line_end": 4,
+          "line_start": 4
+        }
+      },
+      {
+        "id": "f91e3274d3ea",
+        "kind": {
+          "client": "fetch",
+          "method": "POST",
+          "protocol": "http",
+          "target": "{}/api/orders",
+          "type": "outbound_call"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/lib/api.ts",
+          "line_end": 9,
+          "line_start": 9
+        }
+      },
+      {
         "id": "f98a14314ab3",
         "kind": {
           "signal": "language",
@@ -764,6 +956,66 @@ expression: v
           "line_end": 3,
           "line_start": 3
         }
+      },
+      {
+        "id": "f3db6df75fd1",
+        "kind": {
+          "client": "openai",
+          "protocol": "sdk",
+          "target": "OpenAI",
+          "type": "outbound_call"
+        },
+        "scope": "unit:worker",
+        "span": {
+          "file": "worker/tasks.py",
+          "line_end": 8,
+          "line_start": 8
+        }
+      },
+      {
+        "id": "fe1bd4a6f397",
+        "kind": {
+          "direction": "consume",
+          "system": "Celery",
+          "topic": "send_receipt",
+          "type": "message"
+        },
+        "scope": "unit:worker",
+        "span": {
+          "file": "worker/tasks.py",
+          "line_end": 11,
+          "line_start": 11
+        }
+      },
+      {
+        "id": "f72ae49fbaa1",
+        "kind": {
+          "entity": "orders",
+          "op": "read",
+          "store": "SQL",
+          "type": "data_access"
+        },
+        "scope": "unit:worker",
+        "span": {
+          "file": "worker/tasks.py",
+          "line_end": 15,
+          "line_start": 15
+        }
+      },
+      {
+        "id": "f4adb72acada",
+        "kind": {
+          "entity": "orders",
+          "op": "write",
+          "store": "SQL",
+          "type": "data_access"
+        },
+        "scope": "unit:worker",
+        "span": {
+          "file": "worker/tasks.py",
+          "line_end": 17,
+          "line_start": 17
+        }
       }
     ]
   },
@@ -810,7 +1062,9 @@ expression: v
         "compose_file": "docker-compose.yml",
         "evidence": [
           "f42dd37ecc00",
-          "f41c05388ae0"
+          "f41c05388ae0",
+          "f7a2aee262d6",
+          "fe1bd4a6f397"
         ],
         "id": "mq",
         "kind": "queue",
@@ -821,7 +1075,8 @@ expression: v
       {
         "evidence": [
           "fbb15a74a7c8",
-          "fd61f80c526b"
+          "fd61f80c526b",
+          "f3db6df75fd1"
         ],
         "id": "openai",
         "kind": "external_api",
@@ -830,7 +1085,8 @@ expression: v
       },
       {
         "evidence": [
-          "f91010cba58c"
+          "f91010cba58c",
+          "f2dfbcc1389c"
         ],
         "id": "partner",
         "kind": "external_api",
@@ -840,7 +1096,8 @@ expression: v
       {
         "evidence": [
           "f553e3eff881",
-          "f2e67e2b3911"
+          "f2e67e2b3911",
+          "fd319ac570dc"
         ],
         "id": "stripe",
         "kind": "external_api",
@@ -853,52 +1110,73 @@ expression: v
         "evidence": [
           "f64ef6055a06",
           "f5e85faa9856",
-          "fdf9f2637faf"
+          "fdf9f2637faf",
+          "fb475a5aa997"
         ],
         "from": "api",
         "to": "cache",
         "via": [
           "depends_on",
           "env",
-          "package"
+          "package",
+          "code"
         ]
       },
       {
         "evidence": [
           "f215583aa2f9",
           "f715ecf5114a",
-          "f74bf2fa6a75"
+          "f74bf2fa6a75",
+          "f473b39e4435",
+          "fda87be0dc82"
         ],
         "from": "api",
+        "label": "order",
         "to": "db",
         "via": [
           "depends_on",
           "env",
-          "package"
+          "package",
+          "code"
         ]
       },
       {
         "evidence": [
           "f41c05388ae0",
           "fb7e6562132c",
-          "f18f9f09b0c4"
+          "f18f9f09b0c4",
+          "f7a2aee262d6"
         ],
         "from": "api",
+        "label": "publishes emails",
         "to": "mq",
         "via": [
           "depends_on",
           "env",
-          "package"
+          "package",
+          "code"
         ]
       },
       {
         "evidence": [
-          "f2e67e2b3911"
+          "f2dfbcc1389c"
+        ],
+        "from": "api",
+        "to": "partner",
+        "via": [
+          "code"
+        ]
+      },
+      {
+        "evidence": [
+          "f2e67e2b3911",
+          "fd319ac570dc"
         ],
         "from": "api",
         "to": "stripe",
         "via": [
-          "package"
+          "package",
+          "code"
         ]
       },
       {
@@ -923,6 +1201,21 @@ expression: v
       },
       {
         "evidence": [
+          "f1e2390c55b2",
+          "fb3afadcaaa0",
+          "fe1bd4a6f397"
+        ],
+        "from": "mq",
+        "label": "consumes send_receipt",
+        "to": "worker",
+        "via": [
+          "code",
+          "depends_on",
+          "env"
+        ]
+      },
+      {
+        "evidence": [
           "f1e82cc8a2a5",
           "ff43082e21f2"
         ],
@@ -937,36 +1230,30 @@ expression: v
         "evidence": [
           "f4cb52ff3798",
           "ff604192cca1",
-          "f77fc4c0239d"
+          "f77fc4c0239d",
+          "f72ae49fbaa1",
+          "f4adb72acada"
         ],
         "from": "worker",
+        "label": "orders",
         "to": "db",
         "via": [
           "depends_on",
           "env",
-          "package"
+          "package",
+          "code"
         ]
       },
       {
         "evidence": [
-          "f1e2390c55b2",
-          "fb3afadcaaa0"
-        ],
-        "from": "worker",
-        "to": "mq",
-        "via": [
-          "depends_on",
-          "env"
-        ]
-      },
-      {
-        "evidence": [
-          "fd61f80c526b"
+          "fd61f80c526b",
+          "f3db6df75fd1"
         ],
         "from": "worker",
         "to": "openai",
         "via": [
-          "package"
+          "package",
+          "code"
         ]
       }
     ],
@@ -1780,10 +2067,10 @@ expression: v
     ]
   },
   "repo": {
-    "files": 9,
+    "files": 11,
     "languages": {
       "Python": 1,
-      "TypeScript": 2
+      "TypeScript": 4
     },
     "name": "compose-multi",
     "unit_roots": [

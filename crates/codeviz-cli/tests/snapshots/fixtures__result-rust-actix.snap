@@ -1,0 +1,15 @@
+---
+source: crates/codeviz-cli/tests/fixtures.rs
+expression: result
+---
+{
+  "assumptions": [],
+  "edges": 2,
+  "inferred_edges": 0,
+  "nodes": 3,
+  "output": "<out>",
+  "run_id": "dcc418d4cdf101f7",
+  "status": "done",
+  "synthesis": "facts-only",
+  "title": "rust-actix — system"
+}

@@ -1,0 +1,422 @@
+---
+source: crates/codeviz-cli/tests/fixtures.rs
+expression: v
+---
+{
+  "fact_counts": {
+    "auth": 2,
+    "call": 1,
+    "data": 2,
+    "route": 7,
+    "stack.framework": 2,
+    "stack.language": 1,
+    "stack.orm": 1,
+    "stack.unit": 1
+  },
+  "facts": {
+    "facts": [
+      {
+        "id": "f1bd7cd18b30",
+        "kind": {
+          "mechanism": "NextAuth",
+          "type": "auth"
+        },
+        "scope": "unit:storefront",
+        "span": {
+          "file": "app/api/auth/[...nextauth]/route.ts",
+          "line_end": 4,
+          "line_start": 4
+        }
+      },
+      {
+        "id": "fec5fbcef788",
+        "kind": {
+          "detail": "GoogleProvider",
+          "mechanism": "NextAuth",
+          "type": "auth"
+        },
+        "scope": "unit:storefront",
+        "span": {
+          "file": "app/api/auth/[...nextauth]/route.ts",
+          "line_end": 5,
+          "line_start": 5
+        }
+      },
+      {
+        "id": "f4a6b6ec629f",
+        "kind": {
+          "framework": "Next.js",
+          "method": "POST",
+          "path": "/api/auth/[...nextauth]",
+          "pattern": "/api/auth/{}",
+          "type": "route"
+        },
+        "scope": "unit:storefront",
+        "span": {
+          "file": "app/api/auth/[...nextauth]/route.ts",
+          "line_end": 8,
+          "line_start": 8
+        }
+      },
+      {
+        "id": "f5f359a68bf1",
+        "kind": {
+          "framework": "Next.js",
+          "method": "GET",
+          "path": "/api/auth/[...nextauth]",
+          "pattern": "/api/auth/{}",
+          "type": "route"
+        },
+        "scope": "unit:storefront",
+        "span": {
+          "file": "app/api/auth/[...nextauth]/route.ts",
+          "line_end": 8,
+          "line_start": 8
+        }
+      },
+      {
+        "id": "f229b16aafa6",
+        "kind": {
+          "framework": "Next.js",
+          "handler": "GET",
+          "method": "GET",
+          "path": "/api/orders",
+          "pattern": "/api/orders",
+          "type": "route"
+        },
+        "scope": "unit:storefront",
+        "span": {
+          "file": "app/api/orders/route.ts",
+          "line_end": 4,
+          "line_start": 4
+        }
+      },
+      {
+        "id": "fdf6ec160dc1",
+        "kind": {
+          "entity": "order",
+          "op": "read",
+          "store": "Prisma",
+          "type": "data_access"
+        },
+        "scope": "unit:storefront",
+        "span": {
+          "file": "app/api/orders/route.ts",
+          "line_end": 5,
+          "line_start": 5
+        }
+      },
+      {
+        "id": "f5a016c2756f",
+        "kind": {
+          "framework": "Next.js",
+          "handler": "POST",
+          "method": "POST",
+          "path": "/api/orders",
+          "pattern": "/api/orders",
+          "type": "route"
+        },
+        "scope": "unit:storefront",
+        "span": {
+          "file": "app/api/orders/route.ts",
+          "line_end": 8,
+          "line_start": 8
+        }
+      },
+      {
+        "id": "f63f004132fd",
+        "kind": {
+          "entity": "order",
+          "op": "write",
+          "store": "Prisma",
+          "type": "data_access"
+        },
+        "scope": "unit:storefront",
+        "span": {
+          "file": "app/api/orders/route.ts",
+          "line_end": 9,
+          "line_start": 9
+        }
+      },
+      {
+        "id": "f05a26d85a5c",
+        "kind": {
+          "framework": "Next.js",
+          "handler": "OrderPage",
+          "method": "PAGE",
+          "path": "/orders/[id]",
+          "pattern": "/orders/{}",
+          "type": "route"
+        },
+        "scope": "unit:storefront",
+        "span": {
+          "file": "app/orders/[id]/page.tsx",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "f0955bafd8db",
+        "kind": {
+          "client": "fetch",
+          "method": "GET",
+          "protocol": "http",
+          "target": "/api/orders/{}",
+          "type": "outbound_call"
+        },
+        "scope": "unit:storefront",
+        "span": {
+          "file": "app/orders/[id]/page.tsx",
+          "line_end": 2,
+          "line_start": 2
+        }
+      },
+      {
+        "id": "fddf306582a2",
+        "kind": {
+          "framework": "Next.js",
+          "handler": "Home",
+          "method": "PAGE",
+          "path": "/",
+          "pattern": "/",
+          "type": "route"
+        },
+        "scope": "unit:storefront",
+        "span": {
+          "file": "app/page.tsx",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "fb24a38a4231",
+        "kind": {
+          "signal": "language",
+          "type": "stack",
+          "value": "JavaScript"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "package.json",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "fb2ec2bbc8b4",
+        "kind": {
+          "detail": "app",
+          "signal": "unit",
+          "type": "stack",
+          "value": "storefront"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "package.json",
+          "line_end": 2,
+          "line_start": 2
+        }
+      },
+      {
+        "id": "fa95c819f071",
+        "kind": {
+          "detail": "@prisma/client",
+          "signal": "orm",
+          "type": "stack",
+          "value": "Prisma"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "package.json",
+          "line_end": 6,
+          "line_start": 6
+        }
+      },
+      {
+        "id": "f39b50a12ff4",
+        "kind": {
+          "detail": "next",
+          "signal": "framework",
+          "type": "stack",
+          "value": "Next.js"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "package.json",
+          "line_end": 7,
+          "line_start": 7
+        }
+      },
+      {
+        "id": "f700b2493572",
+        "kind": {
+          "detail": "react",
+          "signal": "framework",
+          "type": "stack",
+          "value": "React"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "package.json",
+          "line_end": 9,
+          "line_start": 9
+        }
+      },
+      {
+        "id": "f31e1143b101",
+        "kind": {
+          "framework": "Next.js",
+          "handler": "handler",
+          "method": "ANY",
+          "path": "/api/health",
+          "pattern": "/api/health",
+          "type": "route"
+        },
+        "scope": "unit:storefront",
+        "span": {
+          "file": "pages/api/health.ts",
+          "line_end": 3,
+          "line_start": 3
+        }
+      }
+    ]
+  },
+  "profile": {
+    "assumptions": [
+      "Drew Database for storefront: code at app/api/orders/route.ts:5 uses Prisma, but no config file names the store."
+    ],
+    "components": [
+      {
+        "evidence": [
+          "fdf6ec160dc1"
+        ],
+        "id": "database",
+        "kind": "database",
+        "name": "Database",
+        "tech": "Prisma"
+      }
+    ],
+    "links": [
+      {
+        "evidence": [
+          "fdf6ec160dc1",
+          "f63f004132fd"
+        ],
+        "from": "storefront",
+        "label": "order",
+        "to": "database",
+        "via": [
+          "code"
+        ]
+      }
+    ],
+    "questions": [],
+    "signals": [
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "package.json",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "language",
+        "scope": "dir:",
+        "value": "JavaScript"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "app",
+        "evidence": [
+          {
+            "file": "package.json",
+            "line_end": 2,
+            "line_start": 2
+          }
+        ],
+        "kind": "unit",
+        "scope": "dir:",
+        "value": "storefront"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "@prisma/client",
+        "evidence": [
+          {
+            "file": "package.json",
+            "line_end": 6,
+            "line_start": 6
+          }
+        ],
+        "kind": "orm",
+        "scope": "dir:",
+        "value": "Prisma"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "next",
+        "evidence": [
+          {
+            "file": "package.json",
+            "line_end": 7,
+            "line_start": 7
+          }
+        ],
+        "kind": "framework",
+        "scope": "dir:",
+        "value": "Next.js"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "react",
+        "evidence": [
+          {
+            "file": "package.json",
+            "line_end": 9,
+            "line_start": 9
+          }
+        ],
+        "kind": "framework",
+        "scope": "dir:",
+        "value": "React"
+      }
+    ],
+    "units": [
+      {
+        "evidence": [
+          "fb2ec2bbc8b4",
+          "f39b50a12ff4",
+          "f700b2493572"
+        ],
+        "frameworks": [
+          "Next.js",
+          "React",
+          "Prisma"
+        ],
+        "id": "storefront",
+        "kind": "frontend",
+        "languages": [
+          "JavaScript"
+        ],
+        "name": "storefront",
+        "path": ""
+      }
+    ]
+  },
+  "repo": {
+    "files": 7,
+    "languages": {
+      "TypeScript": 6
+    },
+    "name": "ts-nextjs",
+    "unit_roots": [
+      {
+        "manifests": [
+          "package.json"
+        ],
+        "path": ""
+      }
+    ]
+  }
+}

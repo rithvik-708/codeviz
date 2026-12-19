@@ -1,0 +1,346 @@
+---
+source: crates/codeviz-cli/tests/fixtures.rs
+expression: v
+---
+{
+  "fact_counts": {
+    "call": 1,
+    "data": 2,
+    "route": 3,
+    "stack.datastore": 1,
+    "stack.framework": 1,
+    "stack.language": 1,
+    "stack.orm": 1,
+    "stack.unit": 1
+  },
+  "facts": {
+    "facts": [
+      {
+        "id": "f790d80342eb",
+        "kind": {
+          "signal": "language",
+          "type": "stack",
+          "value": "Rust"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "Cargo.toml",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "f272f64161a9",
+        "kind": {
+          "detail": "app",
+          "signal": "unit",
+          "type": "stack",
+          "value": "billing"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "Cargo.toml",
+          "line_end": 2,
+          "line_start": 2
+        }
+      },
+      {
+        "id": "f52660737b10",
+        "kind": {
+          "detail": "actix-web",
+          "signal": "framework",
+          "type": "stack",
+          "value": "Actix Web"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "Cargo.toml",
+          "line_end": 7,
+          "line_start": 7
+        }
+      },
+      {
+        "id": "f5325f1ebfe9",
+        "kind": {
+          "detail": "sqlx",
+          "signal": "orm",
+          "type": "stack",
+          "value": "SQLx"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "Cargo.toml",
+          "line_end": 9,
+          "line_start": 9
+        }
+      },
+      {
+        "id": "f9f3229d2abc",
+        "kind": {
+          "detail": "sqlx/postgres",
+          "signal": "datastore",
+          "type": "stack",
+          "value": "PostgreSQL"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "Cargo.toml",
+          "line_end": 9,
+          "line_start": 9
+        }
+      },
+      {
+        "id": "f1ae3d9d344b",
+        "kind": {
+          "framework": "Actix Web",
+          "handler": "show_invoice",
+          "method": "GET",
+          "path": "/invoices/{id}",
+          "pattern": "/invoices/{}",
+          "type": "route"
+        },
+        "scope": "unit:billing",
+        "span": {
+          "file": "src/main.rs",
+          "line_end": 4,
+          "line_start": 4
+        }
+      },
+      {
+        "id": "fdccdda2a144",
+        "kind": {
+          "entity": "invoices",
+          "op": "read",
+          "store": "SQL",
+          "type": "data_access"
+        },
+        "scope": "unit:billing",
+        "span": {
+          "file": "src/main.rs",
+          "line_end": 6,
+          "line_start": 6
+        }
+      },
+      {
+        "id": "f9d43fd9eda0",
+        "kind": {
+          "framework": "Actix Web",
+          "handler": "create_invoice",
+          "method": "POST",
+          "path": "/invoices",
+          "pattern": "/invoices",
+          "type": "route"
+        },
+        "scope": "unit:billing",
+        "span": {
+          "file": "src/main.rs",
+          "line_end": 12,
+          "line_start": 12
+        }
+      },
+      {
+        "id": "f579930f1ed5",
+        "kind": {
+          "entity": "invoices",
+          "op": "write",
+          "store": "SQL",
+          "type": "data_access"
+        },
+        "scope": "unit:billing",
+        "span": {
+          "file": "src/main.rs",
+          "line_end": 14,
+          "line_start": 14
+        }
+      },
+      {
+        "id": "f31e0df27d7f",
+        "kind": {
+          "client": "http client",
+          "method": "POST",
+          "protocol": "http",
+          "target": "https://api.taxes.example.com/v1/calculate",
+          "type": "outbound_call"
+        },
+        "scope": "unit:billing",
+        "span": {
+          "file": "src/main.rs",
+          "line_end": 18,
+          "line_start": 18
+        }
+      },
+      {
+        "id": "f3115a46ba19",
+        "kind": {
+          "framework": "Actix Web",
+          "handler": "health",
+          "method": "GET",
+          "path": "/health",
+          "pattern": "/health",
+          "type": "route"
+        },
+        "scope": "unit:billing",
+        "span": {
+          "file": "src/main.rs",
+          "line_end": 34,
+          "line_start": 34
+        }
+      }
+    ]
+  },
+  "profile": {
+    "assumptions": [],
+    "components": [
+      {
+        "evidence": [
+          "f31e0df27d7f"
+        ],
+        "id": "api-taxes-example-com",
+        "kind": "external_api",
+        "name": "api.taxes.example.com",
+        "tech": "api.taxes.example.com"
+      },
+      {
+        "evidence": [
+          "f9f3229d2abc"
+        ],
+        "id": "postgresql",
+        "kind": "database",
+        "name": "PostgreSQL",
+        "tech": "PostgreSQL"
+      }
+    ],
+    "links": [
+      {
+        "evidence": [
+          "f31e0df27d7f"
+        ],
+        "from": "billing",
+        "to": "api-taxes-example-com",
+        "via": [
+          "code"
+        ]
+      },
+      {
+        "evidence": [
+          "f9f3229d2abc",
+          "fdccdda2a144",
+          "f579930f1ed5"
+        ],
+        "from": "billing",
+        "label": "invoices",
+        "to": "postgresql",
+        "via": [
+          "package",
+          "code"
+        ]
+      }
+    ],
+    "questions": [],
+    "signals": [
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "Cargo.toml",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "language",
+        "scope": "dir:",
+        "value": "Rust"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "app",
+        "evidence": [
+          {
+            "file": "Cargo.toml",
+            "line_end": 2,
+            "line_start": 2
+          }
+        ],
+        "kind": "unit",
+        "scope": "dir:",
+        "value": "billing"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "actix-web",
+        "evidence": [
+          {
+            "file": "Cargo.toml",
+            "line_end": 7,
+            "line_start": 7
+          }
+        ],
+        "kind": "framework",
+        "scope": "dir:",
+        "value": "Actix Web"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "sqlx",
+        "evidence": [
+          {
+            "file": "Cargo.toml",
+            "line_end": 9,
+            "line_start": 9
+          }
+        ],
+        "kind": "orm",
+        "scope": "dir:",
+        "value": "SQLx"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "sqlx/postgres",
+        "evidence": [
+          {
+            "file": "Cargo.toml",
+            "line_end": 9,
+            "line_start": 9
+          }
+        ],
+        "kind": "datastore",
+        "scope": "dir:",
+        "value": "PostgreSQL"
+      }
+    ],
+    "units": [
+      {
+        "evidence": [
+          "f272f64161a9",
+          "f52660737b10"
+        ],
+        "frameworks": [
+          "Actix Web",
+          "SQLx"
+        ],
+        "id": "billing",
+        "kind": "service",
+        "languages": [
+          "Rust"
+        ],
+        "name": "billing",
+        "path": ""
+      }
+    ]
+  },
+  "repo": {
+    "files": 2,
+    "languages": {
+      "Rust": 1
+    },
+    "name": "rust-actix",
+    "unit_roots": [
+      {
+        "manifests": [
+          "Cargo.toml"
+        ],
+        "path": ""
+      }
+    ]
+  }
+}

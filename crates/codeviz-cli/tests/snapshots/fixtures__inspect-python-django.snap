@@ -1,0 +1,355 @@
+---
+source: crates/codeviz-cli/tests/fixtures.rs
+expression: v
+---
+{
+  "fact_counts": {
+    "auth": 2,
+    "data": 3,
+    "mount": 2,
+    "route": 3,
+    "stack.datastore": 1,
+    "stack.framework": 1,
+    "stack.language": 1,
+    "stack.unit": 1
+  },
+  "facts": {
+    "facts": [
+      {
+        "id": "fa0790825df0",
+        "kind": {
+          "framework": "Django",
+          "handler": "views.InvoiceViewSet",
+          "method": "ANY",
+          "path": "invoices",
+          "pattern": "/invoices",
+          "type": "route"
+        },
+        "scope": "unit:python-django",
+        "span": {
+          "file": "orders/urls.py",
+          "line_end": 7,
+          "line_start": 7
+        }
+      },
+      {
+        "id": "f43ef888399a",
+        "kind": {
+          "framework": "Django",
+          "handler": "views.order_list",
+          "method": "ANY",
+          "path": "orders/",
+          "pattern": "/orders",
+          "type": "route"
+        },
+        "scope": "unit:python-django",
+        "span": {
+          "file": "orders/urls.py",
+          "line_end": 10,
+          "line_start": 10
+        }
+      },
+      {
+        "id": "f680c508aaa7",
+        "kind": {
+          "framework": "Django",
+          "handler": "views.order_detail",
+          "method": "ANY",
+          "path": "orders/<int:pk>/",
+          "pattern": "/orders/{}",
+          "type": "route"
+        },
+        "scope": "unit:python-django",
+        "span": {
+          "file": "orders/urls.py",
+          "line_end": 11,
+          "line_start": 11
+        }
+      },
+      {
+        "id": "f3edbb1f6a66",
+        "kind": {
+          "entity": "Order",
+          "op": "read",
+          "store": "Django ORM",
+          "type": "data_access"
+        },
+        "scope": "unit:python-django",
+        "span": {
+          "file": "orders/views.py",
+          "line_end": 10,
+          "line_start": 10
+        }
+      },
+      {
+        "id": "f32f454833d8",
+        "kind": {
+          "detail": "login_required",
+          "mechanism": "Session login",
+          "type": "auth"
+        },
+        "scope": "unit:python-django",
+        "span": {
+          "file": "orders/views.py",
+          "line_end": 13,
+          "line_start": 13
+        }
+      },
+      {
+        "id": "f9647f20a404",
+        "kind": {
+          "entity": "Order",
+          "op": "read",
+          "store": "Django ORM",
+          "type": "data_access"
+        },
+        "scope": "unit:python-django",
+        "span": {
+          "file": "orders/views.py",
+          "line_end": 15,
+          "line_start": 15
+        }
+      },
+      {
+        "id": "f87fdf5a3fd8",
+        "kind": {
+          "entity": "Invoice",
+          "op": "read",
+          "store": "Django ORM",
+          "type": "data_access"
+        },
+        "scope": "unit:python-django",
+        "span": {
+          "file": "orders/views.py",
+          "line_end": 20,
+          "line_start": 20
+        }
+      },
+      {
+        "id": "fed579ee1b96",
+        "kind": {
+          "detail": "IsAuthenticated",
+          "mechanism": "DRF permissions",
+          "type": "auth"
+        },
+        "scope": "unit:python-django",
+        "span": {
+          "file": "orders/views.py",
+          "line_end": 21,
+          "line_start": 21
+        }
+      },
+      {
+        "id": "f6c16d853dd9",
+        "kind": {
+          "signal": "language",
+          "type": "stack",
+          "value": "Python"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "requirements.txt",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "fb2d99287f69",
+        "kind": {
+          "detail": "django",
+          "signal": "framework",
+          "type": "stack",
+          "value": "Django"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "requirements.txt",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "fce40aa392a1",
+        "kind": {
+          "detail": "app",
+          "signal": "unit",
+          "type": "stack",
+          "value": "python-django"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "requirements.txt",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "f8559b3ea373",
+        "kind": {
+          "detail": "psycopg2-binary",
+          "signal": "datastore",
+          "type": "stack",
+          "value": "PostgreSQL"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "requirements.txt",
+          "line_end": 3,
+          "line_start": 3
+        }
+      },
+      {
+        "id": "f0727f21f881",
+        "kind": {
+          "framework": "Django",
+          "prefix": "admin/",
+          "target": "admin.site.urls",
+          "type": "mount"
+        },
+        "scope": "unit:python-django",
+        "span": {
+          "file": "shop/urls.py",
+          "line_end": 5,
+          "line_start": 5
+        }
+      },
+      {
+        "id": "f277ddcef144",
+        "kind": {
+          "framework": "Django",
+          "prefix": "api/",
+          "target": "orders.urls",
+          "type": "mount"
+        },
+        "scope": "unit:python-django",
+        "span": {
+          "file": "shop/urls.py",
+          "line_end": 6,
+          "line_start": 6
+        }
+      }
+    ]
+  },
+  "profile": {
+    "assumptions": [],
+    "components": [
+      {
+        "evidence": [
+          "f8559b3ea373"
+        ],
+        "id": "postgresql",
+        "kind": "database",
+        "name": "PostgreSQL",
+        "tech": "PostgreSQL"
+      }
+    ],
+    "links": [
+      {
+        "evidence": [
+          "f8559b3ea373",
+          "f3edbb1f6a66",
+          "f9647f20a404",
+          "f87fdf5a3fd8"
+        ],
+        "from": "python-django",
+        "label": "Invoice, Order",
+        "to": "postgresql",
+        "via": [
+          "package",
+          "code"
+        ]
+      }
+    ],
+    "questions": [],
+    "signals": [
+      {
+        "confidence": 0.9,
+        "detail": "app",
+        "evidence": [
+          {
+            "file": "requirements.txt",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "unit",
+        "scope": "dir:",
+        "value": "python-django"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "requirements.txt",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "language",
+        "scope": "dir:",
+        "value": "Python"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "django",
+        "evidence": [
+          {
+            "file": "requirements.txt",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "framework",
+        "scope": "dir:",
+        "value": "Django"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "psycopg2-binary",
+        "evidence": [
+          {
+            "file": "requirements.txt",
+            "line_end": 3,
+            "line_start": 3
+          }
+        ],
+        "kind": "datastore",
+        "scope": "dir:",
+        "value": "PostgreSQL"
+      }
+    ],
+    "units": [
+      {
+        "evidence": [
+          "fce40aa392a1",
+          "fb2d99287f69"
+        ],
+        "frameworks": [
+          "Django"
+        ],
+        "id": "python-django",
+        "kind": "service",
+        "languages": [
+          "Python"
+        ],
+        "name": "python-django",
+        "path": ""
+      }
+    ]
+  },
+  "repo": {
+    "files": 7,
+    "languages": {
+      "Python": 6
+    },
+    "name": "python-django",
+    "unit_roots": [
+      {
+        "manifests": [
+          "requirements.txt"
+        ],
+        "path": ""
+      }
+    ]
+  }
+}

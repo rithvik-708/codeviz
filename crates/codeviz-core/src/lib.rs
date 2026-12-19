@@ -6,6 +6,7 @@
 
 pub mod cache;
 pub mod config;
+pub mod enrich;
 pub mod error;
 pub mod facts;
 pub mod fallback;
@@ -13,6 +14,7 @@ pub mod ir;
 pub mod layout;
 pub mod pipeline;
 pub mod repo;
+pub mod routes;
 pub mod stack;
 pub mod util;
 pub mod validate;

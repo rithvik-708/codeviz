@@ -1,0 +1,11 @@
+{
+  "name": "gateway-api",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": { "start": "node dist/server.js" },
+  "dependencies": {
+    "fastify": "^5.1.0",
+    "postgres": "^3.4.5",
+    "openai": "^4.77.0"
+  }
+}

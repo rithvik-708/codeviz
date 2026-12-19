@@ -72,14 +72,15 @@ impl fmt::Display for FactId {
 pub struct Fact {
     pub id: FactId,
     pub span: Span,
-    /// Key of the unit the fact belongs to (`dir:<path>` or `compose:<service>`), if known.
+    /// Owner of the fact: `dir:<path>` or `compose:<service>` for stack facts,
+    /// `unit:<id>` for code facts.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub scope: Option<String>,
     pub kind: FactKind,
 }
 
-/// What a fact says. Phase 1 only produces stack-level facts; code-level facts
-/// (routes, calls, data access, messages) are added by the extractors.
+/// What a fact says. Stack facts come from manifests and infra files; the
+/// other kinds come from the tree-sitter extractors.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum FactKind {
@@ -90,13 +91,82 @@ pub enum FactKind {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         detail: Option<String>,
     },
+    /// An HTTP route served by this code. `path` is as written (after joining
+    /// same-file prefixes); `pattern` is normalized for matching (`/orders/{}`).
+    /// `method` is an uppercase HTTP method, `ANY`, or `PAGE` for a frontend
+    /// page (a Next.js page or a React Router route).
+    Route {
+        method: String,
+        path: String,
+        pattern: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        handler: Option<String>,
+        framework: String,
+    },
+    /// A router mounted under a prefix (`app.use("/api", r)`, `include_router`,
+    /// `.nest`). Resolved across files later.
+    Mount {
+        prefix: String,
+        target: String,
+        framework: String,
+    },
+    /// A call leaving this unit: HTTP, gRPC or a vendor SDK.
+    OutboundCall {
+        protocol: String,
+        /// URL, path, or service name for SDK calls.
+        target: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        method: Option<String>,
+        client: String,
+    },
+    /// A read or write against a data store.
+    DataAccess {
+        /// Store technology, or `SQL` / an ORM name when the store is not known.
+        store: String,
+        /// `read` or `write`.
+        op: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        entity: Option<String>,
+    },
+    /// Producing to or consuming from a topic, queue or task.
+    Message {
+        system: String,
+        topic: String,
+        direction: MessageDirection,
+    },
+    /// Authentication: middleware, guards, OAuth providers, token checks.
+    Auth {
+        mechanism: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        detail: Option<String>,
+    },
+}
+
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum MessageDirection {
+    Produce,
+    Consume,
 }
 
 impl FactKind {
     pub fn kind_name(&self) -> String {
         match self {
             FactKind::Stack { signal, .. } => format!("stack.{}", signal.as_str()),
+            FactKind::Route { .. } => "route".into(),
+            FactKind::Mount { .. } => "mount".into(),
+            FactKind::OutboundCall { .. } => "call".into(),
+            FactKind::DataAccess { .. } => "data".into(),
+            FactKind::Message { .. } => "message".into(),
+            FactKind::Auth { .. } => "auth".into(),
         }
+    }
+
+    /// True for facts found in source code (as opposed to manifests).
+    pub fn is_code(&self) -> bool {
+        !matches!(self, FactKind::Stack { .. })
     }
 }
 

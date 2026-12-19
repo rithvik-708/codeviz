@@ -1,0 +1,17 @@
+---
+source: crates/codeviz-cli/tests/fixtures.rs
+expression: result
+---
+{
+  "assumptions": [
+    "Drew Database for storefront: code at app/api/orders/route.ts:5 uses Prisma, but no config file names the store."
+  ],
+  "edges": 2,
+  "inferred_edges": 1,
+  "nodes": 3,
+  "output": "<out>",
+  "run_id": "4c919c1987b59884",
+  "status": "done",
+  "synthesis": "facts-only",
+  "title": "ts-nextjs — system"
+}

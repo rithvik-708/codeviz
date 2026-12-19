@@ -18,27 +18,27 @@ expression: xml
             <mxGeometry x="296" y="152" width="120" height="80" as="geometry"/>
           </mxCell>
         </object>
-        <object id="ext-anthropic" label="Anthropic" tooltip=".env.example:3" codeviz_id="ext-anthropic" codeviz_kind="external_api" codeviz_auto_pos="512,96" evidence=".env.example:3, pyproject.toml:12">
+        <object id="ext-anthropic" label="Anthropic" tooltip=".env.example:3" codeviz_id="ext-anthropic" codeviz_kind="external_api" codeviz_auto_pos="512,96" evidence=".env.example:3, pyproject.toml:12, app/routers/notes.py:14">
           <mxCell style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" vertex="1" parent="1">
             <mxGeometry x="512" y="96" width="160" height="88" as="geometry"/>
           </mxCell>
         </object>
-        <object id="svc-notes-api" label="notes-api&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;FastAPI · SQLAlchemy&lt;/span&gt;" tooltip="FastAPI · SQLAlchemy · ./ · pyproject.toml:1" codeviz_id="svc-notes-api" codeviz_kind="service" codeviz_auto_pos="40,104" evidence="pyproject.toml:1, pyproject.toml:7">
+        <object id="svc-notes-api" label="notes-api&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;FastAPI · SQLAlchemy&lt;/span&gt;" tooltip="FastAPI · SQLAlchemy · ./ · pyproject.toml:1 · 4 routes · auth: OAuth2" codeviz_id="svc-notes-api" codeviz_kind="service" codeviz_auto_pos="40,104" evidence="pyproject.toml:1, pyproject.toml:7">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
             <mxGeometry x="40" y="104" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="e-svc-notes-api-cache-redis" label="" codeviz_id="e-svc-notes-api-cache-redis" codeviz_kind="data" evidence=".env.example:2, pyproject.toml:11">
+        <object id="e-svc-notes-api-cache-redis" label="" codeviz_id="e-svc-notes-api-cache-redis" codeviz_kind="data" evidence=".env.example:2, pyproject.toml:11, app/routers/notes.py:13">
           <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=none;" edge="1" parent="1" source="svc-notes-api" target="cache-redis">
             <mxGeometry relative="1" as="geometry"/>
           </mxCell>
         </object>
-        <object id="e-svc-notes-api-db-postgresql" label="" codeviz_id="e-svc-notes-api-db-postgresql" codeviz_kind="data" evidence=".env.example:1, pyproject.toml:10">
+        <object id="e-svc-notes-api-db-postgresql" label="Note" codeviz_id="e-svc-notes-api-db-postgresql" codeviz_kind="data" evidence=".env.example:1, pyproject.toml:10, app/routers/notes.py:19">
           <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=none;" edge="1" parent="1" source="svc-notes-api" target="db-postgresql">
             <mxGeometry relative="1" as="geometry"/>
           </mxCell>
         </object>
-        <object id="e-svc-notes-api-ext-anthropic" label="" codeviz_id="e-svc-notes-api-ext-anthropic" codeviz_kind="sync" evidence=".env.example:3, pyproject.toml:12">
+        <object id="e-svc-notes-api-ext-anthropic" label="" codeviz_id="e-svc-notes-api-ext-anthropic" codeviz_kind="sync" evidence=".env.example:3, pyproject.toml:12, app/routers/notes.py:14">
           <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="svc-notes-api" target="ext-anthropic">
             <mxGeometry relative="1" as="geometry"/>
           </mxCell>

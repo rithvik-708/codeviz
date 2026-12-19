@@ -1,0 +1,15 @@
+---
+source: crates/codeviz-cli/tests/fixtures.rs
+expression: result
+---
+{
+  "assumptions": [],
+  "edges": 2,
+  "inferred_edges": 0,
+  "nodes": 3,
+  "output": "<out>",
+  "run_id": "0c3b42b723a818e4",
+  "status": "done",
+  "synthesis": "facts-only",
+  "title": "python-flask — system"
+}

@@ -1,0 +1,328 @@
+---
+source: crates/codeviz-cli/tests/fixtures.rs
+expression: v
+---
+{
+  "fact_counts": {
+    "auth": 1,
+    "call": 1,
+    "data": 1,
+    "mount": 1,
+    "route": 3,
+    "stack.cache": 1,
+    "stack.framework": 1,
+    "stack.language": 1,
+    "stack.unit": 1
+  },
+  "facts": {
+    "facts": [
+      {
+        "id": "f89f43e51c6b",
+        "kind": {
+          "framework": "Flask",
+          "prefix": "/api",
+          "target": "books_bp",
+          "type": "mount"
+        },
+        "scope": "unit:python-flask",
+        "span": {
+          "file": "app/__init__.py",
+          "line_end": 10,
+          "line_start": 10
+        }
+      },
+      {
+        "id": "fa46236e3443",
+        "kind": {
+          "op": "use",
+          "store": "Redis",
+          "type": "data_access"
+        },
+        "scope": "unit:python-flask",
+        "span": {
+          "file": "app/books.py",
+          "line_end": 7,
+          "line_start": 7
+        }
+      },
+      {
+        "id": "f242aeeb07b3",
+        "kind": {
+          "framework": "Flask",
+          "handler": "list_books",
+          "method": "GET",
+          "path": "/books",
+          "pattern": "/books",
+          "type": "route"
+        },
+        "scope": "unit:python-flask",
+        "span": {
+          "file": "app/books.py",
+          "line_end": 10,
+          "line_start": 10
+        }
+      },
+      {
+        "id": "fa85b1dc207a",
+        "kind": {
+          "framework": "Flask",
+          "handler": "book",
+          "method": "GET",
+          "path": "/books/<int:book_id>",
+          "pattern": "/books/{}",
+          "type": "route"
+        },
+        "scope": "unit:python-flask",
+        "span": {
+          "file": "app/books.py",
+          "line_end": 15,
+          "line_start": 15
+        }
+      },
+      {
+        "id": "fe23b95d2d7d",
+        "kind": {
+          "framework": "Flask",
+          "handler": "book",
+          "method": "DELETE",
+          "path": "/books/<int:book_id>",
+          "pattern": "/books/{}",
+          "type": "route"
+        },
+        "scope": "unit:python-flask",
+        "span": {
+          "file": "app/books.py",
+          "line_end": 15,
+          "line_start": 15
+        }
+      },
+      {
+        "id": "f1c6e5806144",
+        "kind": {
+          "detail": "login_required",
+          "mechanism": "Session login",
+          "type": "auth"
+        },
+        "scope": "unit:python-flask",
+        "span": {
+          "file": "app/books.py",
+          "line_end": 16,
+          "line_start": 16
+        }
+      },
+      {
+        "id": "ffa2ccff7b6e",
+        "kind": {
+          "client": "requests",
+          "method": "GET",
+          "protocol": "http",
+          "target": "https://openlibrary.org/works/{}.json",
+          "type": "outbound_call"
+        },
+        "scope": "unit:python-flask",
+        "span": {
+          "file": "app/books.py",
+          "line_end": 18,
+          "line_start": 18
+        }
+      },
+      {
+        "id": "f6c16d853dd9",
+        "kind": {
+          "signal": "language",
+          "type": "stack",
+          "value": "Python"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "requirements.txt",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "f82c0bde0493",
+        "kind": {
+          "detail": "flask",
+          "signal": "framework",
+          "type": "stack",
+          "value": "Flask"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "requirements.txt",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "fc5bd268e53d",
+        "kind": {
+          "detail": "package",
+          "signal": "unit",
+          "type": "stack",
+          "value": "python-flask"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "requirements.txt",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "ff18947d1da0",
+        "kind": {
+          "detail": "redis",
+          "signal": "cache",
+          "type": "stack",
+          "value": "Redis"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "requirements.txt",
+          "line_end": 4,
+          "line_start": 4
+        }
+      }
+    ]
+  },
+  "profile": {
+    "assumptions": [],
+    "components": [
+      {
+        "evidence": [
+          "ffa2ccff7b6e"
+        ],
+        "id": "openlibrary-org",
+        "kind": "external_api",
+        "name": "openlibrary.org",
+        "tech": "openlibrary.org"
+      },
+      {
+        "evidence": [
+          "ff18947d1da0"
+        ],
+        "id": "redis",
+        "kind": "cache",
+        "name": "Redis",
+        "tech": "Redis"
+      }
+    ],
+    "links": [
+      {
+        "evidence": [
+          "ffa2ccff7b6e"
+        ],
+        "from": "python-flask",
+        "to": "openlibrary-org",
+        "via": [
+          "code"
+        ]
+      },
+      {
+        "evidence": [
+          "ff18947d1da0",
+          "fa46236e3443"
+        ],
+        "from": "python-flask",
+        "to": "redis",
+        "via": [
+          "package",
+          "code"
+        ]
+      }
+    ],
+    "questions": [],
+    "signals": [
+      {
+        "confidence": 0.9,
+        "detail": "package",
+        "evidence": [
+          {
+            "file": "requirements.txt",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "unit",
+        "scope": "dir:",
+        "value": "python-flask"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "requirements.txt",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "language",
+        "scope": "dir:",
+        "value": "Python"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "flask",
+        "evidence": [
+          {
+            "file": "requirements.txt",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "framework",
+        "scope": "dir:",
+        "value": "Flask"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "redis",
+        "evidence": [
+          {
+            "file": "requirements.txt",
+            "line_end": 4,
+            "line_start": 4
+          }
+        ],
+        "kind": "cache",
+        "scope": "dir:",
+        "value": "Redis"
+      }
+    ],
+    "units": [
+      {
+        "evidence": [
+          "fc5bd268e53d",
+          "f82c0bde0493"
+        ],
+        "frameworks": [
+          "Flask"
+        ],
+        "id": "python-flask",
+        "kind": "service",
+        "languages": [
+          "Python"
+        ],
+        "name": "python-flask",
+        "path": ""
+      }
+    ]
+  },
+  "repo": {
+    "files": 4,
+    "languages": {
+      "Python": 3
+    },
+    "name": "python-flask",
+    "unit_roots": [
+      {
+        "manifests": [
+          "requirements.txt"
+        ],
+        "path": ""
+      }
+    ]
+  }
+}

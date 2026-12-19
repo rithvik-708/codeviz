@@ -4,6 +4,9 @@ expression: v
 ---
 {
   "fact_counts": {
+    "data": 3,
+    "message": 1,
+    "route": 4,
     "stack.cache": 1,
     "stack.datastore": 1,
     "stack.framework": 1,
@@ -117,6 +120,132 @@ expression: v
           "line_end": 11,
           "line_start": 11
         }
+      },
+      {
+        "id": "f1068f4f5b0f",
+        "kind": {
+          "framework": "Axum",
+          "handler": "create_item",
+          "method": "POST",
+          "path": "/items",
+          "pattern": "/items",
+          "type": "route"
+        },
+        "scope": "unit:inventory",
+        "span": {
+          "file": "src/main.rs",
+          "line_end": 10,
+          "line_start": 10
+        }
+      },
+      {
+        "id": "fb6ff8a3b637",
+        "kind": {
+          "framework": "Axum",
+          "handler": "list_items",
+          "method": "GET",
+          "path": "/items",
+          "pattern": "/items",
+          "type": "route"
+        },
+        "scope": "unit:inventory",
+        "span": {
+          "file": "src/main.rs",
+          "line_end": 10,
+          "line_start": 10
+        }
+      },
+      {
+        "id": "fea0c36aa55a",
+        "kind": {
+          "framework": "Axum",
+          "handler": "show_item",
+          "method": "GET",
+          "path": "/items/{id}",
+          "pattern": "/items/{}",
+          "type": "route"
+        },
+        "scope": "unit:inventory",
+        "span": {
+          "file": "src/main.rs",
+          "line_end": 11,
+          "line_start": 11
+        }
+      },
+      {
+        "id": "f213c5db355e",
+        "kind": {
+          "framework": "Axum",
+          "method": "GET",
+          "path": "/health",
+          "pattern": "/health",
+          "type": "route"
+        },
+        "scope": "unit:inventory",
+        "span": {
+          "file": "src/main.rs",
+          "line_end": 12,
+          "line_start": 12
+        }
+      },
+      {
+        "id": "f72b587a23bb",
+        "kind": {
+          "entity": "items",
+          "op": "read",
+          "store": "SQL",
+          "type": "data_access"
+        },
+        "scope": "unit:inventory",
+        "span": {
+          "file": "src/main.rs",
+          "line_end": 18,
+          "line_start": 18
+        }
+      },
+      {
+        "id": "fcd8ce26aa8e",
+        "kind": {
+          "entity": "items",
+          "op": "write",
+          "store": "SQL",
+          "type": "data_access"
+        },
+        "scope": "unit:inventory",
+        "span": {
+          "file": "src/main.rs",
+          "line_end": 22,
+          "line_start": 22
+        }
+      },
+      {
+        "id": "f7636b5acbb9",
+        "kind": {
+          "direction": "produce",
+          "system": "NATS",
+          "topic": "inventory.updated",
+          "type": "message"
+        },
+        "scope": "unit:inventory",
+        "span": {
+          "file": "src/main.rs",
+          "line_end": 23,
+          "line_start": 23
+        }
+      },
+      {
+        "id": "ff27e561c517",
+        "kind": {
+          "op": "use",
+          "store": "Redis",
+          "type": "data_access"
+        },
+        "scope": "unit:inventory",
+        "span": {
+          "file": "src/main.rs",
+          "line_end": 27,
+          "line_start": 27
+        }
       }
     ]
   },
@@ -125,7 +254,8 @@ expression: v
     "components": [
       {
         "evidence": [
-          "f820482a7da9"
+          "f820482a7da9",
+          "f7636b5acbb9"
         ],
         "id": "nats",
         "kind": "queue",
@@ -154,32 +284,41 @@ expression: v
     "links": [
       {
         "evidence": [
-          "f820482a7da9"
+          "f820482a7da9",
+          "f7636b5acbb9"
         ],
         "from": "inventory",
+        "label": "publishes inventory.updated",
         "to": "nats",
         "via": [
-          "package"
+          "package",
+          "code"
         ]
       },
       {
         "evidence": [
-          "f9f3229d2abc"
+          "f9f3229d2abc",
+          "f72b587a23bb",
+          "fcd8ce26aa8e"
         ],
         "from": "inventory",
+        "label": "items",
         "to": "postgresql",
         "via": [
-          "package"
+          "package",
+          "code"
         ]
       },
       {
         "evidence": [
-          "f8b70f998ce1"
+          "f8b70f998ce1",
+          "ff27e561c517"
         ],
         "from": "inventory",
         "to": "redis",
         "via": [
-          "package"
+          "package",
+          "code"
         ]
       }
     ],

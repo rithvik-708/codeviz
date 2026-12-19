@@ -4,6 +4,10 @@ expression: v
 ---
 {
   "fact_counts": {
+    "data": 1,
+    "message": 2,
+    "mount": 1,
+    "route": 3,
     "stack.datastore": 1,
     "stack.framework": 1,
     "stack.image": 1,
@@ -57,6 +61,52 @@ expression: v
           "file": "Dockerfile",
           "line_end": 4,
           "line_start": 4
+        }
+      },
+      {
+        "id": "f133b5341a9a",
+        "kind": {
+          "direction": "consume",
+          "system": "Kafka",
+          "topic": "events.created",
+          "type": "message"
+        },
+        "scope": "unit:events-api",
+        "span": {
+          "file": "consumer.js",
+          "line_end": 6,
+          "line_start": 6
+        }
+      },
+      {
+        "id": "f21f54bd6aef",
+        "kind": {
+          "framework": "Express",
+          "prefix": "/events",
+          "target": "events",
+          "type": "mount"
+        },
+        "scope": "unit:events-api",
+        "span": {
+          "file": "index.js",
+          "line_end": 7,
+          "line_start": 7
+        }
+      },
+      {
+        "id": "ff70fa66493d",
+        "kind": {
+          "framework": "Express",
+          "method": "GET",
+          "path": "/health",
+          "pattern": "/health",
+          "type": "route"
+        },
+        "scope": "unit:events-api",
+        "span": {
+          "file": "index.js",
+          "line_end": 8,
+          "line_start": 8
         }
       },
       {
@@ -147,6 +197,68 @@ expression: v
           "line_end": 9,
           "line_start": 9
         }
+      },
+      {
+        "id": "f35792d3f803",
+        "kind": {
+          "framework": "Express",
+          "method": "GET",
+          "path": "/",
+          "pattern": "/",
+          "type": "route"
+        },
+        "scope": "unit:events-api",
+        "span": {
+          "file": "routes/events.js",
+          "line_end": 9,
+          "line_start": 9
+        }
+      },
+      {
+        "id": "f7a4bf14c9fc",
+        "kind": {
+          "entity": "Event",
+          "op": "read",
+          "store": "ORM",
+          "type": "data_access"
+        },
+        "scope": "unit:events-api",
+        "span": {
+          "file": "routes/events.js",
+          "line_end": 10,
+          "line_start": 10
+        }
+      },
+      {
+        "id": "fa2db800fa59",
+        "kind": {
+          "framework": "Express",
+          "method": "POST",
+          "path": "/",
+          "pattern": "/",
+          "type": "route"
+        },
+        "scope": "unit:events-api",
+        "span": {
+          "file": "routes/events.js",
+          "line_end": 13,
+          "line_start": 13
+        }
+      },
+      {
+        "id": "f70b33baad83",
+        "kind": {
+          "direction": "produce",
+          "system": "Kafka",
+          "topic": "events.created",
+          "type": "message"
+        },
+        "scope": "unit:events-api",
+        "span": {
+          "file": "routes/events.js",
+          "line_end": 15,
+          "line_start": 15
+        }
       }
     ]
   },
@@ -155,7 +267,9 @@ expression: v
     "components": [
       {
         "evidence": [
-          "f4363d223080"
+          "f4363d223080",
+          "f133b5341a9a",
+          "f70b33baad83"
         ],
         "id": "kafka",
         "kind": "queue",
@@ -175,22 +289,39 @@ expression: v
     "links": [
       {
         "evidence": [
-          "f4363d223080"
+          "f4363d223080",
+          "f70b33baad83"
         ],
         "from": "events-api",
+        "label": "publishes events.created",
         "to": "kafka",
         "via": [
-          "package"
+          "package",
+          "code"
         ]
       },
       {
         "evidence": [
-          "fe982e3eae3e"
+          "fe982e3eae3e",
+          "f7a4bf14c9fc"
         ],
         "from": "events-api",
+        "label": "Event",
         "to": "mongodb",
         "via": [
-          "package"
+          "package",
+          "code"
+        ]
+      },
+      {
+        "evidence": [
+          "f133b5341a9a"
+        ],
+        "from": "kafka",
+        "label": "consumes events.created",
+        "to": "events-api",
+        "via": [
+          "code"
         ]
       }
     ],
@@ -348,9 +479,9 @@ expression: v
     ]
   },
   "repo": {
-    "files": 3,
+    "files": 5,
     "languages": {
-      "JavaScript": 1
+      "JavaScript": 3
     },
     "name": "node-express",
     "unit_roots": [

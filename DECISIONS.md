@@ -66,3 +66,64 @@ Newest phase last.
     "Nvidia Nim", with the host as the tech), so the matching `NVIDIA_NIM_API_KEY` lands on the same
     box. API keys named after the repo's own units (`ROUTY_API_KEY` in the Routy repo) are not
     treated as vendors.
+
+## Phase 2
+
+1. **tree-sitter 0.26.13, not 0.27.** tree-sitter 0.27 needs Rust 1.90; 0.26.13 builds on the
+   1.88 MSRV. Grammars: python 0.25, typescript 0.23 (TypeScript and TSX), javascript 0.25,
+   rust 0.24. The parser crates are built with `opt-level = 3` even in dev builds, because query
+   compilation in the C core dominated test time without it.
+2. **One generic interpreter, data-only query files.** Each `.scm` file says what it found with
+   `#set!` properties (`fact`, `method`, `protocol`, `store`, `system`, `direction`, ...) and a fixed
+   set of capture names (`@fact`, `@path`, `@method`, `@router`, `@target`, `@sql`, `@topic`, ...).
+   `engine.rs` turns any match into a fact; adding a framework means adding a query file, no Rust.
+   Header lines gate files: `;; requires:` (file text must contain a token), `;; unit_framework:`
+   (unit must use the framework, for Next.js file routing), `;; grammars:` (JSX-only patterns are
+   not compiled for plain TypeScript). A `requires` property gates a single pattern.
+3. **What counts.** Routes (method, path as written, normalized pattern `/orders/{}`, handler,
+   framework), router mounts, outbound calls (HTTP when the target is a URL or a path; vendor SDKs by
+   client constructor or module), data access (ORM calls, raw SQL parsed for read/write and the first
+   table, store clients), messages (produce/consume with topic), auth (OAuth2, JWT, sessions,
+   guards, NextAuth, Clerk, Passport, Firebase/Supabase Auth). Frontend pages are routes with method
+   `PAGE` (Next.js pages, React Router routes), so the workflow phase can use them as screens.
+4. **Prefixes are joined within a file only.** `APIRouter(prefix=)`, `Blueprint(url_prefix=)`,
+   Nest `@Controller('x')`, and a router mounted in the same file (`app.use('/api', router)`,
+   `include_router(router, prefix=)`) are applied. Mounts across files (`app.use('/x', require(...))`,
+   Django `include()`, Actix `web::scope`, Fastify `register(..., {prefix})`) are recorded as `mount`
+   facts and resolved in Phase 4, where frontend calls are matched to backend routes.
+5. **Next.js file routing** comes from paths: `app/**/route.ts` exports (`GET`, `export const POST`,
+   `export { handler as GET }`), `pages/api/**` default exports (`ANY`), and `page.tsx` / `pages/**`
+   default exports (`PAGE`). Route groups `(x)`, slots `@x` and private folders `_x` are dropped.
+6. **Not part of the running system:** test files and folders, `benchmarks/`, `bench/`, `examples/`,
+   `scripts/`, stories. Their routes and calls are not extracted.
+7. **One node, one fact.** When several patterns match the same node, a mount beats a route and a
+   route beats a call (`path("api/", include(...))` is a mount, not a route). The same fact twice on
+   one line (`tx.execute(sql`...`)`) is kept once.
+8. **Code facts feed the profile** (`codeviz_core::enrich`): SDK calls and absolute-URL calls link the
+   unit to an external (an existing one by tech or host, else a new one named after the host); a URL
+   whose host is another unit links the two units; data access adds evidence and entity labels to
+   the unit's database or cache link; messages link unit → queue ("publishes t") and queue → unit
+   ("consumes t"). When code shows a unit consuming, a config-only unit → queue link is turned
+   around, so arrows follow the data. Relative calls (`fetch('/api/orders')`) stay facts until
+   Phase 4.
+9. **Stores only code mentions are drawn**, with an assumption on the legend page (a Next.js app that
+   uses Prisma but names no database gets a "Database" box with tech "Prisma"). A generic store
+   (SQL, an ORM) goes to the unit's only database, else the repo's only database.
+10. **Evidence on a link is capped** at 8 code facts (the first by file and line); every fact is
+    still in `inspect --json`. Without the cap one Drizzle app put 120 spans on one edge.
+11. **Fact cache.** `.codeviz/facts/<key>.json`, key = blake3 of extractor version, query sources,
+    grammar, file path, file content hash, and the queries enabled for the file. Facts are cached
+    without a scope and stamped with the unit after loading, so a unit change never needs a re-parse.
+    Cached files are not parsed and queries are compiled only for grammars with a miss, so a warm
+    run does no tree-sitter work (1030-file repo: 0.52 s cold, 0.03 s warm). A cache that cannot
+    be written only costs time. `--no-cache` skips it; `CODEVIZ_CACHE_DIR` moves it (the tests use
+    this so fixtures stay clean).
+12. **Fastify** was added beside Express, Nest, Next.js and React: it is the framework of one of the
+    real repos used for checking, and it is one query file.
+13. **Edge labels** come from code: entity names on data links (`order`, `orders`), topics on queue
+    links. Node tooltips add route, page and auth counts.
+14. **Guarding against look-alikes.** Framework gates match import specifiers (`"express"`), not bare
+    words (`expression`), and Express/Fastify route paths must start with `/` or `*`. Model-class
+    calls (`Order.find`) count only in files that import an ORM or a models module, and never create
+    a store on their own. SQL keywords count only at the top level, so `extract(epoch from x)` or a
+    subquery never supplies the table name. Each of these came from a false fact on a real repo.

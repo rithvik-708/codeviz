@@ -141,8 +141,10 @@ pub struct Analysis {
 /// Run scan, infer and extract.
 pub fn analyze(cfg: &RunConfig, stages: &Stages<'_>) -> Result<Analysis, CoreError> {
     let index = stages.scanner.scan(&cfg.root, &cfg.config.ignore)?;
-    let (profile, mut facts) = stages.inferrer.infer(&index)?;
-    facts.extend(stages.extractor.extract(&index, &profile)?);
+    let (mut profile, mut facts) = stages.inferrer.infer(&index)?;
+    let code = stages.extractor.extract(&index, &profile)?;
+    crate::enrich::enrich(&mut profile, &code);
+    facts.extend(code);
     Ok(Analysis {
         index,
         profile,

@@ -11,8 +11,15 @@ const FIXTURES: &[&str] = &[
     "go-gin",
     "java-spring",
     "node-express",
+    "python-django",
     "python-fastapi",
+    "python-flask",
+    "rust-actix",
     "rust-axum",
+    "ts-fastify",
+    "ts-nest",
+    "ts-nextjs",
+    "ts-react",
 ];
 
 fn fixture(name: &str) -> PathBuf {
@@ -21,9 +28,19 @@ fn fixture(name: &str) -> PathBuf {
         .join(name)
 }
 
+/// A cache directory outside the fixtures, shared by the tests in this run.
+fn test_cache() -> PathBuf {
+    std::env::temp_dir().join(format!("codeviz-test-cache-{}", std::process::id()))
+}
+
 fn codeviz(args: &[&str]) -> std::process::Output {
+    codeviz_with_cache(args, &test_cache())
+}
+
+fn codeviz_with_cache(args: &[&str], cache: &Path) -> std::process::Output {
     let out = Command::new(env!("CARGO_BIN_EXE_codeviz"))
         .args(args)
+        .env("CODEVIZ_CACHE_DIR", cache)
         .output()
         .expect("run codeviz");
     assert!(
@@ -121,6 +138,22 @@ fn default_output_goes_to_docs_diagrams_and_fixtures_stay_clean() {
     ]);
     assert!(tmp.path().join("docs/diagrams/system.drawio").is_file());
     assert!(!src.join("docs").exists(), "fixture was written to");
+
+    // Without the override, the fact cache lives in the repo's .codeviz/.
+    let o = Command::new(env!("CARGO_BIN_EXE_codeviz"))
+        .env_remove("CODEVIZ_CACHE_DIR")
+        .args(["inspect", tmp.path().to_str().unwrap(), "--json"])
+        .output()
+        .unwrap();
+    assert!(o.status.success());
+    assert!(tmp.path().join(".codeviz/facts").is_dir());
+
+    for name in FIXTURES {
+        assert!(
+            !fixture(name).join(".codeviz").exists(),
+            "{name}: cache written into the fixture"
+        );
+    }
 }
 
 #[test]
@@ -138,6 +171,7 @@ fn focus_narrows_the_diagram() {
     assert!(!xml.contains("codeviz_id=\"web-web\""));
 
     let bad = Command::new(env!("CARGO_BIN_EXE_codeviz"))
+        .env("CODEVIZ_CACHE_DIR", test_cache())
         .args([
             "system",
             fixture("compose-multi").to_str().unwrap(),
@@ -287,4 +321,51 @@ fn no_llm_always_draws_something_or_says_why() {
     let xml = std::fs::read_to_string(tmp.path().join("b.drawio")).unwrap();
     codeviz_drawio::check(&xml).unwrap();
     assert!(xml.contains("Empty diagram"));
+}
+
+/// The fact cache changes speed, never output: a cold and a warm run give
+/// byte-identical XML, and `--no-cache` writes nothing.
+#[test]
+fn cold_and_warm_fact_cache_give_identical_output() {
+    let tmp = tempfile::tempdir().unwrap();
+    let cache = tmp.path().join("cache");
+    let dir = fixture("compose-multi");
+    let run = |out: &str, extra: &[&str]| {
+        let out = tmp.path().join(out);
+        let mut args = vec![
+            "system",
+            dir.to_str().unwrap(),
+            "--no-llm",
+            "--non-interactive",
+            "--no-open",
+            "--out",
+            out.to_str().unwrap(),
+        ];
+        args.extend_from_slice(extra);
+        codeviz_with_cache(&args, &cache);
+        std::fs::read_to_string(out).unwrap()
+    };
+    let cold = run("cold.drawio", &[]);
+    let entries = std::fs::read_dir(cache.join("facts")).unwrap().count();
+    assert!(entries > 0, "cold run filled the cache");
+    let warm = run("warm.drawio", &[]);
+    assert_eq!(cold, warm);
+
+    let uncached = tmp.path().join("nocache");
+    let out = tmp.path().join("n.drawio");
+    codeviz_with_cache(
+        &[
+            "system",
+            dir.to_str().unwrap(),
+            "--no-llm",
+            "--non-interactive",
+            "--no-open",
+            "--no-cache",
+            "--out",
+            out.to_str().unwrap(),
+        ],
+        &uncached,
+    );
+    assert_eq!(std::fs::read_to_string(out).unwrap(), cold);
+    assert!(!uncached.exists(), "--no-cache wrote a cache");
 }

@@ -1,0 +1,344 @@
+---
+source: crates/codeviz-cli/tests/fixtures.rs
+expression: v
+---
+{
+  "fact_counts": {
+    "call": 1,
+    "data": 1,
+    "mount": 1,
+    "route": 3,
+    "stack.datastore": 1,
+    "stack.external_service": 1,
+    "stack.framework": 1,
+    "stack.language": 1,
+    "stack.unit": 1
+  },
+  "facts": {
+    "facts": [
+      {
+        "id": "fb24a38a4231",
+        "kind": {
+          "signal": "language",
+          "type": "stack",
+          "value": "JavaScript"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "package.json",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "f8e107436ba1",
+        "kind": {
+          "detail": "app",
+          "signal": "unit",
+          "type": "stack",
+          "value": "gateway-api"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "package.json",
+          "line_end": 2,
+          "line_start": 2
+        }
+      },
+      {
+        "id": "ffeb2aca1461",
+        "kind": {
+          "detail": "fastify",
+          "signal": "framework",
+          "type": "stack",
+          "value": "Fastify"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "package.json",
+          "line_end": 7,
+          "line_start": 7
+        }
+      },
+      {
+        "id": "f335a90909f6",
+        "kind": {
+          "detail": "postgres",
+          "signal": "datastore",
+          "type": "stack",
+          "value": "PostgreSQL"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "package.json",
+          "line_end": 8,
+          "line_start": 8
+        }
+      },
+      {
+        "id": "fe3842e4c05e",
+        "kind": {
+          "detail": "openai",
+          "signal": "external_service",
+          "type": "stack",
+          "value": "OpenAI"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "package.json",
+          "line_end": 9,
+          "line_start": 9
+        }
+      },
+      {
+        "id": "fb0c69564664",
+        "kind": {
+          "client": "openai",
+          "protocol": "sdk",
+          "target": "OpenAI",
+          "type": "outbound_call"
+        },
+        "scope": "unit:gateway-api",
+        "span": {
+          "file": "src/routes/models.ts",
+          "line_end": 6,
+          "line_start": 6
+        }
+      },
+      {
+        "id": "f241b0ecdf0e",
+        "kind": {
+          "entity": "models",
+          "op": "read",
+          "store": "SQL",
+          "type": "data_access"
+        },
+        "scope": "unit:gateway-api",
+        "span": {
+          "file": "src/routes/models.ts",
+          "line_end": 9,
+          "line_start": 9
+        }
+      },
+      {
+        "id": "fcca06a1f80c",
+        "kind": {
+          "framework": "Fastify",
+          "method": "GET",
+          "path": "/models",
+          "pattern": "/models",
+          "type": "route"
+        },
+        "scope": "unit:gateway-api",
+        "span": {
+          "file": "src/routes/models.ts",
+          "line_end": 9,
+          "line_start": 9
+        }
+      },
+      {
+        "id": "fd3df6bd4929",
+        "kind": {
+          "framework": "Fastify",
+          "method": "POST",
+          "path": "/chat/completions",
+          "pattern": "/chat/completions",
+          "type": "route"
+        },
+        "scope": "unit:gateway-api",
+        "span": {
+          "file": "src/routes/models.ts",
+          "line_end": 10,
+          "line_start": 10
+        }
+      },
+      {
+        "id": "f974e6574486",
+        "kind": {
+          "framework": "Fastify",
+          "prefix": "/v1",
+          "target": "modelRoutes",
+          "type": "mount"
+        },
+        "scope": "unit:gateway-api",
+        "span": {
+          "file": "src/server.ts",
+          "line_end": 5,
+          "line_start": 5
+        }
+      },
+      {
+        "id": "fb97e8cdec6b",
+        "kind": {
+          "framework": "Fastify",
+          "method": "GET",
+          "path": "/health",
+          "pattern": "/health",
+          "type": "route"
+        },
+        "scope": "unit:gateway-api",
+        "span": {
+          "file": "src/server.ts",
+          "line_end": 6,
+          "line_start": 6
+        }
+      }
+    ]
+  },
+  "profile": {
+    "assumptions": [],
+    "components": [
+      {
+        "evidence": [
+          "fe3842e4c05e",
+          "fb0c69564664"
+        ],
+        "id": "openai",
+        "kind": "external_api",
+        "name": "OpenAI",
+        "tech": "OpenAI"
+      },
+      {
+        "evidence": [
+          "f335a90909f6"
+        ],
+        "id": "postgresql",
+        "kind": "database",
+        "name": "PostgreSQL",
+        "tech": "PostgreSQL"
+      }
+    ],
+    "links": [
+      {
+        "evidence": [
+          "fe3842e4c05e",
+          "fb0c69564664"
+        ],
+        "from": "gateway-api",
+        "to": "openai",
+        "via": [
+          "package",
+          "code"
+        ]
+      },
+      {
+        "evidence": [
+          "f335a90909f6",
+          "f241b0ecdf0e"
+        ],
+        "from": "gateway-api",
+        "label": "models",
+        "to": "postgresql",
+        "via": [
+          "package",
+          "code"
+        ]
+      }
+    ],
+    "questions": [],
+    "signals": [
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "package.json",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "language",
+        "scope": "dir:",
+        "value": "JavaScript"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "app",
+        "evidence": [
+          {
+            "file": "package.json",
+            "line_end": 2,
+            "line_start": 2
+          }
+        ],
+        "kind": "unit",
+        "scope": "dir:",
+        "value": "gateway-api"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "fastify",
+        "evidence": [
+          {
+            "file": "package.json",
+            "line_end": 7,
+            "line_start": 7
+          }
+        ],
+        "kind": "framework",
+        "scope": "dir:",
+        "value": "Fastify"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "postgres",
+        "evidence": [
+          {
+            "file": "package.json",
+            "line_end": 8,
+            "line_start": 8
+          }
+        ],
+        "kind": "datastore",
+        "scope": "dir:",
+        "value": "PostgreSQL"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "openai",
+        "evidence": [
+          {
+            "file": "package.json",
+            "line_end": 9,
+            "line_start": 9
+          }
+        ],
+        "kind": "external_service",
+        "scope": "dir:",
+        "value": "OpenAI"
+      }
+    ],
+    "units": [
+      {
+        "evidence": [
+          "f8e107436ba1",
+          "ffeb2aca1461"
+        ],
+        "frameworks": [
+          "Fastify"
+        ],
+        "id": "gateway-api",
+        "kind": "service",
+        "languages": [
+          "JavaScript"
+        ],
+        "name": "gateway-api",
+        "path": ""
+      }
+    ]
+  },
+  "repo": {
+    "files": 3,
+    "languages": {
+      "TypeScript": 2
+    },
+    "name": "ts-fastify",
+    "unit_roots": [
+      {
+        "manifests": [
+          "package.json"
+        ],
+        "path": ""
+      }
+    ]
+  }
+}

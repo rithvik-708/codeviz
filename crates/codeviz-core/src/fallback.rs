@@ -150,7 +150,11 @@ pub fn system_diagram(
                 .as_deref()
                 .and_then(|f| group_of_file.get(f))
                 .cloned(),
-            description: Some(describe(tech.as_deref(), u.path.as_deref(), &spans)),
+            description: Some(with_code_summary(
+                describe(tech.as_deref(), u.path.as_deref(), &spans),
+                &u.id,
+                facts,
+            )),
             evidence: u.evidence.clone(),
             id: id.clone(),
         });
@@ -206,17 +210,17 @@ pub fn system_diagram(
         if from == to {
             continue;
         }
-        let to_kind = nodes.iter().find(|n| &n.id == to).map(|n| n.kind);
-        let kind = match to_kind {
-            Some(NodeKind::Database | NodeKind::Cache) => EdgeKind::Data,
-            Some(NodeKind::Queue) => EdgeKind::Async,
+        let kind_of = |id: &String| nodes.iter().find(|n| &n.id == id).map(|n| n.kind);
+        let kind = match (kind_of(from), kind_of(to)) {
+            (Some(NodeKind::Queue), _) | (_, Some(NodeKind::Queue)) => EdgeKind::Async,
+            (_, Some(NodeKind::Database | NodeKind::Cache)) => EdgeKind::Data,
             _ => EdgeKind::Sync,
         };
         edges.push(Edge {
             id: format!("e-{from}-{to}"),
             from: from.clone(),
             to: to.clone(),
-            label: None,
+            label: l.label.clone(),
             kind,
             evidence: l.evidence.clone(),
         });
@@ -352,6 +356,45 @@ fn describe(tech: Option<&str>, path: Option<&str>, spans: &[String]) -> String 
     }
     if let Some(s) = spans.first() {
         parts.push(s.clone());
+    }
+    parts.join(" · ")
+}
+
+/// Append a short summary of the unit's code facts: route count and auth.
+fn with_code_summary(base: String, unit: &str, facts: &Facts) -> String {
+    let scope = format!("unit:{unit}");
+    let mut routes = 0usize;
+    let mut pages = 0usize;
+    let mut auth: BTreeSet<&str> = BTreeSet::new();
+    for f in facts
+        .facts
+        .iter()
+        .filter(|f| f.scope.as_deref() == Some(scope.as_str()))
+    {
+        match &f.kind {
+            FactKind::Route { method, .. } if method == "PAGE" => pages += 1,
+            FactKind::Route { .. } => routes += 1,
+            FactKind::Auth { mechanism, .. } => {
+                auth.insert(mechanism.as_str());
+            }
+            _ => {}
+        }
+    }
+    let mut parts = vec![base];
+    if routes > 0 {
+        parts.push(format!(
+            "{routes} route{}",
+            if routes == 1 { "" } else { "s" }
+        ));
+    }
+    if pages > 0 {
+        parts.push(format!("{pages} page{}", if pages == 1 { "" } else { "s" }));
+    }
+    if !auth.is_empty() {
+        parts.push(format!(
+            "auth: {}",
+            auth.into_iter().collect::<Vec<_>>().join(", ")
+        ));
     }
     parts.join(" · ")
 }

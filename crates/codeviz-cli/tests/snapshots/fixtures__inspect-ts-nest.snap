@@ -1,0 +1,345 @@
+---
+source: crates/codeviz-cli/tests/fixtures.rs
+expression: v
+---
+{
+  "fact_counts": {
+    "auth": 1,
+    "call": 1,
+    "data": 1,
+    "route": 3,
+    "stack.datastore": 1,
+    "stack.framework": 1,
+    "stack.language": 1,
+    "stack.orm": 1,
+    "stack.unit": 1
+  },
+  "facts": {
+    "facts": [
+      {
+        "id": "fb24a38a4231",
+        "kind": {
+          "signal": "language",
+          "type": "stack",
+          "value": "JavaScript"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "package.json",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "f6c4c0ea62c1",
+        "kind": {
+          "detail": "app",
+          "signal": "unit",
+          "type": "stack",
+          "value": "orders-service"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "package.json",
+          "line_end": 2,
+          "line_start": 2
+        }
+      },
+      {
+        "id": "f1d82d47b95f",
+        "kind": {
+          "detail": "@nestjs/core",
+          "signal": "framework",
+          "type": "stack",
+          "value": "NestJS"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "package.json",
+          "line_end": 7,
+          "line_start": 7
+        }
+      },
+      {
+        "id": "f93dc6abaeba",
+        "kind": {
+          "detail": "pg",
+          "signal": "datastore",
+          "type": "stack",
+          "value": "PostgreSQL"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "package.json",
+          "line_end": 12,
+          "line_start": 12
+        }
+      },
+      {
+        "id": "f598ec561d43",
+        "kind": {
+          "detail": "typeorm",
+          "signal": "orm",
+          "type": "stack",
+          "value": "TypeORM"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "package.json",
+          "line_end": 13,
+          "line_start": 13
+        }
+      },
+      {
+        "id": "fae78979ebaa",
+        "kind": {
+          "framework": "NestJS",
+          "handler": "list",
+          "method": "GET",
+          "path": "/orders",
+          "pattern": "/orders",
+          "type": "route"
+        },
+        "scope": "unit:orders-service",
+        "span": {
+          "file": "src/orders/orders.controller.ts",
+          "line_end": 9,
+          "line_start": 9
+        }
+      },
+      {
+        "id": "fa1b98792ea5",
+        "kind": {
+          "framework": "NestJS",
+          "handler": "show",
+          "method": "GET",
+          "path": "/orders/:id",
+          "pattern": "/orders/{}",
+          "type": "route"
+        },
+        "scope": "unit:orders-service",
+        "span": {
+          "file": "src/orders/orders.controller.ts",
+          "line_end": 14,
+          "line_start": 14
+        }
+      },
+      {
+        "id": "f6e9fae7e0d6",
+        "kind": {
+          "framework": "NestJS",
+          "handler": "create",
+          "method": "POST",
+          "path": "/orders",
+          "pattern": "/orders",
+          "type": "route"
+        },
+        "scope": "unit:orders-service",
+        "span": {
+          "file": "src/orders/orders.controller.ts",
+          "line_end": 19,
+          "line_start": 19
+        }
+      },
+      {
+        "id": "f1c9963d81b3",
+        "kind": {
+          "detail": "jwt",
+          "mechanism": "NestJS guard",
+          "type": "auth"
+        },
+        "scope": "unit:orders-service",
+        "span": {
+          "file": "src/orders/orders.controller.ts",
+          "line_end": 20,
+          "line_start": 20
+        }
+      },
+      {
+        "id": "f51bfc236b7d",
+        "kind": {
+          "entity": "Order",
+          "op": "use",
+          "store": "ORM",
+          "type": "data_access"
+        },
+        "scope": "unit:orders-service",
+        "span": {
+          "file": "src/orders/orders.service.ts",
+          "line_end": 10,
+          "line_start": 10
+        }
+      },
+      {
+        "id": "f22aa8d5220f",
+        "kind": {
+          "client": "httpService",
+          "method": "POST",
+          "protocol": "http",
+          "target": "https://api.shipping.example.com/v1/labels",
+          "type": "outbound_call"
+        },
+        "scope": "unit:orders-service",
+        "span": {
+          "file": "src/orders/orders.service.ts",
+          "line_end": 23,
+          "line_start": 23
+        }
+      }
+    ]
+  },
+  "profile": {
+    "assumptions": [],
+    "components": [
+      {
+        "evidence": [
+          "f22aa8d5220f"
+        ],
+        "id": "api-shipping-example-com",
+        "kind": "external_api",
+        "name": "api.shipping.example.com",
+        "tech": "api.shipping.example.com"
+      },
+      {
+        "evidence": [
+          "f93dc6abaeba"
+        ],
+        "id": "postgresql",
+        "kind": "database",
+        "name": "PostgreSQL",
+        "tech": "PostgreSQL"
+      }
+    ],
+    "links": [
+      {
+        "evidence": [
+          "f22aa8d5220f"
+        ],
+        "from": "orders-service",
+        "to": "api-shipping-example-com",
+        "via": [
+          "code"
+        ]
+      },
+      {
+        "evidence": [
+          "f93dc6abaeba",
+          "f51bfc236b7d"
+        ],
+        "from": "orders-service",
+        "label": "Order",
+        "to": "postgresql",
+        "via": [
+          "package",
+          "code"
+        ]
+      }
+    ],
+    "questions": [],
+    "signals": [
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "package.json",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "language",
+        "scope": "dir:",
+        "value": "JavaScript"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "app",
+        "evidence": [
+          {
+            "file": "package.json",
+            "line_end": 2,
+            "line_start": 2
+          }
+        ],
+        "kind": "unit",
+        "scope": "dir:",
+        "value": "orders-service"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "@nestjs/core",
+        "evidence": [
+          {
+            "file": "package.json",
+            "line_end": 7,
+            "line_start": 7
+          }
+        ],
+        "kind": "framework",
+        "scope": "dir:",
+        "value": "NestJS"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "pg",
+        "evidence": [
+          {
+            "file": "package.json",
+            "line_end": 12,
+            "line_start": 12
+          }
+        ],
+        "kind": "datastore",
+        "scope": "dir:",
+        "value": "PostgreSQL"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "typeorm",
+        "evidence": [
+          {
+            "file": "package.json",
+            "line_end": 13,
+            "line_start": 13
+          }
+        ],
+        "kind": "orm",
+        "scope": "dir:",
+        "value": "TypeORM"
+      }
+    ],
+    "units": [
+      {
+        "evidence": [
+          "f6c4c0ea62c1",
+          "f1d82d47b95f"
+        ],
+        "frameworks": [
+          "NestJS",
+          "TypeORM"
+        ],
+        "id": "orders-service",
+        "kind": "service",
+        "languages": [
+          "JavaScript"
+        ],
+        "name": "orders-service",
+        "path": ""
+      }
+    ]
+  },
+  "repo": {
+    "files": 4,
+    "languages": {
+      "TypeScript": 3
+    },
+    "name": "ts-nest",
+    "unit_roots": [
+      {
+        "manifests": [
+          "package.json"
+        ],
+        "path": ""
+      }
+    ]
+  }
+}

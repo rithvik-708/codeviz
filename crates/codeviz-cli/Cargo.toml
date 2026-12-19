@@ -17,6 +17,7 @@ anyhow = "1.0.105"
 clap = { version = "4.6.10", features = ["derive"] }
 codeviz-core = { version = "0.1.0", path = "../codeviz-core" }
 codeviz-drawio = { version = "0.1.0", path = "../codeviz-drawio" }
+codeviz-extract = { version = "0.1.0", path = "../codeviz-extract" }
 codeviz-infer = { version = "0.1.0", path = "../codeviz-infer" }
 codeviz-layout = { version = "0.1.0", path = "../codeviz-layout" }
 codeviz-scan = { version = "0.1.0", path = "../codeviz-scan" }

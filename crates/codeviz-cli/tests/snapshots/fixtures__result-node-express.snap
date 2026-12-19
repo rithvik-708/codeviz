@@ -4,11 +4,11 @@ expression: result
 ---
 {
   "assumptions": [],
-  "edges": 2,
+  "edges": 3,
   "inferred_edges": 0,
   "nodes": 3,
   "output": "<out>",
-  "run_id": "d04042d09a6468c2",
+  "run_id": "3a2801138cb4b822",
   "status": "done",
   "synthesis": "facts-only",
   "title": "node-express — system"

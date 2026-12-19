@@ -9,11 +9,13 @@ use anyhow::{Context, Result, bail};
 use clap::{Args, Parser, Subcommand};
 use codeviz_core::cache::Cache;
 use codeviz_core::config::{CACHE_DIR, CONFIG_FILE, Config};
+use codeviz_core::facts::{FactKind, MessageDirection};
 use codeviz_core::fallback::unit_node_id;
 use codeviz_core::ir::DiagramKind;
-use codeviz_core::pipeline::{self, Analysis, NoExtractor, RunConfig, RunResult, Stages};
+use codeviz_core::pipeline::{self, Analysis, RunConfig, RunResult, Stages};
 use codeviz_core::stack::{ComponentKind, UnitKind};
 use codeviz_drawio::{DrawioRenderer, StylePresets};
+use codeviz_extract::CodeExtractor;
 use codeviz_infer::Inferrer;
 use codeviz_layout::LayeredLayouter;
 use codeviz_scan::FsScanner;
@@ -41,6 +43,9 @@ enum Command {
         /// Machine-readable output.
         #[arg(long)]
         json: bool,
+        /// Do not read or write the fact cache.
+        #[arg(long)]
+        no_cache: bool,
     },
     /// Write codeviz.toml with detected defaults.
     Init {
@@ -95,18 +100,29 @@ struct SystemArgs {
     /// Machine-readable result.
     #[arg(long)]
     json: bool,
+    /// Do not read or write the fact cache.
+    #[arg(long)]
+    no_cache: bool,
+}
+
+/// The cache directory: `$CODEVIZ_CACHE_DIR`, else `.codeviz/` in the repo.
+fn cache_dir(root: &Path) -> PathBuf {
+    match std::env::var_os("CODEVIZ_CACHE_DIR") {
+        Some(d) if !d.is_empty() => PathBuf::from(d),
+        _ => root.join(CACHE_DIR),
+    }
 }
 
 struct DefaultStages {
     scanner: FsScanner,
     inferrer: Inferrer,
-    extractor: NoExtractor,
+    extractor: CodeExtractor,
     layouter: LayeredLayouter,
     renderer: DrawioRenderer,
 }
 
 impl DefaultStages {
-    fn new(root: &Path, config: &Config) -> Result<Self> {
+    fn new(root: &Path, config: &Config, use_cache: bool) -> Result<Self> {
         let styles = match &config.styles {
             Some(p) => {
                 let path = root.join(p);
@@ -119,7 +135,7 @@ impl DefaultStages {
         Ok(DefaultStages {
             scanner: FsScanner::default(),
             inferrer: Inferrer::default(),
-            extractor: NoExtractor,
+            extractor: CodeExtractor::new(use_cache.then(|| Cache::new(cache_dir(root)))),
             layouter: LayeredLayouter::default(),
             renderer: DrawioRenderer::new(styles),
         })
@@ -158,13 +174,17 @@ fn main() -> Result<()> {
     let cli = Cli::parse();
     match cli.command {
         Command::System(args) => system(args),
-        Command::Inspect { path, json } => inspect(&path, json),
+        Command::Inspect {
+            path,
+            json,
+            no_cache,
+        } => inspect(&path, json, !no_cache),
         Command::Init { path, force } => init(&path, force),
         Command::Cache {
             action: CacheAction::Clear { path },
         } => {
             let root = repo_root(&path)?;
-            let removed = Cache::new(root.join(CACHE_DIR)).clear()?;
+            let removed = Cache::new(cache_dir(&root)).clear()?;
             println!(
                 "{}",
                 if removed {
@@ -181,7 +201,7 @@ fn main() -> Result<()> {
 fn system(args: SystemArgs) -> Result<()> {
     let root = repo_root(&args.path)?;
     let config = Config::load(&root)?;
-    let stages = DefaultStages::new(&root, &config)?;
+    let stages = DefaultStages::new(&root, &config, !args.no_cache)?;
     let out = match &args.out {
         Some(o) if o.is_absolute() => Some(o.clone()),
         Some(o) => Some(std::env::current_dir()?.join(o)),
@@ -267,17 +287,17 @@ struct RepoSummary {
     unit_roots: Vec<codeviz_core::repo::UnitRoot>,
 }
 
-fn analyze(path: &Path) -> Result<(Analysis, PathBuf)> {
+fn analyze(path: &Path, use_cache: bool) -> Result<(Analysis, PathBuf)> {
     let root = repo_root(path)?;
     let config = Config::load(&root)?;
-    let stages = DefaultStages::new(&root, &config)?;
+    let stages = DefaultStages::new(&root, &config, use_cache)?;
     let mut cfg = RunConfig::new(root.clone(), DiagramKind::System);
     cfg.config = config;
     Ok((pipeline::analyze(&cfg, &stages.stages())?, root))
 }
 
-fn inspect(path: &Path, json: bool) -> Result<()> {
-    let (a, _) = analyze(path)?;
+fn inspect(path: &Path, json: bool, use_cache: bool) -> Result<()> {
+    let (a, _) = analyze(path, use_cache)?;
     let languages = a
         .index
         .language_counts()
@@ -368,8 +388,25 @@ fn inspect(path: &Path, json: bool) -> Result<()> {
     println!("\nLinks");
     for l in &p.links {
         let ev = a.facts.spans_of(&l.evidence);
-        println!("  {} → {}   {}", l.from, l.to, ev.join(", "));
+        let label = l
+            .label
+            .as_deref()
+            .map(|t| format!(" ({t})"))
+            .unwrap_or_default();
+        let shown: Vec<&str> = ev.iter().take(3).map(String::as_str).collect();
+        let more = if ev.len() > 3 {
+            format!(" +{} more", ev.len() - 3)
+        } else {
+            String::new()
+        };
+        println!(
+            "  {} → {}{label}   {}{more}",
+            l.from,
+            l.to,
+            shown.join(", ")
+        );
     }
+    print_code_facts(&a);
     if !p.questions.is_empty() {
         println!("\nOpen questions (defaults used with --non-interactive)");
         for q in &p.questions {
@@ -392,8 +429,83 @@ fn inspect(path: &Path, json: bool) -> Result<()> {
     Ok(())
 }
 
+/// Routes, calls, data access, messages and auth found in code, per unit.
+fn print_code_facts(a: &Analysis) {
+    let mut by_unit: std::collections::BTreeMap<&str, Vec<String>> = Default::default();
+    for f in a.facts.facts.iter().filter(|f| f.kind.is_code()) {
+        let unit = f
+            .scope
+            .as_deref()
+            .and_then(|s| s.strip_prefix("unit:"))
+            .unwrap_or("(no unit)");
+        let what = match &f.kind {
+            FactKind::Route {
+                method,
+                path,
+                handler,
+                ..
+            } => {
+                let h = handler
+                    .as_deref()
+                    .map(|h| format!(" → {h}"))
+                    .unwrap_or_default();
+                format!("route  {method:<6} {path}{h}")
+            }
+            FactKind::Mount { prefix, target, .. } => format!("mount  {prefix} ← {target}"),
+            FactKind::OutboundCall {
+                protocol,
+                target,
+                method,
+                ..
+            } => format!(
+                "call   {protocol} {} {target}",
+                method.as_deref().unwrap_or("")
+            ),
+            FactKind::DataAccess { store, op, entity } => {
+                format!("data   {store} {op} {}", entity.as_deref().unwrap_or(""))
+            }
+            FactKind::Message {
+                system,
+                topic,
+                direction,
+            } => {
+                let d = match direction {
+                    MessageDirection::Produce => "→",
+                    MessageDirection::Consume => "←",
+                };
+                format!("msg    {system} {d} {topic}")
+            }
+            FactKind::Auth { mechanism, detail } => {
+                format!("auth   {mechanism} {}", detail.as_deref().unwrap_or(""))
+            }
+            FactKind::Stack { .. } => continue,
+        };
+        by_unit
+            .entry(unit)
+            .or_default()
+            .push(format!("{:<44} {}", what.trim_end(), f.span));
+    }
+    if by_unit.is_empty() {
+        return;
+    }
+    const MAX: usize = 25;
+    println!("\nCode facts");
+    for (unit, lines) in by_unit {
+        println!("  {unit}");
+        for l in lines.iter().take(MAX) {
+            println!("    {l}");
+        }
+        if lines.len() > MAX {
+            println!(
+                "    … {} more (inspect --json lists all)",
+                lines.len() - MAX
+            );
+        }
+    }
+}
+
 fn init(path: &Path, force: bool) -> Result<()> {
-    let (a, root) = analyze(path)?;
+    let (a, root) = analyze(path, true)?;
     let file = root.join(CONFIG_FILE);
     if file.exists() && !force {
         bail!(

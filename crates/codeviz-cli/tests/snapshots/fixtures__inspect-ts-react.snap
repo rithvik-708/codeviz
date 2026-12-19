@@ -1,0 +1,223 @@
+---
+source: crates/codeviz-cli/tests/fixtures.rs
+expression: v
+---
+{
+  "fact_counts": {
+    "call": 2,
+    "route": 3,
+    "stack.framework": 1,
+    "stack.language": 1,
+    "stack.unit": 1
+  },
+  "facts": {
+    "facts": [
+      {
+        "id": "fb17d9215e05",
+        "kind": {
+          "signal": "language",
+          "type": "stack",
+          "value": "TypeScript"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "package.json",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "f3b94f3026d5",
+        "kind": {
+          "detail": "app",
+          "signal": "unit",
+          "type": "stack",
+          "value": "dashboard"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "package.json",
+          "line_end": 2,
+          "line_start": 2
+        }
+      },
+      {
+        "id": "f3404cca7270",
+        "kind": {
+          "detail": "react",
+          "signal": "framework",
+          "type": "stack",
+          "value": "React"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "package.json",
+          "line_end": 8,
+          "line_start": 8
+        }
+      },
+      {
+        "id": "f1d481c43f04",
+        "kind": {
+          "client": "api",
+          "method": "GET",
+          "protocol": "http",
+          "target": "/orders",
+          "type": "outbound_call"
+        },
+        "scope": "unit:dashboard",
+        "span": {
+          "file": "src/Orders.tsx",
+          "line_end": 8,
+          "line_start": 8
+        }
+      },
+      {
+        "id": "f7121c0c6863",
+        "kind": {
+          "client": "api",
+          "method": "POST",
+          "protocol": "http",
+          "target": "/orders/{}/cancel",
+          "type": "outbound_call"
+        },
+        "scope": "unit:dashboard",
+        "span": {
+          "file": "src/Orders.tsx",
+          "line_end": 10,
+          "line_start": 10
+        }
+      },
+      {
+        "id": "f0bf5fff2cc6",
+        "kind": {
+          "framework": "React Router",
+          "method": "PAGE",
+          "path": "/orders/:id",
+          "pattern": "/orders/{}",
+          "type": "route"
+        },
+        "scope": "unit:dashboard",
+        "span": {
+          "file": "src/Orders.tsx",
+          "line_end": 13,
+          "line_start": 13
+        }
+      },
+      {
+        "id": "f180b2c9edaa",
+        "kind": {
+          "framework": "React Router",
+          "method": "PAGE",
+          "path": "/",
+          "pattern": "/",
+          "type": "route"
+        },
+        "scope": "unit:dashboard",
+        "span": {
+          "file": "src/main.tsx",
+          "line_end": 7,
+          "line_start": 7
+        }
+      },
+      {
+        "id": "f0383aa4c083",
+        "kind": {
+          "framework": "React Router",
+          "method": "PAGE",
+          "path": "/settings",
+          "pattern": "/settings",
+          "type": "route"
+        },
+        "scope": "unit:dashboard",
+        "span": {
+          "file": "src/main.tsx",
+          "line_end": 8,
+          "line_start": 8
+        }
+      }
+    ]
+  },
+  "profile": {
+    "assumptions": [],
+    "components": [],
+    "links": [],
+    "questions": [],
+    "signals": [
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "package.json",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "language",
+        "scope": "dir:",
+        "value": "TypeScript"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "app",
+        "evidence": [
+          {
+            "file": "package.json",
+            "line_end": 2,
+            "line_start": 2
+          }
+        ],
+        "kind": "unit",
+        "scope": "dir:",
+        "value": "dashboard"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "react",
+        "evidence": [
+          {
+            "file": "package.json",
+            "line_end": 8,
+            "line_start": 8
+          }
+        ],
+        "kind": "framework",
+        "scope": "dir:",
+        "value": "React"
+      }
+    ],
+    "units": [
+      {
+        "evidence": [
+          "f3b94f3026d5",
+          "f3404cca7270"
+        ],
+        "frameworks": [
+          "React"
+        ],
+        "id": "dashboard",
+        "kind": "frontend",
+        "languages": [
+          "TypeScript"
+        ],
+        "name": "dashboard",
+        "path": ""
+      }
+    ]
+  },
+  "repo": {
+    "files": 5,
+    "languages": {
+      "TypeScript": 4
+    },
+    "name": "ts-react",
+    "unit_roots": [
+      {
+        "manifests": [
+          "package.json"
+        ],
+        "path": ""
+      }
+    ]
+  }
+}

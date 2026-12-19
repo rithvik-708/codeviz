@@ -18,27 +18,27 @@ expression: xml
             <mxGeometry x="552" y="152" width="120" height="80" as="geometry"/>
           </mxCell>
         </object>
-        <object id="queue-nats" label="NATS" tooltip="Cargo.toml:11" codeviz_id="queue-nats" codeviz_kind="queue" codeviz_auto_pos="296,104" evidence="Cargo.toml:11">
+        <object id="queue-nats" label="NATS" tooltip="Cargo.toml:11" codeviz_id="queue-nats" codeviz_kind="queue" codeviz_auto_pos="296,104" evidence="Cargo.toml:11, src/main.rs:23">
           <mxCell style="shape=cylinder3;direction=south;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
             <mxGeometry x="296" y="104" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="svc-inventory" label="inventory&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Axum · SQLx&lt;/span&gt;" tooltip="Axum · SQLx · ./ · Cargo.toml:2" codeviz_id="svc-inventory" codeviz_kind="service" codeviz_auto_pos="40,104" evidence="Cargo.toml:2, Cargo.toml:7">
+        <object id="svc-inventory" label="inventory&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Axum · SQLx&lt;/span&gt;" tooltip="Axum · SQLx · ./ · Cargo.toml:2 · 4 routes" codeviz_id="svc-inventory" codeviz_kind="service" codeviz_auto_pos="40,104" evidence="Cargo.toml:2, Cargo.toml:7">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
             <mxGeometry x="40" y="104" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="e-svc-inventory-cache-redis" label="" codeviz_id="e-svc-inventory-cache-redis" codeviz_kind="data" evidence="Cargo.toml:10">
+        <object id="e-svc-inventory-cache-redis" label="" codeviz_id="e-svc-inventory-cache-redis" codeviz_kind="data" evidence="Cargo.toml:10, src/main.rs:27">
           <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=none;" edge="1" parent="1" source="svc-inventory" target="cache-redis">
             <mxGeometry relative="1" as="geometry"/>
           </mxCell>
         </object>
-        <object id="e-svc-inventory-db-postgresql" label="" codeviz_id="e-svc-inventory-db-postgresql" codeviz_kind="data" evidence="Cargo.toml:9">
+        <object id="e-svc-inventory-db-postgresql" label="items" codeviz_id="e-svc-inventory-db-postgresql" codeviz_kind="data" evidence="Cargo.toml:9, src/main.rs:18, src/main.rs:22">
           <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=none;" edge="1" parent="1" source="svc-inventory" target="db-postgresql">
             <mxGeometry relative="1" as="geometry"/>
           </mxCell>
         </object>
-        <object id="e-svc-inventory-queue-nats" label="" codeviz_id="e-svc-inventory-queue-nats" codeviz_kind="async" evidence="Cargo.toml:11">
+        <object id="e-svc-inventory-queue-nats" label="publishes inventory.updated" codeviz_id="e-svc-inventory-queue-nats" codeviz_kind="async" evidence="Cargo.toml:11, src/main.rs:23">
           <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;" edge="1" parent="1" source="svc-inventory" target="queue-nats">
             <mxGeometry relative="1" as="geometry"/>
           </mxCell>
