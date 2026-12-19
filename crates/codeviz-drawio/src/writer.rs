@@ -6,7 +6,7 @@ use std::fmt::Write as _;
 use std::collections::BTreeSet;
 
 use codeviz_core::ir::{Answered, Diagram, DiagramKind, EdgeKind, Node, NodeKind};
-use codeviz_core::layout::{Previous, REMOVED_LAYER, RawCell, Rect};
+use codeviz_core::layout::{Previous, REMOVED_LAYER, RawCell, Rect, Route};
 use codeviz_core::pipeline::RenderInput;
 
 use crate::DrawioError;
@@ -88,6 +88,53 @@ fn node_label(n: &Node, styles: &StylePresets) -> String {
 }
 
 const MODEL_ATTRS: &str = "grid=\"1\" gridSize=\"8\" guides=\"1\" tooltips=\"1\" connect=\"1\" arrows=\"1\" fold=\"1\" page=\"0\" pageScale=\"1\" math=\"0\" shadow=\"0\"";
+
+/// `x,y x,y`.
+fn points_attr(points: &[(i32, i32)]) -> String {
+    points
+        .iter()
+        .map(|(x, y)| format!("{x},{y}"))
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// `num / den` as a short decimal (six places at most, no trailing zeros).
+fn fraction(num: i32, den: i32) -> String {
+    if den <= 0 {
+        return "0".into();
+    }
+    let (num, den) = (i64::from(num), i64::from(den));
+    let sign = if num < 0 { "-" } else { "" };
+    let num = num.abs();
+    let micros = (2 * num * 1_000_000 + den) / (2 * den);
+    let (whole, frac) = (micros / 1_000_000, micros % 1_000_000);
+    if frac == 0 {
+        return format!("{sign}{whole}");
+    }
+    let digits = format!("{frac:06}");
+    format!("{sign}{whole}.{}", digits.trim_end_matches('0'))
+}
+
+/// The style keys that pin a routed edge's ends.
+fn anchors(r: &Route) -> String {
+    let mut s = format!(
+        "exitX={};exitY={};",
+        fraction(r.exit.dx, r.exit.w),
+        fraction(r.exit.dy, r.exit.h)
+    );
+    if !r.exit.perimeter {
+        s.push_str("exitPerimeter=0;");
+    }
+    s.push_str(&format!(
+        "entryX={};entryY={};",
+        fraction(r.entry.dx, r.entry.w),
+        fraction(r.entry.dy, r.entry.h)
+    ));
+    if !r.entry.perimeter {
+        s.push_str("entryPerimeter=0;");
+    }
+    s
+}
 
 fn auto_attrs(r: &Rect) -> (String, String) {
     (format!("{},{}", r.x, r.y), format!("{},{}", r.w, r.h))
@@ -219,6 +266,9 @@ pub fn render(input: &RenderInput<'_>, styles: &StylePresets) -> Result<String, 
             };
         }
         let evidence = facts.spans_of(&e.evidence).join(", ");
+        let route = layout.edges.get(&e.id);
+        // codeviz's own route, recorded so a re-run can tell it from one the user bent.
+        let auto_route = route.map(|r| points_attr(&r.points)).unwrap_or_default();
         let mut a: Vec<(&str, &str)> = vec![
             ("id", &e.id),
             ("label", &label),
@@ -229,30 +279,58 @@ pub fn render(input: &RenderInput<'_>, styles: &StylePresets) -> Result<String, 
         if inferred {
             a.push(("inferred", "1"));
         }
+        if !auto_route.is_empty() {
+            a.push(("codeviz_auto_route", &auto_route));
+        }
+        // An edge the user bent keeps its waypoints, and draw.io picks its ends.
+        let kept = previous
+            .cells
+            .get(&e.id)
+            .filter(|c| {
+                c.bent()
+                    && c.source.as_deref() == Some(e.from.as_str())
+                    && c.target.as_deref() == Some(e.to.as_str())
+            })
+            .and_then(|c| c.geometry.as_deref());
+        let mut style = styles.edge(&e.kind, inferred);
+        if kept.is_none()
+            && let Some(r) = route
+        {
+            style.push_str(&anchors(r));
+        }
         o.line(4, &format!("<object{}>", attrs(&a)));
         o.line(
             5,
             &format!(
                 "<mxCell style=\"{}\" edge=\"1\" parent=\"1\" source=\"{}\" target=\"{}\">",
-                xml_attr(&styles.edge(&e.kind, inferred)),
+                xml_attr(&style),
                 xml_attr(&e.from),
                 xml_attr(&e.to)
             ),
         );
-        // An edge the user bent keeps its waypoints.
-        let kept = previous
-            .cells
-            .get(&e.id)
-            .filter(|c| {
-                c.edge
-                    && c.source.as_deref() == Some(e.from.as_str())
-                    && c.target.as_deref() == Some(e.to.as_str())
-            })
-            .and_then(|c| c.geometry.as_deref());
-        o.line(
-            6,
-            kept.unwrap_or("<mxGeometry relative=\"1\" as=\"geometry\"/>"),
-        );
+        let label_x = match route {
+            Some(r) if r.label != 0 => format!(" x=\"{}\"", fraction(r.label, 1000)),
+            _ => String::new(),
+        };
+        match (kept, route) {
+            (Some(g), _) => o.line(6, g),
+            (None, Some(r)) if !r.points.is_empty() => {
+                o.line(
+                    6,
+                    &format!("<mxGeometry{label_x} relative=\"1\" as=\"geometry\">"),
+                );
+                o.line(7, "<Array as=\"points\">");
+                for (x, y) in &r.points {
+                    o.line(8, &format!("<mxPoint x=\"{x}\" y=\"{y}\"/>"));
+                }
+                o.line(7, "</Array>");
+                o.line(6, "</mxGeometry>");
+            }
+            _ => o.line(
+                6,
+                &format!("<mxGeometry{label_x} relative=\"1\" as=\"geometry\"/>"),
+            ),
+        }
         o.line(5, "</mxCell>");
         o.line(4, "</object>");
     }

@@ -10,7 +10,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use codeviz_core::error::StageError;
 use codeviz_core::ir::{Diagram, GroupKind, NodeKind};
-use codeviz_core::layout::{Layout, Layouter, Previous, Rect, Stable, snap};
+use codeviz_core::layout::{Layout, Layouter, Previous, Rect, Route, Stable, snap};
 use codeviz_core::workflow::lane_of;
 
 use crate::node_size;
@@ -47,6 +47,15 @@ impl Default for SwimlaneLayouter {
 impl Layouter for SwimlaneLayouter {
     fn stabilize(&self, d: &Diagram, auto: Layout, previous: &Previous) -> Stable {
         crate::stable::stabilize(d, auto, previous)
+    }
+
+    fn route(&self, d: &Diagram, layout: &Layout) -> BTreeMap<String, Route> {
+        crate::route::Router {
+            flow: crate::route::Flow::TopToBottom,
+            group_header: self.lane_header,
+            lane_header: self.lane_header,
+        }
+        .route(d, layout)
     }
 
     fn name(&self) -> &str {

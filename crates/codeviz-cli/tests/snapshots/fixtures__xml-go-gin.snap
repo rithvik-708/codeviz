@@ -1,5 +1,6 @@
 ---
 source: crates/codeviz-cli/tests/fixtures.rs
+assertion_line: 290
 expression: xml
 ---
 <mxfile host="codeviz" version="1">
@@ -8,19 +9,19 @@ expression: xml
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
-        <object id="db-postgresql" label="PostgreSQL" tooltip="go.mod:9" codeviz_id="db-postgresql" codeviz_kind="database" codeviz_auto_pos="552,48" codeviz_auto_size="120,80" evidence="go.mod:9">
+        <object id="db-postgresql" label="PostgreSQL" tooltip="go.mod:9" codeviz_id="db-postgresql" codeviz_kind="database" codeviz_auto_pos="792,48" codeviz_auto_size="120,80" evidence="go.mod:9">
           <mxCell style="shape=cylinder3;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
-            <mxGeometry x="552" y="48" width="120" height="80" as="geometry"/>
+            <mxGeometry x="792" y="48" width="120" height="80" as="geometry"/>
           </mxCell>
         </object>
-        <object id="ext-stripe" label="Stripe" tooltip="go.mod:8" codeviz_id="ext-stripe" codeviz_kind="external_api" codeviz_auto_pos="768,40" codeviz_auto_size="160,88" evidence="go.mod:8, handlers.go:40, handlers.go:54">
+        <object id="ext-stripe" label="Stripe" tooltip="go.mod:8" codeviz_id="ext-stripe" codeviz_kind="external_api" codeviz_auto_pos="1008,40" codeviz_auto_size="160,88" evidence="go.mod:8, handlers.go:40, handlers.go:54">
           <mxCell style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" vertex="1" parent="1">
-            <mxGeometry x="768" y="40" width="160" height="88" as="geometry"/>
+            <mxGeometry x="1008" y="40" width="160" height="88" as="geometry"/>
           </mxCell>
         </object>
-        <object id="queue-kafka" label="Kafka" tooltip="go.mod:6" codeviz_id="queue-kafka" codeviz_kind="queue" codeviz_auto_pos="296,56" codeviz_auto_size="160,64" evidence="go.mod:6, events.go:18, handlers.go:47, handlers.go:56">
+        <object id="queue-kafka" label="Kafka" tooltip="go.mod:6" codeviz_id="queue-kafka" codeviz_kind="queue" codeviz_auto_pos="536,56" codeviz_auto_size="160,64" evidence="go.mod:6, events.go:18, handlers.go:47, handlers.go:56">
           <mxCell style="shape=cylinder3;direction=south;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
-            <mxGeometry x="296" y="56" width="160" height="64" as="geometry"/>
+            <mxGeometry x="536" y="56" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
         <object id="svc-payments" label="payments&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Gin · GORM&lt;/span&gt;" tooltip="Gin · GORM · ./ · go.mod:1 · 4 routes" codeviz_id="svc-payments" codeviz_kind="service" codeviz_auto_pos="40,56" codeviz_auto_size="160,64" evidence="go.mod:1, go.mod:7">
@@ -28,24 +29,48 @@ expression: xml
             <mxGeometry x="40" y="56" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="e-queue-kafka-svc-payments" label="consumes orders.created" codeviz_id="e-queue-kafka-svc-payments" codeviz_kind="async" evidence="events.go:18">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;" edge="1" parent="1" source="queue-kafka" target="svc-payments">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-queue-kafka-svc-payments" label="consumes orders.created" codeviz_id="e-queue-kafka-svc-payments" codeviz_kind="async" evidence="events.go:18" codeviz_auto_route="216,88 216,82">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=open;endFill=0;exitX=0;exitY=0.5;exitPerimeter=0;entryX=1;entryY=0.40625;entryPerimeter=0;" edge="1" parent="1" source="queue-kafka" target="svc-payments">
+            <mxGeometry x="-0.064" relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="216" y="88"/>
+                <mxPoint x="216" y="82"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
-        <object id="e-svc-payments-db-postgresql" label="Payment" codeviz_id="e-svc-payments-db-postgresql" codeviz_kind="data" evidence="go.mod:9, handlers.go:28, handlers.go:46, handlers.go:53, handlers.go:55">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=none;" edge="1" parent="1" source="svc-payments" target="db-postgresql">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-svc-payments-db-postgresql" label="Payment" codeviz_id="e-svc-payments-db-postgresql" codeviz_kind="data" evidence="go.mod:9, handlers.go:28, handlers.go:46, handlers.go:53, handlers.go:55" codeviz_auto_route="368,94 368,136 776,136 776,94">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=classic;startArrow=none;exitX=1;exitY=0.59375;exitPerimeter=0;entryX=0;entryY=0.575;entryPerimeter=0;" edge="1" parent="1" source="svc-payments" target="db-postgresql">
+            <mxGeometry x="0.225" relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="368" y="94"/>
+                <mxPoint x="368" y="136"/>
+                <mxPoint x="776" y="136"/>
+                <mxPoint x="776" y="94"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
-        <object id="e-svc-payments-ext-stripe" label="" codeviz_id="e-svc-payments-ext-stripe" codeviz_kind="sync" evidence="go.mod:8, handlers.go:40, handlers.go:54">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="svc-payments" target="ext-stripe">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-svc-payments-ext-stripe" label="" codeviz_id="e-svc-payments-ext-stripe" codeviz_kind="sync" evidence="go.mod:8, handlers.go:40, handlers.go:54" codeviz_auto_route="520,69 520,40 992,40 992,84">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;exitX=1;exitY=0.203125;exitPerimeter=0;entryX=0;entryY=0.5;" edge="1" parent="1" source="svc-payments" target="ext-stripe">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="520" y="69"/>
+                <mxPoint x="520" y="40"/>
+                <mxPoint x="992" y="40"/>
+                <mxPoint x="992" y="84"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
-        <object id="e-svc-payments-queue-kafka" label="publishes payments.created, payments.re…" codeviz_id="e-svc-payments-queue-kafka" codeviz_kind="async" evidence="go.mod:6, handlers.go:47, handlers.go:56">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;" edge="1" parent="1" source="svc-payments" target="queue-kafka">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-svc-payments-queue-kafka" label="publishes payments.created, payments.re…" codeviz_id="e-svc-payments-queue-kafka" codeviz_kind="async" evidence="go.mod:6, handlers.go:47, handlers.go:56" codeviz_auto_route="520,107 520,88">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=open;endFill=0;exitX=1;exitY=0.796875;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" edge="1" parent="1" source="svc-payments" target="queue-kafka">
+            <mxGeometry x="-0.099" relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="520" y="107"/>
+                <mxPoint x="520" y="88"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
       </root>
@@ -77,25 +102,25 @@ expression: xml
         <mxCell id="legend-edges" value="&lt;b&gt;Edges&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;spacing=4;" vertex="1" parent="legend-1">
           <mxGeometry x="40" y="208" width="320" height="24" as="geometry"/>
         </mxCell>
-        <mxCell id="legend-edge-sync" value="sync call" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;labelPosition=right;align=left;" edge="1" parent="legend-1">
+        <mxCell id="legend-edge-sync" value="sync call" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;labelPosition=right;align=left;" edge="1" parent="legend-1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="40" y="240" as="sourcePoint"/>
             <mxPoint x="160" y="240" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
-        <mxCell id="legend-edge-async" value="async / messages" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;labelPosition=right;align=left;" edge="1" parent="legend-1">
+        <mxCell id="legend-edge-async" value="async / messages" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=open;endFill=0;labelPosition=right;align=left;" edge="1" parent="legend-1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="40" y="272" as="sourcePoint"/>
             <mxPoint x="160" y="272" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
-        <mxCell id="legend-edge-data" value="data access" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=none;labelPosition=right;align=left;" edge="1" parent="legend-1">
+        <mxCell id="legend-edge-data" value="data access" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=classic;startArrow=none;labelPosition=right;align=left;" edge="1" parent="legend-1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="40" y="304" as="sourcePoint"/>
             <mxPoint x="160" y="304" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
-        <mxCell id="legend-edge-inferred" value="inferred (no evidence)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;dashed=1;strokeColor=#999999;fontColor=#999999;labelPosition=right;align=left;" edge="1" parent="legend-1">
+        <mxCell id="legend-edge-inferred" value="inferred (no evidence)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;dashed=1;strokeColor=#999999;fontColor=#999999;labelPosition=right;align=left;" edge="1" parent="legend-1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="40" y="336" as="sourcePoint"/>
             <mxPoint x="160" y="336" as="targetPoint"/>

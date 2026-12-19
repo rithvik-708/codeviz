@@ -1,5 +1,6 @@
 ---
 source: crates/codeviz-cli/tests/fixtures.rs
+assertion_line: 290
 expression: xml
 ---
 <mxfile host="codeviz" version="1">
@@ -8,64 +9,84 @@ expression: xml
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
-        <object id="grp-compose" label="compose-k8s (docker-compose)" codeviz_id="grp-compose" codeviz_kind="group" codeviz_auto_pos="40,40" codeviz_auto_size="376,264">
+        <object id="grp-compose" label="compose-k8s (docker-compose)" codeviz_id="grp-compose" codeviz_kind="group" codeviz_auto_pos="40,40" codeviz_auto_size="456,280">
           <mxCell style="swimlane;startSize=24;rounded=1;html=1;fillColor=none;strokeColor=#666666;fontStyle=1;" vertex="1" parent="1">
-            <mxGeometry x="40" y="40" width="376" height="264" as="geometry"/>
+            <mxGeometry x="40" y="40" width="456" height="280" as="geometry"/>
           </mxCell>
         </object>
-        <object id="cache-redis" label="redis&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Redis 7&lt;/span&gt;" tooltip="Redis 7 · docker-compose.yml:14" codeviz_id="cache-redis" codeviz_kind="cache" codeviz_auto_pos="232,48" codeviz_auto_size="120,80" evidence="docker-compose.yml:14, k8s/redis.yaml:4, api/requirements.txt:4">
+        <object id="cache-redis" label="redis&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Redis 7&lt;/span&gt;" tooltip="Redis 7 · docker-compose.yml:14" codeviz_id="cache-redis" codeviz_kind="cache" codeviz_auto_pos="304,56" codeviz_auto_size="120,80" evidence="docker-compose.yml:14, k8s/redis.yaml:4, api/requirements.txt:4">
           <mxCell style="shape=cylinder3;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="grp-compose">
-            <mxGeometry x="232" y="48" width="120" height="80" as="geometry"/>
+            <mxGeometry x="304" y="56" width="120" height="80" as="geometry"/>
           </mxCell>
         </object>
-        <object id="db-postgres" label="postgres&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;PostgreSQL 16&lt;/span&gt;" tooltip="PostgreSQL 16 · docker-compose.yml:12" codeviz_id="db-postgres" codeviz_kind="database" codeviz_auto_pos="232,160" codeviz_auto_size="120,80" evidence="docker-compose.yml:12, api/requirements.txt:3, infra/main.tf:9">
+        <object id="db-postgres" label="postgres&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;PostgreSQL 16&lt;/span&gt;" tooltip="PostgreSQL 16 · docker-compose.yml:12" codeviz_id="db-postgres" codeviz_kind="database" codeviz_auto_pos="304,168" codeviz_auto_size="120,80" evidence="docker-compose.yml:12, api/requirements.txt:3, infra/main.tf:9">
           <mxCell style="shape=cylinder3;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="grp-compose">
-            <mxGeometry x="232" y="160" width="120" height="80" as="geometry"/>
+            <mxGeometry x="304" y="168" width="120" height="80" as="geometry"/>
           </mxCell>
         </object>
-        <object id="ext-aws" label="AWS" tooltip="k8s/worker.yaml:12" codeviz_id="ext-aws" codeviz_kind="external_api" codeviz_auto_pos="768,120" codeviz_auto_size="160,88" evidence="k8s/worker.yaml:12">
+        <object id="ext-aws" label="AWS" tooltip="k8s/worker.yaml:12" codeviz_id="ext-aws" codeviz_kind="external_api" codeviz_auto_pos="848,128" codeviz_auto_size="160,88" evidence="k8s/worker.yaml:12">
           <mxCell style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" vertex="1" parent="1">
-            <mxGeometry x="768" y="120" width="160" height="88" as="geometry"/>
+            <mxGeometry x="848" y="128" width="160" height="88" as="geometry"/>
           </mxCell>
         </object>
-        <object id="ext-sendgrid" label="SendGrid" tooltip="k8s/worker.yaml:14" codeviz_id="ext-sendgrid" codeviz_kind="external_api" codeviz_auto_pos="768,240" codeviz_auto_size="160,88" evidence="k8s/worker.yaml:14">
+        <object id="ext-sendgrid" label="SendGrid" tooltip="k8s/worker.yaml:14" codeviz_id="ext-sendgrid" codeviz_kind="external_api" codeviz_auto_pos="848,248" codeviz_auto_size="160,88" evidence="k8s/worker.yaml:14">
           <mxCell style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" vertex="1" parent="1">
-            <mxGeometry x="768" y="240" width="160" height="88" as="geometry"/>
+            <mxGeometry x="848" y="248" width="160" height="88" as="geometry"/>
           </mxCell>
         </object>
-        <object id="queue-sqs" label="SQS" tooltip="infra/main.tf:16" codeviz_id="queue-sqs" codeviz_kind="queue" codeviz_auto_pos="512,192" codeviz_auto_size="160,64" evidence="infra/main.tf:16">
+        <object id="queue-sqs" label="SQS" tooltip="infra/main.tf:16" codeviz_id="queue-sqs" codeviz_kind="queue" codeviz_auto_pos="592,200" codeviz_auto_size="160,64" evidence="infra/main.tf:16">
           <mxCell style="shape=cylinder3;direction=south;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
-            <mxGeometry x="512" y="192" width="160" height="64" as="geometry"/>
+            <mxGeometry x="592" y="200" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="svc-api" label="api&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;FastAPI&lt;/span&gt;" tooltip="FastAPI · api/ · api/Dockerfile:1 · 1 route" codeviz_id="svc-api" codeviz_kind="service" codeviz_auto_pos="24,112" codeviz_auto_size="160,64" evidence="api/Dockerfile:1, api/requirements.txt:1, docker-compose.yml:2, k8s/api.yaml:15, k8s/api.yaml:28, docker-compose.yml:5, k8s/api.yaml:30">
+        <object id="svc-api" label="api&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;FastAPI&lt;/span&gt;" tooltip="FastAPI · api/ · api/Dockerfile:1 · 1 route" codeviz_id="svc-api" codeviz_kind="service" codeviz_auto_pos="32,120" codeviz_auto_size="160,64" evidence="api/Dockerfile:1, api/requirements.txt:1, docker-compose.yml:2, k8s/api.yaml:15, k8s/api.yaml:28, docker-compose.yml:5, k8s/api.yaml:30">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="grp-compose">
-            <mxGeometry x="24" y="112" width="160" height="64" as="geometry"/>
+            <mxGeometry x="32" y="120" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="svc-email-worker" label="email-worker&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;ghcr.io/acme/email-worker:0.3.1&lt;/span&gt;" tooltip="ghcr.io/acme/email-worker:0.3.1 · k8s/worker.yaml:4" codeviz_id="svc-email-worker" codeviz_kind="service" codeviz_auto_pos="152,336" codeviz_auto_size="160,64" evidence="k8s/worker.yaml:4, k8s/worker.yaml:10">
+        <object id="svc-email-worker" label="email-worker&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;ghcr.io/acme/email-worker:0.3.1&lt;/span&gt;" tooltip="ghcr.io/acme/email-worker:0.3.1 · k8s/worker.yaml:4" codeviz_id="svc-email-worker" codeviz_kind="service" codeviz_auto_pos="192,352" codeviz_auto_size="160,64" evidence="k8s/worker.yaml:4, k8s/worker.yaml:10">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
-            <mxGeometry x="152" y="336" width="160" height="64" as="geometry"/>
+            <mxGeometry x="192" y="352" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="e-svc-api-cache-redis" label="" codeviz_id="e-svc-api-cache-redis" codeviz_kind="data" evidence="api/requirements.txt:4, docker-compose.yml:8, docker-compose.yml:11, k8s/api.yaml:37, api/main.py:9">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=none;" edge="1" parent="1" source="svc-api" target="cache-redis">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-svc-api-cache-redis" label="" codeviz_id="e-svc-api-cache-redis" codeviz_kind="data" evidence="api/requirements.txt:4, docker-compose.yml:8, docker-compose.yml:11, k8s/api.yaml:37, api/main.py:9" codeviz_auto_route="328,181 328,136">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=classic;startArrow=none;exitX=1;exitY=0.328125;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" edge="1" parent="1" source="svc-api" target="cache-redis">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="328" y="181"/>
+                <mxPoint x="328" y="136"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
-        <object id="e-svc-api-db-postgres" label="products" codeviz_id="e-svc-api-db-postgres" codeviz_kind="data" evidence="api/requirements.txt:3, docker-compose.yml:7, docker-compose.yml:10, api/main.py:17">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=none;" edge="1" parent="1" source="svc-api" target="db-postgres">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-svc-api-db-postgres" label="products" codeviz_id="e-svc-api-db-postgres" codeviz_kind="data" evidence="api/requirements.txt:3, docker-compose.yml:7, docker-compose.yml:10, api/main.py:17" codeviz_auto_route="328,203 328,248">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=classic;startArrow=none;exitX=1;exitY=0.671875;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" edge="1" parent="1" source="svc-api" target="db-postgres">
+            <mxGeometry x="-0.389" relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="328" y="203"/>
+                <mxPoint x="328" y="248"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
-        <object id="e-svc-email-worker-ext-aws" label="" codeviz_id="e-svc-email-worker-ext-aws" codeviz_kind="sync" evidence="k8s/worker.yaml:12">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="svc-email-worker" target="ext-aws">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-svc-email-worker-ext-aws" label="" codeviz_id="e-svc-email-worker-ext-aws" codeviz_kind="sync" evidence="k8s/worker.yaml:12" codeviz_auto_route="800,373 800,172">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;exitX=1;exitY=0.328125;exitPerimeter=0;entryX=0;entryY=0.5;" edge="1" parent="1" source="svc-email-worker" target="ext-aws">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="800" y="373"/>
+                <mxPoint x="800" y="172"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
-        <object id="e-svc-email-worker-ext-sendgrid" label="" codeviz_id="e-svc-email-worker-ext-sendgrid" codeviz_kind="sync" evidence="k8s/worker.yaml:14">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="svc-email-worker" target="ext-sendgrid">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-svc-email-worker-ext-sendgrid" label="" codeviz_id="e-svc-email-worker-ext-sendgrid" codeviz_kind="sync" evidence="k8s/worker.yaml:14" codeviz_auto_route="832,395 832,292">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;exitX=1;exitY=0.671875;exitPerimeter=0;entryX=0;entryY=0.5;" edge="1" parent="1" source="svc-email-worker" target="ext-sendgrid">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="832" y="395"/>
+                <mxPoint x="832" y="292"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
       </root>
@@ -100,25 +121,25 @@ expression: xml
         <mxCell id="legend-edges" value="&lt;b&gt;Edges&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;spacing=4;" vertex="1" parent="legend-1">
           <mxGeometry x="40" y="320" width="320" height="24" as="geometry"/>
         </mxCell>
-        <mxCell id="legend-edge-sync" value="sync call" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;labelPosition=right;align=left;" edge="1" parent="legend-1">
+        <mxCell id="legend-edge-sync" value="sync call" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;labelPosition=right;align=left;" edge="1" parent="legend-1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="40" y="352" as="sourcePoint"/>
             <mxPoint x="160" y="352" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
-        <mxCell id="legend-edge-async" value="async / messages" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;labelPosition=right;align=left;" edge="1" parent="legend-1">
+        <mxCell id="legend-edge-async" value="async / messages" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=open;endFill=0;labelPosition=right;align=left;" edge="1" parent="legend-1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="40" y="384" as="sourcePoint"/>
             <mxPoint x="160" y="384" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
-        <mxCell id="legend-edge-data" value="data access" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=none;labelPosition=right;align=left;" edge="1" parent="legend-1">
+        <mxCell id="legend-edge-data" value="data access" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=classic;startArrow=none;labelPosition=right;align=left;" edge="1" parent="legend-1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="40" y="416" as="sourcePoint"/>
             <mxPoint x="160" y="416" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
-        <mxCell id="legend-edge-inferred" value="inferred (no evidence)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;dashed=1;strokeColor=#999999;fontColor=#999999;labelPosition=right;align=left;" edge="1" parent="legend-1">
+        <mxCell id="legend-edge-inferred" value="inferred (no evidence)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;dashed=1;strokeColor=#999999;fontColor=#999999;labelPosition=right;align=left;" edge="1" parent="legend-1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="40" y="448" as="sourcePoint"/>
             <mxPoint x="160" y="448" as="targetPoint"/>

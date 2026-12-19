@@ -282,3 +282,115 @@ fn a_new_box_beside_a_moved_one_stays_on_later_runs() {
     r.draw();
     assert_eq!(first, r.xml());
 }
+
+/// A cell's whole `<object>` element.
+fn cell_of<'a>(xml: &'a str, id: &str) -> &'a str {
+    let at = xml.find(&format!("<object id=\"{id}\"")).unwrap();
+    let end = at + xml[at..].find("</object>").unwrap() + "</object>".len();
+    &xml[at..end]
+}
+
+/// Replace an edge's `<mxGeometry>` element.
+fn set_geometry(xml: String, id: &str, geometry: &str) -> String {
+    let cell = cell_of(&xml, id).to_string();
+    let g0 = cell.find("<mxGeometry").unwrap();
+    let g1 = match cell.find("</mxGeometry>") {
+        Some(i) => i + "</mxGeometry>".len(),
+        None => g0 + cell[g0..].find("/>").unwrap() + 2,
+    };
+    let new = format!("{}{geometry}{}", &cell[..g0], &cell[g1..]);
+    xml.replacen(&cell, &new, 1)
+}
+
+/// The file as codeviz wrote it before it routed edges: no waypoints, no
+/// pinned ends, no route record.
+fn without_routes(xml: &str) -> String {
+    let prev = read_previous(xml).unwrap();
+    let mut out = xml.to_string();
+    for (id, c) in prev.cells.iter().filter(|(_, c)| c.edge) {
+        let _ = c;
+        out = set_geometry(out, id, r#"<mxGeometry relative="1" as="geometry"/>"#);
+        let cell = cell_of(&out, id).to_string();
+        let mut new = cell.clone();
+        if let Some(s) = new.find(" codeviz_auto_route=\"") {
+            let e = s + 1 + new[s + 1..].find('"').unwrap();
+            let e = e + 1 + new[e + 1..].find('"').unwrap();
+            new.replace_range(s..=e, "");
+        }
+        let s = new.find("style=\"").unwrap() + 7;
+        let e = s + new[s..].find('"').unwrap();
+        let style: String = new[s..e]
+            .split(';')
+            .filter(|kv| !kv.is_empty() && !kv.starts_with("exit") && !kv.starts_with("entry"))
+            .map(|kv| format!("{kv};"))
+            .collect();
+        new.replace_range(s..e, &style);
+        out = out.replacen(&cell, &new, 1);
+    }
+    out
+}
+
+#[test]
+fn an_arrow_the_user_bent_keeps_its_bends() {
+    let r = repo();
+    r.draw();
+    let id = "e-svc-api-ext-stripe";
+    r.edit(|x| {
+        set_geometry(
+            x,
+            id,
+            r#"<mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="700" y="900"/><mxPoint x="1400.4" y="900"/></Array></mxGeometry>"#,
+        )
+    });
+    r.draw();
+    let xml = r.xml();
+    let cell = cell_of(&xml, id);
+    assert!(cell.contains(r#"<mxPoint x="700" y="900"/>"#), "{cell}");
+    // draw.io picks the ends of a bent arrow.
+    assert!(!cell.contains("exitX="), "{cell}");
+    // Other arrows are still routed by codeviz.
+    assert!(cell_of(&xml, "e-svc-api-db-db").contains("exitX="));
+    r.draw();
+    assert_eq!(xml, r.xml(), "a bent arrow stays bent");
+}
+
+#[test]
+fn a_file_from_before_routing_gets_routes() {
+    let r = repo();
+    r.draw();
+    let fresh = r.xml();
+    let old = without_routes(&fresh);
+    let page = old.split("<diagram id=\"legend\"").next().unwrap();
+    assert!(!page.contains("exitX=") && !page.contains("<Array"));
+    std::fs::write(&r.out, old).unwrap();
+    r.draw();
+    assert_eq!(r.xml(), fresh);
+}
+
+#[test]
+fn moving_a_box_reroutes_its_arrows() {
+    let r = repo();
+    r.draw();
+    let before = r.xml();
+    r.edit(|x| move_cell(x, "svc-api", 1000, 600));
+    r.draw();
+    let after = r.xml();
+    check(&after).unwrap();
+    let prev = read_previous(&after).unwrap();
+    let mut changed = 0;
+    for (id, c) in prev.cells.iter().filter(|(_, c)| c.edge) {
+        if c.source.as_deref() != Some("svc-api") && c.target.as_deref() != Some("svc-api") {
+            continue;
+        }
+        // Routed by codeviz, not kept as if the user had bent it.
+        assert!(!c.bent(), "{id}");
+        assert!(cell_of(&after, id).contains("exitX="), "{id}");
+        if cell_of(&after, id) != cell_of(&before, id) {
+            changed += 1;
+        }
+    }
+    assert!(
+        changed >= 3,
+        "only {changed} arrows of the moved box changed"
+    );
+}

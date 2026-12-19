@@ -20,18 +20,55 @@ pub struct Rect {
     pub h: i32,
 }
 
-/// Positions for every node and group. Node positions are relative to the
-/// node's group when it has one, absolute otherwise (draw.io convention).
+/// Positions for every node and group, and the route of every edge that has
+/// one. Node positions are relative to the node's group when it has one,
+/// absolute otherwise (draw.io convention). Routes are absolute.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct Layout {
     pub nodes: BTreeMap<String, Rect>,
     pub groups: BTreeMap<String, Rect>,
+    /// Edge id to route. An edge without one is left to draw.io's router.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub edges: BTreeMap<String, Route>,
 }
 
-/// Places boxes and containers. Edges are routed by draw.io itself.
+/// Where an edge meets a box: `dx` pixels from the box's left side and `dy`
+/// from its top, for a box `w` by `h` (draw.io writes `dx / w` as `exitX`).
+/// With `perimeter`, draw.io moves the point onto the shape's outline, which
+/// is used for shapes that do not fill their box (clouds, ellipses, actors).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Anchor {
+    pub dx: i32,
+    pub dy: i32,
+    pub w: i32,
+    pub h: i32,
+    pub perimeter: bool,
+}
+
+/// An orthogonal edge route: it leaves the source at `exit`, turns at each of
+/// `points` (absolute, every two consecutive points share an x or a y), and
+/// enters the target at `entry`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct Route {
+    pub exit: Anchor,
+    pub entry: Anchor,
+    pub points: Vec<(i32, i32)>,
+    /// Where the label sits along the route, in thousandths from -1000 (the
+    /// source) to 1000 (the target); draw.io's relative label position.
+    pub label: i32,
+}
+
+/// Places boxes and containers, and routes edges around the boxes.
 pub trait Layouter: Send + Sync {
     fn name(&self) -> &str;
     fn layout(&self, diagram: &Diagram) -> Result<Layout, StageError>;
+
+    /// Route the edges over the final layout (after [`Layouter::stabilize`]),
+    /// so boxes the user moved are avoided too. The default routes nothing,
+    /// which leaves every edge to draw.io.
+    fn route(&self, _diagram: &Diagram, _layout: &Layout) -> BTreeMap<String, Route> {
+        BTreeMap::new()
+    }
 
     /// Merge a fresh layout with the file being replaced, so a re-run keeps
     /// what the user moved. The default keeps nothing.
@@ -97,6 +134,10 @@ pub struct PrevCell {
     pub target: Option<String>,
     /// The cell's `<mxGeometry>` element, raw (edges keep their waypoints).
     pub geometry: Option<String>,
+    /// An edge's waypoints as drawn, rounded.
+    pub points: Vec<(i32, i32)>,
+    /// The waypoints codeviz wrote last time (`codeviz_auto_route`).
+    pub auto_route: Vec<(i32, i32)>,
     /// The whole element, raw.
     pub raw: String,
 }
@@ -110,6 +151,15 @@ impl PrevCell {
         let pos = self.auto_pos.is_some_and(|(x, y)| (x, y) != (r.x, r.y));
         let size = self.auto_size.is_some_and(|(w, h)| (w, h) != (r.w, r.h));
         pos || size
+    }
+}
+
+impl PrevCell {
+    /// An edge the user bent: its waypoints are not the ones codeviz wrote.
+    /// An edge with no waypoints is not bent, so files from before codeviz
+    /// routed edges get routes.
+    pub fn bent(&self) -> bool {
+        self.edge && !self.points.is_empty() && self.points != self.auto_route
     }
 }
 

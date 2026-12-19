@@ -170,6 +170,52 @@ fn pair(v: Option<&String>) -> Option<(i32, i32)> {
     Some((a, b))
 }
 
+/// The waypoints in an edge's `<mxGeometry>` (`<Array as="points">`), rounded.
+fn points_of(geometry: &str) -> Vec<(i32, i32)> {
+    let mut reader = Reader::from_str(geometry);
+    let mut out = Vec::new();
+    // Depth of the open points array, when inside one.
+    let mut array: Option<usize> = None;
+    let mut depth = 0usize;
+    loop {
+        let (e, empty) = match reader.read_event() {
+            Ok(Event::Start(e)) => (e, false),
+            Ok(Event::Empty(e)) => (e, true),
+            Ok(Event::End(_)) => {
+                if array == Some(depth) {
+                    array = None;
+                }
+                depth = depth.saturating_sub(1);
+                continue;
+            }
+            Ok(Event::Eof) | Err(_) => break,
+            Ok(_) => continue,
+        };
+        if !empty {
+            depth += 1;
+        }
+        let Ok(a) = attrs(&e) else { continue };
+        match e.local_name().as_ref() {
+            "Array" if !empty && a.get("as").map(String::as_str) == Some("points") => {
+                array = Some(depth);
+            }
+            "mxPoint" if array.is_some() => out.push((num(&a, "x"), num(&a, "y"))),
+            _ => {}
+        }
+    }
+    out
+}
+
+/// `codeviz_auto_route="x,y x,y"`.
+fn route_attr(v: Option<&String>) -> Vec<(i32, i32)> {
+    v.map(|v| {
+        v.split_whitespace()
+            .filter_map(|p| pair(Some(&p.to_string())))
+            .collect()
+    })
+    .unwrap_or_default()
+}
+
 fn read_model(xml: &str, prev: &mut Previous) -> Result<(), DrawioError> {
     let mut reader = Reader::from_str(xml);
     let mut depth = 0usize;
@@ -305,6 +351,8 @@ fn finish(c: Cell, raw: &str, prev: &mut Previous) {
             auto_size: pair(c.outer.get("codeviz_auto_size")),
             source,
             target,
+            points: c.geometry_raw.as_deref().map(points_of).unwrap_or_default(),
+            auto_route: route_attr(c.outer.get("codeviz_auto_route")),
             geometry: c.geometry_raw,
             raw: raw.to_string(),
         },

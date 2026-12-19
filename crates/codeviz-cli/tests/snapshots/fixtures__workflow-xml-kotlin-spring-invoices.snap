@@ -1,5 +1,6 @@
 ---
 source: crates/codeviz-cli/tests/fixtures.rs
+assertion_line: 344
 expression: xml
 ---
 <mxfile host="codeviz" version="1">
@@ -58,44 +59,79 @@ expression: xml
             <mxGeometry x="40" y="400" width="120" height="48" as="geometry"/>
           </mxCell>
         </object>
-        <object id="e-start-api-post-api-invoices" label="" codeviz_id="e-start-api-post-api-invoices" codeviz_kind="sync" evidence="src/main/kotlin/com/acme/billing/InvoiceController.kt:18">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="start" target="api-post-api-invoices">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-start-api-post-api-invoices" label="" codeviz_id="e-start-api-post-api-invoices" codeviz_kind="sync" evidence="src/main/kotlin/com/acme/billing/InvoiceController.kt:18" codeviz_auto_route="140,160 536,160">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="start" target="api-post-api-invoices">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="140" y="160"/>
+                <mxPoint x="536" y="160"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
-        <object id="e-api-post-api-invoices-db-postgresql" label="" codeviz_id="e-api-post-api-invoices-db-postgresql" codeviz_kind="data" evidence="src/main/kotlin/com/acme/billing/InvoiceController.kt:21">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=none;" edge="1" parent="1" source="api-post-api-invoices" target="db-postgresql">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-api-post-api-invoices-db-postgresql" label="" codeviz_id="e-api-post-api-invoices-db-postgresql" codeviz_kind="data" evidence="src/main/kotlin/com/acme/billing/InvoiceController.kt:21" codeviz_auto_route="520,288 348,288">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=classic;startArrow=none;exitX=0.4;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="api-post-api-invoices" target="db-postgresql">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="520" y="288"/>
+                <mxPoint x="348" y="288"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
         <object id="e-api-post-api-invoices-queue-kafka" label="publishes invoices.created" codeviz_id="e-api-post-api-invoices-queue-kafka" codeviz_kind="async" evidence="src/main/kotlin/com/acme/billing/InvoiceController.kt:22">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;" edge="1" parent="1" source="api-post-api-invoices" target="queue-kafka">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=open;endFill=0;exitX=0.6;exitY=1;exitPerimeter=0;entryX=0.7;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="api-post-api-invoices" target="queue-kafka">
             <mxGeometry relative="1" as="geometry"/>
           </mxCell>
         </object>
-        <object id="e-api-post-api-invoices-ext-payments" label="" codeviz_id="e-api-post-api-invoices-ext-payments" codeviz_kind="sync" evidence="src/main/kotlin/com/acme/billing/InvoiceController.kt:28">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="api-post-api-invoices" target="ext-payments">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-api-post-api-invoices-ext-payments" label="" codeviz_id="e-api-post-api-invoices-ext-payments" codeviz_kind="sync" evidence="src/main/kotlin/com/acme/billing/InvoiceController.kt:28" codeviz_auto_route="584,288 744,288">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;exitX=0.8;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;" edge="1" parent="1" source="api-post-api-invoices" target="ext-payments">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="584" y="288"/>
+                <mxPoint x="744" y="288"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
-        <object id="e-start-api-get-api-invoices-id" label="" codeviz_id="e-start-api-get-api-invoices-id" codeviz_kind="sync" evidence="src/main/kotlin/com/acme/billing/InvoiceController.kt:15">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="start" target="api-get-api-invoices-id">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-start-api-get-api-invoices-id" label="" codeviz_id="e-start-api-get-api-invoices-id" codeviz_kind="sync" evidence="src/main/kotlin/com/acme/billing/InvoiceController.kt:15" codeviz_auto_route="140,176 344,176">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="start" target="api-get-api-invoices-id">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="140" y="176"/>
+                <mxPoint x="344" y="176"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
-        <object id="e-api-get-api-invoices-id-db-postgresql" label="" codeviz_id="e-api-get-api-invoices-id-db-postgresql" codeviz_kind="data" evidence="src/main/kotlin/com/acme/billing/InvoiceController.kt:16">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=none;" edge="1" parent="1" source="api-get-api-invoices-id" target="db-postgresql">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-api-get-api-invoices-id-db-postgresql" label="" codeviz_id="e-api-get-api-invoices-id-db-postgresql" codeviz_kind="data" evidence="src/main/kotlin/com/acme/billing/InvoiceController.kt:16" codeviz_auto_route="371,296 348,296">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=classic;startArrow=none;exitX=0.66875;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="api-get-api-invoices-id" target="db-postgresql">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="371" y="296"/>
+                <mxPoint x="348" y="296"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
-        <object id="e-api-post-api-invoices-end" label="" codeviz_id="e-api-post-api-invoices-end" codeviz_kind="navigation" evidence="src/main/kotlin/com/acme/billing/InvoiceController.kt:18">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#82b366;" edge="1" parent="1" source="api-post-api-invoices" target="end">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-api-post-api-invoices-end" label="" codeviz_id="e-api-post-api-invoices-end" codeviz_kind="navigation" evidence="src/main/kotlin/com/acme/billing/InvoiceController.kt:18" codeviz_auto_route="488,280 160,280">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;strokeColor=#82b366;exitX=0.2;exitY=1;exitPerimeter=0;entryX=0.666667;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="api-post-api-invoices" target="end">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="488" y="280"/>
+                <mxPoint x="160" y="280"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
-        <object id="e-api-get-api-invoices-id-end" label="" codeviz_id="e-api-get-api-invoices-id-end" codeviz_kind="navigation" evidence="src/main/kotlin/com/acme/billing/InvoiceController.kt:15">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#82b366;" edge="1" parent="1" source="api-get-api-invoices-id" target="end">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-api-get-api-invoices-id-end" label="" codeviz_id="e-api-get-api-invoices-id-end" codeviz_kind="navigation" evidence="src/main/kotlin/com/acme/billing/InvoiceController.kt:15" codeviz_auto_route="317,304 120,304">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;strokeColor=#82b366;exitX=0.33125;exitY=1;exitPerimeter=0;entryX=0.333333;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="api-get-api-invoices-id" target="end">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="317" y="304"/>
+                <mxPoint x="120" y="304"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
       </root>
@@ -133,37 +169,37 @@ expression: xml
         <mxCell id="legend-edges" value="&lt;b&gt;Edges&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;spacing=4;" vertex="1" parent="legend-1">
           <mxGeometry x="40" y="320" width="320" height="24" as="geometry"/>
         </mxCell>
-        <mxCell id="legend-edge-sync" value="sync call" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;labelPosition=right;align=left;" edge="1" parent="legend-1">
+        <mxCell id="legend-edge-sync" value="sync call" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;labelPosition=right;align=left;" edge="1" parent="legend-1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="40" y="352" as="sourcePoint"/>
             <mxPoint x="160" y="352" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
-        <mxCell id="legend-edge-async" value="async / messages" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;labelPosition=right;align=left;" edge="1" parent="legend-1">
+        <mxCell id="legend-edge-async" value="async / messages" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=open;endFill=0;labelPosition=right;align=left;" edge="1" parent="legend-1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="40" y="384" as="sourcePoint"/>
             <mxPoint x="160" y="384" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
-        <mxCell id="legend-edge-data" value="data access" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=none;labelPosition=right;align=left;" edge="1" parent="legend-1">
+        <mxCell id="legend-edge-data" value="data access" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=classic;startArrow=none;labelPosition=right;align=left;" edge="1" parent="legend-1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="40" y="416" as="sourcePoint"/>
             <mxPoint x="160" y="416" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
-        <mxCell id="legend-edge-navigation" value="navigation" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#82b366;labelPosition=right;align=left;" edge="1" parent="legend-1">
+        <mxCell id="legend-edge-navigation" value="navigation" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;strokeColor=#82b366;labelPosition=right;align=left;" edge="1" parent="legend-1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="40" y="448" as="sourcePoint"/>
             <mxPoint x="160" y="448" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
-        <mxCell id="legend-edge-branch" value="branch" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;labelPosition=right;align=left;" edge="1" parent="legend-1">
+        <mxCell id="legend-edge-branch" value="branch" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;labelPosition=right;align=left;" edge="1" parent="legend-1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="40" y="480" as="sourcePoint"/>
             <mxPoint x="160" y="480" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
-        <mxCell id="legend-edge-inferred" value="inferred (no evidence)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;dashed=1;strokeColor=#999999;fontColor=#999999;labelPosition=right;align=left;" edge="1" parent="legend-1">
+        <mxCell id="legend-edge-inferred" value="inferred (no evidence)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;dashed=1;strokeColor=#999999;fontColor=#999999;labelPosition=right;align=left;" edge="1" parent="legend-1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="40" y="512" as="sourcePoint"/>
             <mxPoint x="160" y="512" as="targetPoint"/>

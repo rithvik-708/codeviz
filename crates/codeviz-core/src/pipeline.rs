@@ -769,7 +769,8 @@ pub(crate) fn finish(
 
     let auto = stages.layouter.layout(&diagram)?;
     let (previous, backup) = read_previous(stages, &out, &mut warnings)?;
-    let stable = stages.layouter.stabilize(&diagram, auto, &previous);
+    let mut stable = stages.layouter.stabilize(&diagram, auto, &previous);
+    stable.layout.edges = stages.layouter.route(&diagram, &stable.layout);
     let text = stages.renderer.render(&RenderInput {
         diagram: &diagram,
         layout: &stable.layout,

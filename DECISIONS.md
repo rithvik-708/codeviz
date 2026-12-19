@@ -458,7 +458,8 @@ Newest phase last.
      The box placed beside a moved one records its fresh-layout place in `codeviz_auto_pos`, so
      on the next run it counts as moved and stays put; it does not jump back once its neighbour
      is no longer new.
-   - An edge whose ends did not change keeps its `<mxGeometry>`, so waypoints survive.
+   - An edge whose ends did not change keeps its `<mxGeometry>` if the user bent it (see
+     "After phase 6", item 3).
    - Cells the user added (anything whose `id` is not its `codeviz_id`, including a copy of a
      codeviz box) and pages the user added are copied through as written. Labels and styles of
      codeviz's own cells are regenerated; `[names]` in `codeviz.toml` is the way to rename.
@@ -504,3 +505,56 @@ Newest phase last.
    placeholder URL and listed all six archives and the three installers. The npm wrapper is one
    installer away (`installers = [..., "npm"]`) but needs an npm package name and token.
 
+## After phase 6: layout fix (arrows through boxes)
+
+Opening a generated diagram in draw.io showed arrows running through boxes, stacked on one line,
+and labels covering boxes. Boxes were placed correctly; the arrows were not routed at all.
+
+1. **codeviz routes the edges (changes SPEC, which leaves routing to draw.io).** draw.io's
+   orthogonal connector takes the shortest elbow between two boxes and goes straight through
+   anything between them. `codeviz-layout::route` now routes every edge: it leaves the source by
+   the side facing the target, ends sharing a side are spread along it in the order of their far
+   ends (so they do not cross at the box), and the path between is an A* search over lanes (lines
+   16 px outside every box and container, the middles of gaps, a ring around the diagram) with
+   costs for length, bends (48) and running along a lane another edge already uses. Boxes
+   (with 8 px clearance) and container title bars are obstacles, and no lane runs within 12 px
+   along a container border. An end alone on its side lines up with the other end, so neighbours
+   connect straight. Shapes that do not fill their box (clouds, ellipses, actors, rhombi) and the
+   rounded caps of cylinders take edges only at the middle of the side. The route is written as
+   `exitX/exitY/entryX/entryY` in the style (with `exitPerimeter=0` where the box edge is the
+   shape's edge) and the turning points as waypoints, every two consecutive points sharing an x or
+   a y, so draw.io has nothing left to choose. Integer arithmetic and fixed tie-breaks keep it
+   deterministic. An edge with no free path, or a diagram whose lane grid exceeds a million
+   points, is left to draw.io as before. Workflows are routed the same way, flowing top to bottom.
+   Routing runs after `stabilize` (new `Layouter::route`), so it also avoids boxes the user moved.
+2. **Columns follow the edges.** A node's kind gives its earliest column (actor, frontend,
+   gateway, service, job/queue, store, external), and an edge into it pushes it right of its
+   source. Kind alone put the web app left of the nginx gateway that serves it. Edges out of
+   databases, caches and external APIs do not push (a webhook should not drag its receiver past
+   the stores). Cycles are cut at back edges found depth-first in (kind column, id) order.
+3. **Re-runs and routes.** Each edge records the waypoints codeviz wrote in `codeviz_auto_route`
+   (another new attribute). On a re-run an edge whose waypoints differ from that record was bent
+   by the user: its geometry is kept and its ends are left to draw.io. Any other edge, including
+   every edge of a file written before this change, gets a fresh route, so a moved box's arrows
+   are re-routed and old files upgrade (a re-run of an old file gives the same bytes as a fresh
+   run).
+4. **Labels.** Edge labels get `labelBackgroundColor=default` (readable over lines in light and
+   dark mode). Each label goes to the middle of a horizontal segment long enough to hold it, else
+   the longest segment, skipping spots that would cover a box or an earlier label (estimated at
+   7 px a character, kept 4 px from boxes); its place is written as the geometry's relative `x`.
+   The gap between two neighbouring columns of a system diagram widens to fit the labels of the
+   edges between them (workflow rows do not). Containers got 32 px of padding (was 24) so lanes
+   inside them stay clear of the border. A label the user dragged along an arrow is reset on a
+   re-run unless the arrow was bent too (before, any edge with unchanged ends kept its whole
+   geometry); keeping it would need its own record, like `codeviz_auto_route`.
+5. **Checked by tests, not by draw.io.** Every system and workflow fixture is read back from the
+   file and every edge path is checked to be orthogonal and clear of every box (a mutation that
+   ignored obstacles fails it). Rendering was checked with codeviz's own SVG preview of the
+   routes, not with draw.io, which is not installed here. A user style override that changes a
+   node's shape (say a cloud into a rectangle) keeps the anchor rules of the built-in shape.
+   Every label is also read back at its written position and checked clear of every box.
+6. **Known limits.** Several arrows into the top or bottom of a cylinder (database, cache) meet
+   at its middle, because the cap is curved. Boxes the user added in draw.io are not avoided.
+   Diagrams are wider than before (columns follow edges, gaps fit labels). Routing a synthetic
+   150-box, 300-edge diagram took about 1.5 s in a release build; above the grid cap edges fall
+   back to draw.io's router without a warning.

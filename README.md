@@ -98,7 +98,7 @@ Open the `.drawio` in draw.io and edit freely. When you run codeviz again over t
 
 - A box you moved or resized keeps its place and size. Boxes you did not touch follow the new layout, so an unchanged repo gives the same file. Moving a box back exactly where codeviz put it hands it back to the layout.
 - A new box connected to one you moved is placed beside it, and boxes that would overlap a kept one are moved down.
-- Arrows keep the waypoints you added.
+- codeviz routes arrows around the boxes, and re-routes them when you move a box. An arrow you bent yourself (added or dragged its waypoints) keeps your bends, and draw.io picks its ends. A label you dragged along an arrow you did not bend goes back to codeviz's place.
 - Cells you added (notes, arrows, your own layers) and pages you added are kept as they are.
 - Boxes that are no longer in the code move to a hidden layer, **Removed since last run** (Edit → Layers), instead of being deleted. They come back if the code does.
 - Labels and styles of codeviz's own boxes are regenerated. To rename a box for good, use `[names]` in `codeviz.toml`.

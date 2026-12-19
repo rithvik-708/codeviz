@@ -238,6 +238,8 @@ mod tests {
             source: None,
             target: None,
             geometry: None,
+            points: vec![],
+            auto_route: vec![],
             raw: String::new(),
         }
     }

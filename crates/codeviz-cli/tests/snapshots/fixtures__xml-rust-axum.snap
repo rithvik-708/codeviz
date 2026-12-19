@@ -1,5 +1,6 @@
 ---
 source: crates/codeviz-cli/tests/fixtures.rs
+assertion_line: 290
 expression: xml
 ---
 <mxfile host="codeviz" version="1">
@@ -8,19 +9,19 @@ expression: xml
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
-        <object id="cache-redis" label="Redis" tooltip="Cargo.toml:10" codeviz_id="cache-redis" codeviz_kind="cache" codeviz_auto_pos="552,40" codeviz_auto_size="120,80" evidence="Cargo.toml:10">
+        <object id="cache-redis" label="Redis" tooltip="Cargo.toml:10" codeviz_id="cache-redis" codeviz_kind="cache" codeviz_auto_pos="704,40" codeviz_auto_size="120,80" evidence="Cargo.toml:10">
           <mxCell style="shape=cylinder3;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
-            <mxGeometry x="552" y="40" width="120" height="80" as="geometry"/>
+            <mxGeometry x="704" y="40" width="120" height="80" as="geometry"/>
           </mxCell>
         </object>
-        <object id="db-postgresql" label="PostgreSQL" tooltip="Cargo.toml:9" codeviz_id="db-postgresql" codeviz_kind="database" codeviz_auto_pos="552,152" codeviz_auto_size="120,80" evidence="Cargo.toml:9">
+        <object id="db-postgresql" label="PostgreSQL" tooltip="Cargo.toml:9" codeviz_id="db-postgresql" codeviz_kind="database" codeviz_auto_pos="704,152" codeviz_auto_size="120,80" evidence="Cargo.toml:9">
           <mxCell style="shape=cylinder3;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
-            <mxGeometry x="552" y="152" width="120" height="80" as="geometry"/>
+            <mxGeometry x="704" y="152" width="120" height="80" as="geometry"/>
           </mxCell>
         </object>
-        <object id="queue-nats" label="NATS" tooltip="Cargo.toml:11" codeviz_id="queue-nats" codeviz_kind="queue" codeviz_auto_pos="296,104" codeviz_auto_size="160,64" evidence="Cargo.toml:11, src/main.rs:23">
+        <object id="queue-nats" label="NATS" tooltip="Cargo.toml:11" codeviz_id="queue-nats" codeviz_kind="queue" codeviz_auto_pos="448,104" codeviz_auto_size="160,64" evidence="Cargo.toml:11, src/main.rs:23">
           <mxCell style="shape=cylinder3;direction=south;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
-            <mxGeometry x="296" y="104" width="160" height="64" as="geometry"/>
+            <mxGeometry x="448" y="104" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
         <object id="svc-inventory" label="inventory&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Axum · SQLx&lt;/span&gt;" tooltip="Axum · SQLx · ./ · Cargo.toml:2 · 4 routes" codeviz_id="svc-inventory" codeviz_kind="service" codeviz_auto_pos="40,104" codeviz_auto_size="160,64" evidence="Cargo.toml:2, Cargo.toml:7">
@@ -28,18 +29,28 @@ expression: xml
             <mxGeometry x="40" y="104" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="e-svc-inventory-cache-redis" label="" codeviz_id="e-svc-inventory-cache-redis" codeviz_kind="data" evidence="Cargo.toml:10, src/main.rs:27">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=none;" edge="1" parent="1" source="svc-inventory" target="cache-redis">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-svc-inventory-cache-redis" label="" codeviz_id="e-svc-inventory-cache-redis" codeviz_kind="data" evidence="Cargo.toml:10, src/main.rs:27" codeviz_auto_route="432,120 432,80">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=classic;startArrow=none;exitX=1;exitY=0.25;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" edge="1" parent="1" source="svc-inventory" target="cache-redis">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="432" y="120"/>
+                <mxPoint x="432" y="80"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
-        <object id="e-svc-inventory-db-postgresql" label="items" codeviz_id="e-svc-inventory-db-postgresql" codeviz_kind="data" evidence="Cargo.toml:9, src/main.rs:18, src/main.rs:22">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=none;" edge="1" parent="1" source="svc-inventory" target="db-postgresql">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-svc-inventory-db-postgresql" label="items" codeviz_id="e-svc-inventory-db-postgresql" codeviz_kind="data" evidence="Cargo.toml:9, src/main.rs:18, src/main.rs:22" codeviz_auto_route="432,152 432,192">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=classic;startArrow=none;exitX=1;exitY=0.75;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" edge="1" parent="1" source="svc-inventory" target="db-postgresql">
+            <mxGeometry x="0.5" relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="432" y="152"/>
+                <mxPoint x="432" y="192"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
         <object id="e-svc-inventory-queue-nats" label="publishes inventory.updated" codeviz_id="e-svc-inventory-queue-nats" codeviz_kind="async" evidence="Cargo.toml:11, src/main.rs:23">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;" edge="1" parent="1" source="svc-inventory" target="queue-nats">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=open;endFill=0;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" edge="1" parent="1" source="svc-inventory" target="queue-nats">
             <mxGeometry relative="1" as="geometry"/>
           </mxCell>
         </object>
@@ -72,25 +83,25 @@ expression: xml
         <mxCell id="legend-edges" value="&lt;b&gt;Edges&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;spacing=4;" vertex="1" parent="legend-1">
           <mxGeometry x="40" y="208" width="320" height="24" as="geometry"/>
         </mxCell>
-        <mxCell id="legend-edge-sync" value="sync call" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;labelPosition=right;align=left;" edge="1" parent="legend-1">
+        <mxCell id="legend-edge-sync" value="sync call" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;labelPosition=right;align=left;" edge="1" parent="legend-1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="40" y="240" as="sourcePoint"/>
             <mxPoint x="160" y="240" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
-        <mxCell id="legend-edge-async" value="async / messages" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;labelPosition=right;align=left;" edge="1" parent="legend-1">
+        <mxCell id="legend-edge-async" value="async / messages" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=open;endFill=0;labelPosition=right;align=left;" edge="1" parent="legend-1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="40" y="272" as="sourcePoint"/>
             <mxPoint x="160" y="272" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
-        <mxCell id="legend-edge-data" value="data access" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=none;labelPosition=right;align=left;" edge="1" parent="legend-1">
+        <mxCell id="legend-edge-data" value="data access" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=classic;startArrow=none;labelPosition=right;align=left;" edge="1" parent="legend-1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="40" y="304" as="sourcePoint"/>
             <mxPoint x="160" y="304" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
-        <mxCell id="legend-edge-inferred" value="inferred (no evidence)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;dashed=1;strokeColor=#999999;fontColor=#999999;labelPosition=right;align=left;" edge="1" parent="legend-1">
+        <mxCell id="legend-edge-inferred" value="inferred (no evidence)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;dashed=1;strokeColor=#999999;fontColor=#999999;labelPosition=right;align=left;" edge="1" parent="legend-1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="40" y="336" as="sourcePoint"/>
             <mxPoint x="160" y="336" as="targetPoint"/>

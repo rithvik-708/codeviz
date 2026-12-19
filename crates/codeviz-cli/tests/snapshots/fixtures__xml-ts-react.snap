@@ -1,5 +1,6 @@
 ---
 source: crates/codeviz-cli/tests/fixtures.rs
+assertion_line: 290
 expression: xml
 ---
 <mxfile host="codeviz" version="1">
@@ -13,13 +14,13 @@ expression: xml
             <mxGeometry x="40" y="40" width="40" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="web-dashboard" label="dashboard&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;React&lt;/span&gt;" tooltip="React · ./ · package.json:2 · 3 pages" codeviz_id="web-dashboard" codeviz_kind="frontend" codeviz_auto_pos="176,40" codeviz_auto_size="160,64" evidence="package.json:2, package.json:8">
+        <object id="web-dashboard" label="dashboard&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;React&lt;/span&gt;" tooltip="React · ./ · package.json:2 · 3 pages" codeviz_id="web-dashboard" codeviz_kind="frontend" codeviz_auto_pos="248,40" codeviz_auto_size="160,64" evidence="package.json:2, package.json:8">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
-            <mxGeometry x="176" y="40" width="160" height="64" as="geometry"/>
+            <mxGeometry x="248" y="40" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
         <object id="e-actor-user-web-dashboard" label="HTTPS (inferred)" codeviz_id="e-actor-user-web-dashboard" codeviz_kind="sync" evidence="" inferred="1">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;dashed=1;strokeColor=#999999;fontColor=#999999;" edge="1" parent="1" source="actor-user" target="web-dashboard">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;dashed=1;strokeColor=#999999;fontColor=#999999;exitX=1;exitY=0.5;entryX=0;entryY=0.5;entryPerimeter=0;" edge="1" parent="1" source="actor-user" target="web-dashboard">
             <mxGeometry relative="1" as="geometry"/>
           </mxCell>
         </object>
@@ -46,25 +47,25 @@ expression: xml
         <mxCell id="legend-edges" value="&lt;b&gt;Edges&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;spacing=4;" vertex="1" parent="legend-1">
           <mxGeometry x="40" y="208" width="320" height="24" as="geometry"/>
         </mxCell>
-        <mxCell id="legend-edge-sync" value="sync call" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;labelPosition=right;align=left;" edge="1" parent="legend-1">
+        <mxCell id="legend-edge-sync" value="sync call" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;labelPosition=right;align=left;" edge="1" parent="legend-1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="40" y="240" as="sourcePoint"/>
             <mxPoint x="160" y="240" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
-        <mxCell id="legend-edge-async" value="async / messages" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;labelPosition=right;align=left;" edge="1" parent="legend-1">
+        <mxCell id="legend-edge-async" value="async / messages" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=open;endFill=0;labelPosition=right;align=left;" edge="1" parent="legend-1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="40" y="272" as="sourcePoint"/>
             <mxPoint x="160" y="272" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
-        <mxCell id="legend-edge-data" value="data access" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=none;labelPosition=right;align=left;" edge="1" parent="legend-1">
+        <mxCell id="legend-edge-data" value="data access" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=classic;startArrow=none;labelPosition=right;align=left;" edge="1" parent="legend-1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="40" y="304" as="sourcePoint"/>
             <mxPoint x="160" y="304" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
-        <mxCell id="legend-edge-inferred" value="inferred (no evidence)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;dashed=1;strokeColor=#999999;fontColor=#999999;labelPosition=right;align=left;" edge="1" parent="legend-1">
+        <mxCell id="legend-edge-inferred" value="inferred (no evidence)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;dashed=1;strokeColor=#999999;fontColor=#999999;labelPosition=right;align=left;" edge="1" parent="legend-1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="40" y="336" as="sourcePoint"/>
             <mxPoint x="160" y="336" as="targetPoint"/>

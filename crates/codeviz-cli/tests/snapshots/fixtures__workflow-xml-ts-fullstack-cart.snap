@@ -1,5 +1,6 @@
 ---
 source: crates/codeviz-cli/tests/fixtures.rs
+assertion_line: 344
 expression: xml
 ---
 <mxfile host="codeviz" version="1">
@@ -108,104 +109,205 @@ expression: xml
             <mxGeometry x="144" y="864" width="120" height="48" as="geometry"/>
           </mxCell>
         </object>
-        <object id="e-start-scr-cart" label="" codeviz_id="e-start-scr-cart" codeviz_kind="navigation" evidence="web/app/cart/page.tsx:8">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#82b366;" edge="1" parent="1" source="start" target="scr-cart">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-start-scr-cart" label="" codeviz_id="e-start-scr-cart" codeviz_kind="navigation" evidence="web/app/cart/page.tsx:8" codeviz_auto_route="244,176 544,176">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;strokeColor=#82b366;exitX=0.5;exitY=1;entryX=0.5;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="start" target="scr-cart">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="244" y="176"/>
+                <mxPoint x="544" y="176"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
-        <object id="e-scr-cart-api-get-api-cart" label="" codeviz_id="e-scr-cart-api-get-api-cart" codeviz_kind="sync" evidence="web/lib/api.ts:6, api/src/routes/cart.ts:6">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="scr-cart" target="api-get-api-cart">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-scr-cart-api-get-api-cart" label="" codeviz_id="e-scr-cart-api-get-api-cart" codeviz_kind="sync" evidence="web/lib/api.ts:6, api/src/routes/cart.ts:6" codeviz_auto_route="584,288 848,288">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;exitX=0.75;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="scr-cart" target="api-get-api-cart">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="584" y="288"/>
+                <mxPoint x="848" y="288"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
-        <object id="e-api-get-api-cart-db-db" label="read cartItem" codeviz_id="e-api-get-api-cart-db-db" codeviz_kind="data" evidence="api/src/routes/cart.ts:7">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=none;" edge="1" parent="1" source="api-get-api-cart" target="db-db">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-api-get-api-cart-db-db" label="read cartItem" codeviz_id="e-api-get-api-cart-db-db" codeviz_kind="data" evidence="api/src/routes/cart.ts:7" codeviz_auto_route="852,648 752,648 752,752 852,752">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=classic;startArrow=none;exitX=0.525;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="api-get-api-cart" target="db-db">
+            <mxGeometry x="0.086" relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="852" y="648"/>
+                <mxPoint x="752" y="648"/>
+                <mxPoint x="752" y="752"/>
+                <mxPoint x="852" y="752"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
-        <object id="e-scr-cart-act-checkout" label="" codeviz_id="e-scr-cart-act-checkout" codeviz_kind="navigation" evidence="web/app/cart/page.tsx:26">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#82b366;" edge="1" parent="1" source="scr-cart" target="act-checkout">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-scr-cart-act-checkout" label="" codeviz_id="e-scr-cart-act-checkout" codeviz_kind="navigation" evidence="web/app/cart/page.tsx:26" codeviz_auto_route="544,288 336,288">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;strokeColor=#82b366;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="scr-cart" target="act-checkout">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="544" y="288"/>
+                <mxPoint x="336" y="288"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
-        <object id="e-act-checkout-scr-orders-id" label="" codeviz_id="e-act-checkout-scr-orders-id" codeviz_kind="navigation" evidence="web/app/cart/page.tsx:18">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#82b366;" edge="1" parent="1" source="act-checkout" target="scr-orders-id">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-act-checkout-scr-orders-id" label="" codeviz_id="e-act-checkout-scr-orders-id" codeviz_kind="navigation" evidence="web/app/cart/page.tsx:18" codeviz_auto_route="309,400 544,400">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;strokeColor=#82b366;exitX=0.33125;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="act-checkout" target="scr-orders-id">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="309" y="400"/>
+                <mxPoint x="544" y="400"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
-        <object id="e-act-checkout-api-post-api-orders" label="" codeviz_id="e-act-checkout-api-post-api-orders" codeviz_kind="sync" evidence="web/lib/api.ts:15, api/src/routes/orders.ts:10">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="act-checkout" target="api-post-api-orders">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-act-checkout-api-post-api-orders" label="" codeviz_id="e-act-checkout-api-post-api-orders" codeviz_kind="sync" evidence="web/lib/api.ts:15, api/src/routes/orders.ts:10" codeviz_auto_route="363,392 944,392">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;exitX=0.66875;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="act-checkout" target="api-post-api-orders">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="363" y="392"/>
+                <mxPoint x="944" y="392"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
-        <object id="e-api-post-api-orders-db-db" label="write order" codeviz_id="e-api-post-api-orders-db-db" codeviz_kind="data" evidence="api/src/routes/orders.ts:11">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=none;" edge="1" parent="1" source="api-post-api-orders" target="db-db">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-api-post-api-orders-db-db" label="write order" codeviz_id="e-api-post-api-orders-db-db" codeviz_kind="data" evidence="api/src/routes/orders.ts:11" codeviz_auto_route="944,528 1032,528 1032,752 852,752">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=classic;startArrow=none;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="api-post-api-orders" target="db-db">
+            <mxGeometry x="0.596" relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="944" y="528"/>
+                <mxPoint x="1032" y="528"/>
+                <mxPoint x="1032" y="752"/>
+                <mxPoint x="852" y="752"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
-        <object id="e-api-post-api-orders-ext-stripe" label="" codeviz_id="e-api-post-api-orders-ext-stripe" codeviz_kind="sync" evidence="api/src/routes/orders.ts:7">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="api-post-api-orders" target="ext-stripe">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-api-post-api-orders-ext-stripe" label="" codeviz_id="e-api-post-api-orders-ext-stripe" codeviz_kind="sync" evidence="api/src/routes/orders.ts:7" codeviz_auto_route="984,512 1152,512">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;exitX=0.75;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;" edge="1" parent="1" source="api-post-api-orders" target="ext-stripe">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="984" y="512"/>
+                <mxPoint x="1152" y="512"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
-        <object id="e-api-post-api-orders-queue-kafka" label="publishes order-created" codeviz_id="e-api-post-api-orders-queue-kafka" codeviz_kind="async" evidence="api/src/routes/orders.ts:13">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;" edge="1" parent="1" source="api-post-api-orders" target="queue-kafka">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-api-post-api-orders-queue-kafka" label="publishes order-created" codeviz_id="e-api-post-api-orders-queue-kafka" codeviz_kind="async" evidence="api/src/routes/orders.ts:13" codeviz_auto_route="904,528 752,528">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=open;endFill=0;exitX=0.25;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="api-post-api-orders" target="queue-kafka">
+            <mxGeometry x="0.148" relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="904" y="528"/>
+                <mxPoint x="752" y="528"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
-        <object id="e-scr-cart-act-remove" label="" codeviz_id="e-scr-cart-act-remove" codeviz_kind="navigation" evidence="web/components/CartItem.tsx:9">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#82b366;" edge="1" parent="1" source="scr-cart" target="act-remove">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-scr-cart-act-remove" label="" codeviz_id="e-scr-cart-act-remove" codeviz_kind="navigation" evidence="web/components/CartItem.tsx:9" codeviz_auto_route="504,280 144,280">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;strokeColor=#82b366;exitX=0.25;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="scr-cart" target="act-remove">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="504" y="280"/>
+                <mxPoint x="144" y="280"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
-        <object id="e-act-remove-api-delete-api-cart-id" label="" codeviz_id="e-act-remove-api-delete-api-cart-id" codeviz_kind="sync" evidence="web/lib/api.ts:11, api/src/routes/cart.ts:10">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="act-remove" target="api-delete-api-cart-id">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-act-remove-api-delete-api-cart-id" label="" codeviz_id="e-act-remove-api-delete-api-cart-id" codeviz_kind="sync" evidence="web/lib/api.ts:11, api/src/routes/cart.ts:10" codeviz_auto_route="171,384 752,384">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;exitX=0.66875;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="act-remove" target="api-delete-api-cart-id">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="171" y="384"/>
+                <mxPoint x="752" y="384"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
-        <object id="e-api-delete-api-cart-id-db-db" label="write cartItem" codeviz_id="e-api-delete-api-cart-id-db-db" codeviz_kind="data" evidence="api/src/routes/cart.ts:11">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=none;" edge="1" parent="1" source="api-delete-api-cart-id" target="db-db">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-api-delete-api-cart-id-db-db" label="write cartItem" codeviz_id="e-api-delete-api-cart-id-db-db" codeviz_kind="data" evidence="api/src/routes/cart.ts:11" codeviz_auto_route="752,528 664,528 664,760 852,760">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=classic;startArrow=none;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="api-delete-api-cart-id" target="db-db">
+            <mxGeometry x="0.451" relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="752" y="528"/>
+                <mxPoint x="664" y="528"/>
+                <mxPoint x="664" y="760"/>
+                <mxPoint x="852" y="760"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
-        <object id="e-scr-orders-id-api-get-api-orders-id" label="" codeviz_id="e-scr-orders-id-api-get-api-orders-id" codeviz_kind="sync" evidence="web/lib/api.ts:23, api/src/routes/orders.ts:17">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="scr-orders-id" target="api-get-api-orders-id">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-scr-orders-id-api-get-api-orders-id" label="" codeviz_id="e-scr-orders-id-api-get-api-orders-id" codeviz_kind="sync" evidence="web/lib/api.ts:23, api/src/routes/orders.ts:17" codeviz_auto_route="571,512 944,512">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;exitX=0.66875;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="scr-orders-id" target="api-get-api-orders-id">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="571" y="512"/>
+                <mxPoint x="944" y="512"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
-        <object id="e-api-get-api-orders-id-db-db" label="read order" codeviz_id="e-api-get-api-orders-id-db-db" codeviz_kind="data" evidence="api/src/routes/orders.ts:18">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=none;" edge="1" parent="1" source="api-get-api-orders-id" target="db-db">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-api-get-api-orders-id-db-db" label="read order" codeviz_id="e-api-get-api-orders-id-db-db" codeviz_kind="data" evidence="api/src/routes/orders.ts:18" codeviz_auto_route="944,760 852,760">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=classic;startArrow=none;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="api-get-api-orders-id" target="db-db">
+            <mxGeometry x="-0.708" relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="944" y="760"/>
+                <mxPoint x="852" y="760"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
-        <object id="e-scr-orders-id-act-cancel-order" label="" codeviz_id="e-scr-orders-id-act-cancel-order" codeviz_kind="navigation" evidence="web/app/orders/[id]/page.tsx:23">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#82b366;" edge="1" parent="1" source="scr-orders-id" target="act-cancel-order">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-scr-orders-id-act-cancel-order" label="" codeviz_id="e-scr-orders-id-act-cancel-order" codeviz_kind="navigation" evidence="web/app/orders/[id]/page.tsx:23" codeviz_auto_route="517,528 240,528">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;strokeColor=#82b366;exitX=0.33125;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="scr-orders-id" target="act-cancel-order">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="517" y="528"/>
+                <mxPoint x="240" y="528"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
-        <object id="e-act-cancel-order-scr-home" label="" codeviz_id="e-act-cancel-order-scr-home" codeviz_kind="navigation" evidence="web/app/orders/[id]/page.tsx:17">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#82b366;" edge="1" parent="1" source="act-cancel-order" target="scr-home">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-act-cancel-order-scr-home" label="" codeviz_id="e-act-cancel-order-scr-home" codeviz_kind="navigation" evidence="web/app/orders/[id]/page.tsx:17" codeviz_auto_route="213,648 544,648">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;strokeColor=#82b366;exitX=0.33125;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="act-cancel-order" target="scr-home">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="213" y="648"/>
+                <mxPoint x="544" y="648"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
-        <object id="e-act-cancel-order-api-delete-api-orders-id" label="" codeviz_id="e-act-cancel-order-api-delete-api-orders-id" codeviz_kind="sync" evidence="web/lib/api.ts:28, api/src/routes/orders.ts:21">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="act-cancel-order" target="api-delete-api-orders-id">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-act-cancel-order-api-delete-api-orders-id" label="" codeviz_id="e-act-cancel-order-api-delete-api-orders-id" codeviz_kind="sync" evidence="web/lib/api.ts:28, api/src/routes/orders.ts:21" codeviz_auto_route="267,640 848,640">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;exitX=0.66875;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="act-cancel-order" target="api-delete-api-orders-id">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="267" y="640"/>
+                <mxPoint x="848" y="640"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
         <object id="e-api-delete-api-orders-id-db-db" label="write order" codeviz_id="e-api-delete-api-orders-id-db-db" codeviz_kind="data" evidence="api/src/routes/orders.ts:22">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=none;" edge="1" parent="1" source="api-delete-api-orders-id" target="db-db">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=classic;startArrow=none;exitX=0.525;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="api-delete-api-orders-id" target="db-db">
             <mxGeometry relative="1" as="geometry"/>
           </mxCell>
         </object>
-        <object id="e-act-remove-end" label="" codeviz_id="e-act-remove-end" codeviz_kind="navigation" evidence="web/components/CartItem.tsx:9">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#82b366;" edge="1" parent="1" source="act-remove" target="end">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-act-remove-end" label="" codeviz_id="e-act-remove-end" codeviz_kind="navigation" evidence="web/components/CartItem.tsx:9" codeviz_auto_route="117,888 224,888">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;strokeColor=#82b366;exitX=0.33125;exitY=1;exitPerimeter=0;entryX=0.333333;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="act-remove" target="end">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="117" y="888"/>
+                <mxPoint x="224" y="888"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
-        <object id="e-scr-home-end" label="" codeviz_id="e-scr-home-end" codeviz_kind="navigation" evidence="web/app/page.tsx:3">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#82b366;" edge="1" parent="1" source="scr-home" target="end">
-            <mxGeometry relative="1" as="geometry"/>
+        <object id="e-scr-home-end" label="" codeviz_id="e-scr-home-end" codeviz_kind="navigation" evidence="web/app/page.tsx:3" codeviz_auto_route="544,888 264,888">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;strokeColor=#82b366;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.666667;entryY=0;entryPerimeter=0;" edge="1" parent="1" source="scr-home" target="end">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="544" y="888"/>
+                <mxPoint x="264" y="888"/>
+              </Array>
+            </mxGeometry>
           </mxCell>
         </object>
       </root>
@@ -249,37 +351,37 @@ expression: xml
         <mxCell id="legend-edges" value="&lt;b&gt;Edges&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;spacing=4;" vertex="1" parent="legend-1">
           <mxGeometry x="40" y="320" width="320" height="24" as="geometry"/>
         </mxCell>
-        <mxCell id="legend-edge-sync" value="sync call" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;labelPosition=right;align=left;" edge="1" parent="legend-1">
+        <mxCell id="legend-edge-sync" value="sync call" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;labelPosition=right;align=left;" edge="1" parent="legend-1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="40" y="352" as="sourcePoint"/>
             <mxPoint x="160" y="352" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
-        <mxCell id="legend-edge-async" value="async / messages" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;labelPosition=right;align=left;" edge="1" parent="legend-1">
+        <mxCell id="legend-edge-async" value="async / messages" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=open;endFill=0;labelPosition=right;align=left;" edge="1" parent="legend-1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="40" y="384" as="sourcePoint"/>
             <mxPoint x="160" y="384" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
-        <mxCell id="legend-edge-data" value="data access" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=none;labelPosition=right;align=left;" edge="1" parent="legend-1">
+        <mxCell id="legend-edge-data" value="data access" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=classic;startArrow=none;labelPosition=right;align=left;" edge="1" parent="legend-1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="40" y="416" as="sourcePoint"/>
             <mxPoint x="160" y="416" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
-        <mxCell id="legend-edge-navigation" value="navigation" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#82b366;labelPosition=right;align=left;" edge="1" parent="legend-1">
+        <mxCell id="legend-edge-navigation" value="navigation" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;strokeColor=#82b366;labelPosition=right;align=left;" edge="1" parent="legend-1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="40" y="448" as="sourcePoint"/>
             <mxPoint x="160" y="448" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
-        <mxCell id="legend-edge-branch" value="branch" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;labelPosition=right;align=left;" edge="1" parent="legend-1">
+        <mxCell id="legend-edge-branch" value="branch" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;labelPosition=right;align=left;" edge="1" parent="legend-1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="40" y="480" as="sourcePoint"/>
             <mxPoint x="160" y="480" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
-        <mxCell id="legend-edge-inferred" value="inferred (no evidence)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;dashed=1;strokeColor=#999999;fontColor=#999999;labelPosition=right;align=left;" edge="1" parent="legend-1">
+        <mxCell id="legend-edge-inferred" value="inferred (no evidence)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;dashed=1;strokeColor=#999999;fontColor=#999999;labelPosition=right;align=left;" edge="1" parent="legend-1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="40" y="512" as="sourcePoint"/>
             <mxPoint x="160" y="512" as="targetPoint"/>

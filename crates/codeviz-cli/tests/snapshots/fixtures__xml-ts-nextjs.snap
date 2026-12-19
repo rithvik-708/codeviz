@@ -1,5 +1,6 @@
 ---
 source: crates/codeviz-cli/tests/fixtures.rs
+assertion_line: 290
 expression: xml
 ---
 <mxfile host="codeviz" version="1">
@@ -13,23 +14,23 @@ expression: xml
             <mxGeometry x="40" y="48" width="40" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="db-database" label="Database&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Prisma&lt;/span&gt;" tooltip="Prisma · app/api/orders/route.ts:5" codeviz_id="db-database" codeviz_kind="database" codeviz_auto_pos="432,40" codeviz_auto_size="120,80" evidence="app/api/orders/route.ts:5">
+        <object id="db-database" label="Database&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Prisma&lt;/span&gt;" tooltip="Prisma · app/api/orders/route.ts:5" codeviz_id="db-database" codeviz_kind="database" codeviz_auto_pos="504,40" codeviz_auto_size="120,80" evidence="app/api/orders/route.ts:5">
           <mxCell style="shape=cylinder3;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
-            <mxGeometry x="432" y="40" width="120" height="80" as="geometry"/>
+            <mxGeometry x="504" y="40" width="120" height="80" as="geometry"/>
           </mxCell>
         </object>
-        <object id="web-storefront" label="storefront&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Next.js · React&lt;/span&gt;" tooltip="Next.js · React · ./ · package.json:2 · 5 routes · 2 pages · auth: NextAuth" codeviz_id="web-storefront" codeviz_kind="frontend" codeviz_auto_pos="176,48" codeviz_auto_size="160,64" evidence="package.json:2, package.json:7, package.json:9">
+        <object id="web-storefront" label="storefront&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Next.js · React&lt;/span&gt;" tooltip="Next.js · React · ./ · package.json:2 · 5 routes · 2 pages · auth: NextAuth" codeviz_id="web-storefront" codeviz_kind="frontend" codeviz_auto_pos="248,48" codeviz_auto_size="160,64" evidence="package.json:2, package.json:7, package.json:9">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
-            <mxGeometry x="176" y="48" width="160" height="64" as="geometry"/>
+            <mxGeometry x="248" y="48" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
         <object id="e-actor-user-web-storefront" label="HTTPS (inferred)" codeviz_id="e-actor-user-web-storefront" codeviz_kind="sync" evidence="" inferred="1">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;dashed=1;strokeColor=#999999;fontColor=#999999;" edge="1" parent="1" source="actor-user" target="web-storefront">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;dashed=1;strokeColor=#999999;fontColor=#999999;exitX=1;exitY=0.5;entryX=0;entryY=0.5;entryPerimeter=0;" edge="1" parent="1" source="actor-user" target="web-storefront">
             <mxGeometry relative="1" as="geometry"/>
           </mxCell>
         </object>
         <object id="e-web-storefront-db-database" label="order" codeviz_id="e-web-storefront-db-database" codeviz_kind="data" evidence="app/api/orders/route.ts:5, app/api/orders/route.ts:9">
-          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=none;" edge="1" parent="1" source="web-storefront" target="db-database">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=classic;startArrow=none;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" edge="1" parent="1" source="web-storefront" target="db-database">
             <mxGeometry relative="1" as="geometry"/>
           </mxCell>
         </object>
@@ -59,25 +60,25 @@ expression: xml
         <mxCell id="legend-edges" value="&lt;b&gt;Edges&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;spacing=4;" vertex="1" parent="legend-1">
           <mxGeometry x="40" y="208" width="320" height="24" as="geometry"/>
         </mxCell>
-        <mxCell id="legend-edge-sync" value="sync call" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;labelPosition=right;align=left;" edge="1" parent="legend-1">
+        <mxCell id="legend-edge-sync" value="sync call" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;labelPosition=right;align=left;" edge="1" parent="legend-1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="40" y="240" as="sourcePoint"/>
             <mxPoint x="160" y="240" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
-        <mxCell id="legend-edge-async" value="async / messages" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;labelPosition=right;align=left;" edge="1" parent="legend-1">
+        <mxCell id="legend-edge-async" value="async / messages" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=open;endFill=0;labelPosition=right;align=left;" edge="1" parent="legend-1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="40" y="272" as="sourcePoint"/>
             <mxPoint x="160" y="272" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
-        <mxCell id="legend-edge-data" value="data access" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=none;labelPosition=right;align=left;" edge="1" parent="legend-1">
+        <mxCell id="legend-edge-data" value="data access" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=classic;startArrow=none;labelPosition=right;align=left;" edge="1" parent="legend-1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="40" y="304" as="sourcePoint"/>
             <mxPoint x="160" y="304" as="targetPoint"/>
           </mxGeometry>
         </mxCell>
-        <mxCell id="legend-edge-inferred" value="inferred (no evidence)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;dashed=1;strokeColor=#999999;fontColor=#999999;labelPosition=right;align=left;" edge="1" parent="legend-1">
+        <mxCell id="legend-edge-inferred" value="inferred (no evidence)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;labelBackgroundColor=default;endArrow=block;endFill=1;dashed=1;strokeColor=#999999;fontColor=#999999;labelPosition=right;align=left;" edge="1" parent="legend-1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="40" y="336" as="sourcePoint"/>
             <mxPoint x="160" y="336" as="targetPoint"/>

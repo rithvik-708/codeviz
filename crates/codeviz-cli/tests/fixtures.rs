@@ -134,6 +134,130 @@ fn assert_edges_cite_or_are_inferred(xml: &str) {
     }
 }
 
+/// A `key=value` from the `style` of a cell's raw XML.
+fn style_value(raw: &str, key: &str) -> Option<f64> {
+    let style = raw.split("style=\"").nth(1)?.split('"').next()?;
+    style
+        .split(';')
+        .find_map(|kv| kv.strip_prefix(&format!("{key}=")))
+        .and_then(|v| v.parse().ok())
+}
+
+/// x, y, width, height.
+type Frame = (f64, f64, f64, f64);
+
+/// An attribute of the `<object>` head of a cell's raw XML, entities decoded.
+fn head_attr(raw: &str, key: &str) -> Option<String> {
+    let head = raw.split('>').next()?;
+    let v = head
+        .split(&format!(" {key}=\""))
+        .nth(1)?
+        .split('"')
+        .next()?;
+    Some(
+        v.replace("&lt;", "<")
+            .replace("&gt;", ">")
+            .replace("&quot;", "\"")
+            .replace("&amp;", "&"),
+    )
+}
+
+/// The geometry's relative `x` (draw.io's label position along the edge).
+fn label_x(raw: &str) -> f64 {
+    raw.split("<mxGeometry")
+        .nth(1)
+        .and_then(|g| g.split('>').next())
+        .and_then(|g| g.split(" x=\"").nth(1))
+        .and_then(|v| v.split('"').next())
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(0.0)
+}
+
+/// Every edge is routed: its path (exit point, waypoints, entry point) is
+/// made of horizontal and vertical segments, none of which passes through a
+/// box. Read back from the file, as draw.io would.
+fn assert_routes_clear(name: &str, xml: &str, labels_clear: bool) {
+    let prev = codeviz_drawio::previous::read_previous(xml).unwrap();
+    let abs = |id: &str| -> Frame {
+        let c = &prev.cells[id];
+        let r = c.rect.unwrap();
+        let (mut x, mut y) = (f64::from(r.x), f64::from(r.y));
+        if let Some(p) = prev.cells.get(&c.parent).and_then(|p| p.rect) {
+            x += f64::from(p.x);
+            y += f64::from(p.y);
+        }
+        (x, y, f64::from(r.w), f64::from(r.h))
+    };
+    let boxes: Vec<(&String, Frame)> = prev
+        .cells
+        .iter()
+        .filter(|(_, c)| !c.edge && !c.group)
+        .map(|(id, _)| (id, abs(id)))
+        .collect();
+    let mut edges = 0;
+    for (id, c) in prev.cells.iter().filter(|(_, c)| c.edge) {
+        edges += 1;
+        let (s, t) = (
+            abs(c.source.as_deref().unwrap()),
+            abs(c.target.as_deref().unwrap()),
+        );
+        let v = |k: &str| style_value(&c.raw, k).unwrap_or_else(|| panic!("{name} {id}: no {k}"));
+        let mut line = vec![(s.0 + s.2 * v("exitX"), s.1 + s.3 * v("exitY"))];
+        line.extend(c.points.iter().map(|&(x, y)| (f64::from(x), f64::from(y))));
+        line.push((t.0 + t.2 * v("entryX"), t.1 + t.3 * v("entryY")));
+        if labels_clear {
+            // Where draw.io puts the label: relative x along the path.
+            let text = head_attr(&c.raw, "label").unwrap_or_default();
+            if !text.is_empty() {
+                let lens: Vec<f64> = line
+                    .windows(2)
+                    .map(|w| (w[0].0 - w[1].0).abs() + (w[0].1 - w[1].1).abs())
+                    .collect();
+                let total: f64 = lens.iter().sum();
+                let mut left = total * (label_x(&c.raw) + 1.0) / 2.0;
+                let mut at = line[0];
+                for (w, l) in line.windows(2).zip(&lens) {
+                    if left <= *l {
+                        let f = if *l > 0.0 { left / l } else { 0.0 };
+                        at = (
+                            w[0].0 + (w[1].0 - w[0].0) * f,
+                            w[0].1 + (w[1].1 - w[0].1) * f,
+                        );
+                        break;
+                    }
+                    left -= l;
+                }
+                // Same estimate as the router: 7 px a character, 16 px high.
+                let (lw, lh) = (7.0 * text.chars().count() as f64 + 8.0, 16.0);
+                let (x0, y0) = (at.0 - lw / 2.0, at.1 - lh / 2.0);
+                for (bid, r) in &boxes {
+                    // 1 px for the rounding of the written position.
+                    let over = x0 < r.0 + r.2 - 1.0
+                        && x0 + lw > r.0 + 1.0
+                        && y0 < r.1 + r.3 - 1.0
+                        && y0 + lh > r.1 + 1.0;
+                    assert!(!over, "{name} {id}: label {text:?} at {at:?} covers {bid}");
+                }
+            }
+        }
+        for w in line.windows(2) {
+            let (a, b) = (w[0], w[1]);
+            let straight = (a.0 - b.0).abs() < 0.01 || (a.1 - b.1).abs() < 0.01;
+            assert!(straight, "{name} {id}: diagonal segment {a:?}-{b:?}");
+            let (x0, x1) = (a.0.min(b.0), a.0.max(b.0));
+            let (y0, y1) = (a.1.min(b.1), a.1.max(b.1));
+            for (bid, r) in &boxes {
+                let inside = x0 < r.0 + r.2 - 0.5
+                    && x1 > r.0 + 0.5
+                    && y0 < r.1 + r.3 - 0.5
+                    && y1 > r.1 + 0.5;
+                assert!(!inside, "{name} {id}: segment {a:?}-{b:?} crosses {bid}");
+            }
+        }
+    }
+    assert!(edges > 0, "{name}: no edges");
+}
+
 #[test]
 fn inspect_snapshots() {
     for name in FIXTURES {
@@ -160,10 +284,26 @@ fn system_snapshots_and_determinism() {
         let pages = codeviz_drawio::check(&xml).unwrap_or_else(|e| panic!("{name}: {e}"));
         assert_eq!(pages.len(), 2, "{name}: expected diagram + legend pages");
         assert!(pages[0].vertices > 0, "{name}: empty diagram");
+        assert_routes_clear(name, &xml, true);
 
         insta::assert_json_snapshot!(format!("result-{name}"), result);
         insta::assert_snapshot!(format!("xml-{name}"), xml);
     }
+}
+
+#[test]
+fn columns_follow_the_edges() {
+    // compose-multi: user -> gateway -> web -> api. Sorting by kind alone put
+    // the web app left of the gateway that serves it.
+    let tmp = tempfile::tempdir().unwrap();
+    let out = tmp.path().join("s.drawio");
+    system("compose-multi", &out, &[]);
+    let xml = std::fs::read_to_string(&out).unwrap();
+    let prev = codeviz_drawio::previous::read_previous(&xml).unwrap();
+    let x = |id: &str| prev.cells[id].rect.unwrap().x;
+    assert!(x("gw-gateway") < x("web-web"), "gateway after web");
+    assert!(x("web-web") < x("svc-api"), "web after api");
+    assert!(x("svc-api") < x("job-worker"));
 }
 
 #[test]
@@ -198,6 +338,7 @@ fn workflow_snapshots_and_determinism() {
         assert!(xml.contains("codeviz_id=\"end\""), "{name}: no end");
         assert!(xml.contains("codeviz_id=\"lane-user\""), "{name}: no lanes");
         assert_edges_cite_or_are_inferred(&xml);
+        assert_routes_clear(&format!("{name} {flow}"), &xml, true);
 
         insta::assert_json_snapshot!(format!("workflow-result-{name}-{flow}"), result);
         insta::assert_snapshot!(format!("workflow-xml-{name}-{flow}"), xml);
