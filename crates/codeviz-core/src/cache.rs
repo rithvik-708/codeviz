@@ -61,6 +61,16 @@ impl Cache {
         Ok(())
     }
 
+    /// Remove one entry. A missing entry is not an error.
+    pub fn remove(&self, namespace: &str, key: &str) -> Result<(), CoreError> {
+        let path = self.path(namespace, key);
+        match std::fs::remove_file(&path) {
+            Ok(()) => Ok(()),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+            Err(e) => Err(CoreError::io(&path, e)),
+        }
+    }
+
     /// Remove the whole cache directory.
     pub fn clear(&self) -> Result<bool, CoreError> {
         match std::fs::remove_dir_all(&self.dir) {

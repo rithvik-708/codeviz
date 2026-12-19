@@ -43,6 +43,16 @@ impl Issue {
     }
 }
 
+/// Ids become draw.io cell ids: they start with a lowercase letter, use only
+/// `a-z 0-9 - _ .`, and never take the renderer's reserved `legend` prefix.
+pub fn is_valid_id(id: &str) -> bool {
+    id.starts_with(|c: char| c.is_ascii_lowercase())
+        && id
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, '-' | '_' | '.'))
+        && !id.starts_with("legend")
+}
+
 /// True when no issue is an error.
 pub fn is_valid(issues: &[Issue]) -> bool {
     issues.iter().all(|i| i.severity != Severity::Error)
@@ -64,6 +74,20 @@ pub fn validate(d: &Diagram, facts: &Facts, profile: Option<&StackProfile>) -> V
             issues.push(Issue::error(
                 "duplicate_id",
                 format!("id `{id}` is used more than once"),
+            ));
+        }
+    }
+    for id in d
+        .groups
+        .iter()
+        .map(|g| &g.id)
+        .chain(d.nodes.iter().map(|n| &n.id))
+        .chain(d.edges.iter().map(|e| &e.id))
+    {
+        if !is_valid_id(id) {
+            issues.push(Issue::error(
+                "invalid_id",
+                format!("id `{id}` must be a lowercase slug such as `svc-orders`"),
             ));
         }
     }
@@ -157,13 +181,15 @@ fn check_label(issues: &mut Vec<Issue>, id: &str, label: &str) {
 fn check_components_present(d: &Diagram, p: &StackProfile, issues: &mut Vec<Issue>) {
     let notes = d.notes.join("\n").to_lowercase();
     for c in &p.components {
+        // Citing the component's evidence counts whatever the node kind: an
+        // external answered as "internal service" is drawn as a service.
         let drawn = d.nodes.iter().any(|n| {
-            n.kind.is_store_or_external()
-                && (n.evidence.iter().any(|f| c.evidence.contains(f))
-                    || n.label.eq_ignore_ascii_case(&c.name)
-                    || n.tech
-                        .as_deref()
-                        .is_some_and(|t| t.to_lowercase().contains(&c.tech.to_lowercase())))
+            n.evidence.iter().any(|f| c.evidence.contains(f))
+                || (n.kind.is_store_or_external()
+                    && (n.label.eq_ignore_ascii_case(&c.name)
+                        || n.tech
+                            .as_deref()
+                            .is_some_and(|t| t.to_lowercase().contains(&c.tech.to_lowercase()))))
         });
         let noted = notes.contains(&c.name.to_lowercase());
         if !drawn && !noted {

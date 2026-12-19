@@ -5,6 +5,7 @@
 //! deterministic code draws them.
 
 pub mod cache;
+pub mod clarify;
 pub mod config;
 pub mod enrich;
 pub mod error;
@@ -16,9 +17,11 @@ pub mod pipeline;
 pub mod repo;
 pub mod routes;
 pub mod stack;
+pub mod synth;
 pub mod util;
 pub mod validate;
 
+pub use clarify::{Clarified, Clarifier, RunRecord};
 pub use config::Config;
 pub use error::{CoreError, StageError};
 pub use facts::{Fact, FactId, FactKind, Facts, Span};
@@ -35,3 +38,4 @@ pub use repo::{FileEntry, Language, RepoIndex, UnitRoot};
 pub use stack::{
     Component, ComponentKind, Link, LinkVia, Signal, SignalKind, StackProfile, Unit, UnitKind,
 };
+pub use synth::{Proposal, Repair, SynthContext, Synthesizer};

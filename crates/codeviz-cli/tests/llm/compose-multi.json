@@ -1,0 +1,333 @@
+{
+ "kind": "system",
+ "title": "Orders platform",
+ "groups": [
+  {
+   "id": "grp-compose",
+   "label": "compose-multi (docker-compose)",
+   "kind": "deployment"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "actor-user",
+   "label": "User",
+   "kind": "actor",
+   "evidence": []
+  },
+  {
+   "id": "cache-cache",
+   "label": "Cache",
+   "kind": "cache",
+   "tech": "Redis 7",
+   "group": "grp-compose",
+   "description": "Redis 7 \u00b7 docker-compose.yml:38",
+   "evidence": [
+    "f08df9e468fe",
+    "f64ef6055a06"
+   ]
+  },
+  {
+   "id": "db-db",
+   "label": "Orders DB",
+   "kind": "database",
+   "tech": "PostgreSQL 16",
+   "group": "grp-compose",
+   "description": "PostgreSQL 16 \u00b7 docker-compose.yml:35",
+   "evidence": [
+    "f5cf2ee5823a",
+    "f215583aa2f9",
+    "f77fc4c0239d"
+   ]
+  },
+  {
+   "id": "ext-geocoder",
+   "label": "Geocoder",
+   "kind": "external_api",
+   "description": ".env.example:4",
+   "evidence": [
+    "fd60685a47a6"
+   ]
+  },
+  {
+   "id": "ext-openai",
+   "label": "OpenAI",
+   "kind": "external_api",
+   "description": ".env.example:3",
+   "evidence": [
+    "fbb15a74a7c8",
+    "fd61f80c526b",
+    "f3db6df75fd1"
+   ]
+  },
+  {
+   "id": "ext-partner",
+   "label": "Partner",
+   "kind": "external_api",
+   "tech": "api.partner-logistics.example.com",
+   "description": "api.partner-logistics.example.com \u00b7 .env.example:5",
+   "evidence": [
+    "f91010cba58c",
+    "f2dfbcc1389c"
+   ]
+  },
+  {
+   "id": "ext-stripe",
+   "label": "Stripe",
+   "kind": "external_api",
+   "description": ".env.example:2",
+   "evidence": [
+    "f553e3eff881",
+    "f2e67e2b3911",
+    "fd319ac570dc"
+   ]
+  },
+  {
+   "id": "gw-gateway",
+   "label": "Gateway",
+   "kind": "service",
+   "tech": "nginx",
+   "group": "grp-compose",
+   "description": "nginx in front of the storefront and the API.",
+   "evidence": [
+    "f4b7526989cb",
+    "f565e445235a",
+    "fa64fdd60ddf"
+   ]
+  },
+  {
+   "id": "job-worker",
+   "label": "Receipt worker",
+   "kind": "job",
+   "tech": "Celery",
+   "group": "grp-compose",
+   "description": "Celery task send_receipt: reads orders, writes receipts, uses OpenAI.",
+   "evidence": [
+    "faac22383e08",
+    "fffa2cd034e9",
+    "fb38786e844f"
+   ]
+  },
+  {
+   "id": "queue-mq",
+   "label": "Task queue",
+   "kind": "queue",
+   "tech": "RabbitMQ 3",
+   "group": "grp-compose",
+   "description": "RabbitMQ 3 \u00b7 docker-compose.yml:41",
+   "evidence": [
+    "f42dd37ecc00",
+    "f41c05388ae0",
+    "f7a2aee262d6",
+    "fe1bd4a6f397"
+   ]
+  },
+  {
+   "id": "svc-api",
+   "label": "Orders API",
+   "kind": "service",
+   "tech": "Express \u00b7 Prisma",
+   "group": "grp-compose",
+   "description": "Serves GET/POST /api/orders; charges via Stripe, quotes via Partner, queues receipt emails.",
+   "evidence": [
+    "fecf6ec3c4d3",
+    "f2b783821361",
+    "fff7366ea4f6",
+    "fb0a87310ef5"
+   ]
+  },
+  {
+   "id": "web-web",
+   "label": "Storefront",
+   "kind": "frontend",
+   "tech": "Next.js \u00b7 React",
+   "group": "grp-compose",
+   "description": "Next.js pages / and /orders; calls the Orders API.",
+   "evidence": [
+    "f372686c622d",
+    "f44a77cc71f7",
+    "f7c555bdb176",
+    "fb42e937702f"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "id": "e-actor-user-gw-gateway",
+   "from": "actor-user",
+   "to": "gw-gateway",
+   "label": "HTTPS",
+   "kind": {
+    "type": "sync"
+   },
+   "evidence": [
+    "fa64fdd60ddf"
+   ]
+  },
+  {
+   "id": "e-gw-gateway-svc-api",
+   "from": "gw-gateway",
+   "to": "svc-api",
+   "kind": {
+    "type": "sync"
+   },
+   "evidence": [
+    "f89d60a71fc3"
+   ]
+  },
+  {
+   "id": "e-gw-gateway-web-web",
+   "from": "gw-gateway",
+   "to": "web-web",
+   "kind": {
+    "type": "sync"
+   },
+   "evidence": [
+    "ff7534342d82"
+   ]
+  },
+  {
+   "id": "e-job-worker-db-db",
+   "from": "job-worker",
+   "to": "db-db",
+   "label": "orders",
+   "kind": {
+    "type": "data"
+   },
+   "evidence": [
+    "f4cb52ff3798",
+    "ff604192cca1",
+    "f77fc4c0239d",
+    "f72ae49fbaa1",
+    "f4adb72acada"
+   ]
+  },
+  {
+   "id": "e-job-worker-ext-openai",
+   "from": "job-worker",
+   "to": "ext-openai",
+   "kind": {
+    "type": "sync"
+   },
+   "evidence": [
+    "fd61f80c526b",
+    "f3db6df75fd1"
+   ],
+   "label": "writes receipt text"
+  },
+  {
+   "id": "e-queue-mq-job-worker",
+   "from": "queue-mq",
+   "to": "job-worker",
+   "label": "consumes send_receipt",
+   "kind": {
+    "type": "async"
+   },
+   "evidence": [
+    "f1e2390c55b2",
+    "fb3afadcaaa0",
+    "fe1bd4a6f397"
+   ]
+  },
+  {
+   "id": "e-svc-api-cache-cache",
+   "from": "svc-api",
+   "to": "cache-cache",
+   "kind": {
+    "type": "data"
+   },
+   "evidence": [
+    "f64ef6055a06",
+    "f5e85faa9856",
+    "fdf9f2637faf",
+    "fb475a5aa997"
+   ]
+  },
+  {
+   "id": "e-svc-api-db-db",
+   "from": "svc-api",
+   "to": "db-db",
+   "label": "order",
+   "kind": {
+    "type": "data"
+   },
+   "evidence": [
+    "f215583aa2f9",
+    "f715ecf5114a",
+    "f74bf2fa6a75",
+    "f473b39e4435",
+    "fda87be0dc82"
+   ]
+  },
+  {
+   "id": "e-svc-api-ext-partner",
+   "from": "svc-api",
+   "to": "ext-partner",
+   "kind": {
+    "type": "sync"
+   },
+   "evidence": [
+    "f2dfbcc1389c"
+   ],
+   "label": "POST /v2/quotes"
+  },
+  {
+   "id": "e-svc-api-ext-stripe",
+   "from": "svc-api",
+   "to": "ext-stripe",
+   "kind": {
+    "type": "sync"
+   },
+   "evidence": [
+    "f2e67e2b3911",
+    "fd319ac570dc"
+   ],
+   "label": "charges"
+  },
+  {
+   "id": "e-svc-api-queue-mq",
+   "from": "svc-api",
+   "to": "queue-mq",
+   "label": "publishes emails",
+   "kind": {
+    "type": "async"
+   },
+   "evidence": [
+    "f41c05388ae0",
+    "fb7e6562132c",
+    "f18f9f09b0c4",
+    "f7a2aee262d6"
+   ]
+  },
+  {
+   "id": "e-web-web-svc-api",
+   "from": "web-web",
+   "to": "svc-api",
+   "kind": {
+    "type": "sync"
+   },
+   "evidence": [
+    "f1e82cc8a2a5",
+    "ff43082e21f2",
+    "f5446668d325",
+    "f91e3274d3ea"
+   ],
+   "label": "REST /api/orders"
+  }
+ ],
+ "notes": [
+  "Left out dev/ops helper containers: adminer.",
+  "Geocoder appears only as GEOCODER_API_KEY in .env.example; no code calls it yet."
+ ],
+ "questions": [
+  {
+   "id": "geocoder-in-use",
+   "text": "Geocoder is configured but no code calls it. Keep it on the diagram?",
+   "kind": "confirm",
+   "default": true,
+   "evidence": [
+    ".env.example:4"
+   ]
+  }
+ ]
+}

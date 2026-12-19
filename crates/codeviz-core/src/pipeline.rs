@@ -9,14 +9,16 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 
 use crate::cache::Cache;
+use crate::clarify::{self, Clarifier, MAX_QUESTIONS, RUNS_NAMESPACE, RunRecord};
 use crate::config::Config;
 use crate::error::{CoreError, StageError};
 use crate::facts::Facts;
 use crate::fallback::{self, FallbackOptions};
-use crate::ir::{Answered, Diagram, DiagramKind, Question};
+use crate::ir::{AnswerSource, AnswerValue, Answered, Diagram, DiagramKind, Question};
 use crate::layout::{Layout, Layouter};
 use crate::repo::RepoIndex;
 use crate::stack::StackProfile;
+use crate::synth::{self, SynthContext, Synthesizer};
 use crate::validate::{self, Severity};
 
 pub trait Scanner: Send + Sync {
@@ -65,6 +67,10 @@ pub struct Stages<'a> {
     pub extractor: &'a dyn FactExtractor,
     pub layouter: &'a dyn Layouter,
     pub renderer: &'a dyn Renderer,
+    /// The model. None draws the facts-only diagram.
+    pub synthesizer: Option<&'a dyn Synthesizer>,
+    /// Asks clarifying questions. None uses the defaults.
+    pub clarifier: Option<&'a dyn Clarifier>,
 }
 
 #[derive(Debug, Clone)]
@@ -80,6 +86,8 @@ pub struct RunConfig {
     pub no_llm: bool,
     pub non_interactive: bool,
     pub config: Config,
+    /// Where paused runs are recorded for `codeviz answer`. None records nothing.
+    pub cache_dir: Option<PathBuf>,
 }
 
 impl RunConfig {
@@ -93,6 +101,7 @@ impl RunConfig {
             no_llm: true,
             non_interactive: true,
             config: Config::default(),
+            cache_dir: None,
         }
     }
 }
@@ -114,8 +123,12 @@ pub struct RunResult {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub output: Option<String>,
     pub title: String,
-    /// "facts-only" or the provider/model that synthesized the graph.
+    /// "facts-only", the provider:model that synthesized the graph, or
+    /// "facts-only (fallback)" when the model's output was rejected.
     pub synthesis: String,
+    /// Every model response came from the response cache.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub cached: bool,
     pub nodes: usize,
     pub edges: usize,
     pub inferred_edges: usize,
@@ -126,8 +139,15 @@ pub struct RunResult {
     /// Pending questions when `status` is `needs_input`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub questions: Vec<Question>,
+    /// `codeviz.toml`, when answers given during this run were saved to it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub saved_answers: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub warnings: Vec<String>,
+}
+
+fn is_false(b: &bool) -> bool {
+    !*b
 }
 
 /// Output of the analysis stages (no model call).
@@ -187,10 +207,6 @@ pub fn run(cfg: &RunConfig, stages: &Stages<'_>) -> Result<RunResult, CoreError>
     let analysis = analyze(cfg, stages)?;
     let run_id = run_id(cfg, &analysis.index)?;
     let mut warnings = Vec::new();
-    if !cfg.no_llm {
-        warnings
-            .push("no LLM provider is available yet; drew a facts-only diagram (--no-llm)".into());
-    }
     if cfg.depth > 1 {
         warnings.push(format!(
             "--depth {} needs code-level facts; drew depth 1",
@@ -198,16 +214,35 @@ pub fn run(cfg: &RunConfig, stages: &Stages<'_>) -> Result<RunResult, CoreError>
         ));
     }
 
+    // Clarify: questions from the stack profile first.
+    let profile_questions = &analysis.profile.questions;
+    let saved = clarify::normalize(&cfg.config.answers, profile_questions);
+    let asked = clarify::ask(
+        profile_questions,
+        &saved,
+        stages.clarifier,
+        cfg.non_interactive,
+        MAX_QUESTIONS,
+    )?;
+    if asked.paused {
+        return pause(cfg, &run_id, asked.defaulted, &[], warnings);
+    }
+    let mut given = asked.given.clone();
+    let mut answers = saved.clone();
+    answers.extend(given.clone());
+    let mut answered = clarify::answered(profile_questions, &saved, &given);
+    answered.extend(clarify::earlier_model_answers(&saved, profile_questions));
+    let budget = MAX_QUESTIONS.saturating_sub(asked_count(profile_questions, &saved));
+
     let opts = FallbackOptions {
         repo_name: &analysis.index.name,
         names: Some(&cfg.config.names),
-        answers: Some(&cfg.config.answers),
+        answers: Some(&answers),
     };
-    let (mut diagram, answered) =
-        fallback::system_diagram(&analysis.profile, &analysis.facts, &opts);
+    let (mut draft, _) = fallback::system_diagram(&analysis.profile, &analysis.facts, &opts);
     let mut check_profile = Some(&analysis.profile);
     if let Some(focus) = &cfg.focus {
-        diagram = fallback::apply_focus(&diagram, &analysis.profile, focus).ok_or_else(|| {
+        draft = fallback::apply_focus(&draft, &analysis.profile, focus).ok_or_else(|| {
             let known: Vec<&str> = analysis
                 .profile
                 .units
@@ -221,6 +256,129 @@ pub fn run(cfg: &RunConfig, stages: &Stages<'_>) -> Result<RunResult, CoreError>
         })?;
         // Focused diagrams deliberately leave out unrelated stores.
         check_profile = None;
+    }
+
+    let mut model_questions: Vec<Question> = Vec::new();
+    let mut diagram;
+    let mut synthesis = "facts-only".to_string();
+    let mut cached = false;
+    let synthesizer = stages.synthesizer.filter(|_| !cfg.no_llm);
+    if !cfg.no_llm && synthesizer.is_none() {
+        warnings.push("no LLM provider is available; drew a facts-only diagram".into());
+    }
+    match synthesizer {
+        Some(s) if !draft.nodes.is_empty() => {
+            let ctx = SynthContext {
+                kind: cfg.kind,
+                repo_name: &analysis.index.name,
+                root: &cfg.root,
+                profile: &analysis.profile,
+                facts: &analysis.facts,
+                focus: cfg.focus.as_deref(),
+                depth: cfg.depth,
+                answered: &answered,
+                draft: &draft,
+                final_pass: false,
+            };
+            let first = synth::synthesize(s, &ctx, check_profile);
+            warnings.extend(first.warnings.iter().cloned());
+            synthesis = first.source.clone();
+            cached = first.cached;
+            diagram = first.diagram;
+
+            // Questions the model raised, within what is left of the budget.
+            model_questions = first
+                .questions
+                .into_iter()
+                .filter(|q| !answers.contains_key(&q.id))
+                .collect();
+            if !model_questions.is_empty() {
+                let asked = clarify::ask(
+                    &model_questions,
+                    &answers,
+                    stages.clarifier,
+                    cfg.non_interactive,
+                    budget,
+                )?;
+                if asked.paused {
+                    return pause(cfg, &run_id, asked.defaulted, &model_questions, warnings);
+                }
+                let changed = asked.given.iter().any(|(id, a)| {
+                    model_questions
+                        .iter()
+                        .any(|q| &q.id == id && &q.default != a)
+                });
+                let mut model_answered =
+                    clarify::answered(&model_questions, &answers, &asked.given);
+                // Saved as text: the question itself is not saved, so the next
+                // run's model sees a readable answer.
+                for a in &model_answered {
+                    if a.source == AnswerSource::User {
+                        given.insert(
+                            a.id.clone(),
+                            clarify::model_answer_value(&a.text, &a.answer),
+                        );
+                    }
+                }
+                answered.append(&mut model_answered);
+                if changed {
+                    let ctx = SynthContext {
+                        kind: cfg.kind,
+                        repo_name: &analysis.index.name,
+                        root: &cfg.root,
+                        profile: &analysis.profile,
+                        facts: &analysis.facts,
+                        focus: cfg.focus.as_deref(),
+                        depth: cfg.depth,
+                        answered: &answered,
+                        draft: &draft,
+                        final_pass: true,
+                    };
+                    let second = synth::synthesize(s, &ctx, check_profile);
+                    if second.source == synthesis {
+                        diagram = second.diagram;
+                        cached &= second.cached;
+                        warnings.extend(second.warnings);
+                    } else {
+                        warnings.push(format!(
+                            "redrawing with your answers failed ({}); kept the first model diagram",
+                            second.warnings.join("; ")
+                        ));
+                    }
+                }
+            }
+            if first.used_model {
+                // Overrides keyed by detected name match the draft's labels
+                // before renaming; carry them over by node id.
+                let plain = FallbackOptions {
+                    names: None,
+                    ..opts.clone()
+                };
+                let (detected, _) =
+                    fallback::system_diagram(&analysis.profile, &analysis.facts, &plain);
+                apply_names(&mut diagram, &detected, &cfg.config.names);
+            }
+            add_default_notes(&mut diagram, &answered);
+        }
+        _ => diagram = draft,
+    }
+
+    let defaulted: Vec<Question> = profile_questions
+        .iter()
+        .chain(&model_questions)
+        .filter(|q| {
+            answered
+                .iter()
+                .any(|a| a.id == q.id && a.source == AnswerSource::Default)
+        })
+        .cloned()
+        .collect();
+    if !defaulted.is_empty()
+        && let Err(e) = record(cfg, &run_id, &defaulted, &model_questions, false)
+    {
+        warnings.push(format!(
+            "could not record the run for `codeviz answer`: {e}"
+        ));
     }
 
     if diagram.nodes.is_empty() {
@@ -264,19 +422,143 @@ pub fn run(cfg: &RunConfig, stages: &Stages<'_>) -> Result<RunResult, CoreError>
         std::fs::create_dir_all(parent).map_err(|e| CoreError::io(parent, e))?;
     }
     std::fs::write(&out, text).map_err(|e| CoreError::io(&out, e))?;
+    // Saved only once the diagram is written, so a failed run saves nothing.
+    let saved_answers = clarify::save_answers(&cfg.root, &given)?.map(|p| p.display().to_string());
 
     Ok(RunResult {
         status: RunStatus::Done,
         run_id,
         output: Some(out.display().to_string()),
         title: diagram.title.clone(),
-        synthesis: "facts-only".into(),
+        synthesis,
+        cached,
         nodes: diagram.nodes.len(),
         edges: diagram.edges.len(),
         inferred_edges: diagram.edges.iter().filter(|e| e.is_inferred()).count(),
         assumptions: diagram.notes.clone(),
         answered,
         questions: vec![],
+        saved_answers,
+        warnings,
+    })
+}
+
+/// How many of `questions` had no saved answer (and so were up for asking).
+fn asked_count(
+    questions: &[Question],
+    saved: &std::collections::BTreeMap<String, AnswerValue>,
+) -> usize {
+    questions
+        .iter()
+        .filter(|q| {
+            !saved
+                .get(&q.id)
+                .is_some_and(|a| clarify::is_valid_answer(q, a))
+        })
+        .count()
+        .min(MAX_QUESTIONS)
+}
+
+/// Rename nodes per `codeviz.toml` `[names]`. A key is a node id or a
+/// detected name; detected names are looked up on the draft built without
+/// overrides (`detected`), whose ids the model reuses.
+fn apply_names(
+    d: &mut Diagram,
+    detected: &Diagram,
+    names: &std::collections::BTreeMap<String, String>,
+) {
+    if names.is_empty() {
+        return;
+    }
+    for n in &mut d.nodes {
+        let by_detected = detected
+            .nodes
+            .iter()
+            .find(|o| o.id == n.id)
+            .and_then(|o| names.get(&o.label));
+        if let Some(label) = names
+            .get(&n.id)
+            .or(by_detected)
+            .or_else(|| names.get(&n.label))
+        {
+            n.label = crate::ir::cap_label(label);
+        }
+    }
+}
+
+/// Record each defaulted answer on the legend, as the facts-only path does.
+fn add_default_notes(d: &mut Diagram, answered: &[Answered]) {
+    for a in answered
+        .iter()
+        .filter(|a| a.source == AnswerSource::Default)
+    {
+        let tag = format!("[{}]", a.id);
+        if !d.notes.iter().any(|n| n.contains(&tag)) {
+            d.notes
+                .push(format!("{} Assumed: {}. {tag}", a.text, a.answer));
+        }
+    }
+}
+
+fn record(
+    cfg: &RunConfig,
+    run_id: &str,
+    questions: &[Question],
+    model: &[Question],
+    paused: bool,
+) -> Result<(), CoreError> {
+    let Some(dir) = &cfg.cache_dir else {
+        return Ok(());
+    };
+    let rec = RunRecord {
+        run_id: run_id.to_string(),
+        root: cfg.root.clone(),
+        kind: cfg.kind,
+        focus: cfg.focus.clone(),
+        depth: cfg.depth,
+        out: cfg.out.clone(),
+        no_llm: cfg.no_llm,
+        provider: cfg.config.provider.clone(),
+        questions: questions.to_vec(),
+        from_model: questions
+            .iter()
+            .filter(|q| model.iter().any(|m| m.id == q.id))
+            .map(|q| q.id.clone())
+            .collect(),
+        paused,
+    };
+    Cache::new(dir).put(RUNS_NAMESPACE, run_id, &rec)
+}
+
+/// Load the record of a paused or defaulted run.
+pub fn load_record(cache_dir: &Path, run_id: &str) -> Option<RunRecord> {
+    Cache::new(cache_dir).get(RUNS_NAMESPACE, run_id)
+}
+
+fn pause(
+    cfg: &RunConfig,
+    run_id: &str,
+    questions: Vec<Question>,
+    model: &[Question],
+    mut warnings: Vec<String>,
+) -> Result<RunResult, CoreError> {
+    if let Err(e) = record(cfg, run_id, &questions, model, true) {
+        warnings.push(format!("could not record the paused run: {e}"));
+    }
+    Ok(RunResult {
+        status: RunStatus::NeedsInput,
+        run_id: run_id.to_string(),
+        output: None,
+        title: String::new(),
+        synthesis: String::new(),
+        cached: false,
+        nodes: 0,
+        edges: 0,
+        inferred_edges: 0,
+        assumptions: vec![],
+        answered: vec![],
+        questions,
+        saved_answers: None,
         warnings,
     })
 }

@@ -1,0 +1,208 @@
+---
+source: crates/codeviz-cli/tests/llm.rs
+assertion_line: 117
+expression: xml
+---
+<mxfile host="codeviz" version="1">
+  <diagram id="system" name="System">
+    <mxGraphModel grid="1" gridSize="8" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <object id="grp-compose" label="compose-multi (docker-compose)" codeviz_id="grp-compose" codeviz_kind="group">
+          <mxCell style="swimlane;startSize=24;rounded=1;html=1;fillColor=none;strokeColor=#666666;fontStyle=1;" vertex="1" parent="1">
+            <mxGeometry x="176" y="136" width="1000" height="264" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="actor-user" label="User" codeviz_id="actor-user" codeviz_kind="actor" codeviz_auto_pos="40,232" evidence="">
+          <mxCell style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" vertex="1" parent="1">
+            <mxGeometry x="40" y="232" width="40" height="64" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="cache-cache" label="Cache&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Redis 7&lt;/span&gt;" tooltip="Redis 7 · docker-compose.yml:38" codeviz_id="cache-cache" codeviz_kind="cache" codeviz_auto_pos="856,48" evidence="docker-compose.yml:38, api/package.json:10">
+          <mxCell style="shape=cylinder3;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="grp-compose">
+            <mxGeometry x="856" y="48" width="120" height="80" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="db-db" label="Orders DB&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;PostgreSQL 16&lt;/span&gt;" tooltip="PostgreSQL 16 · docker-compose.yml:35" codeviz_id="db-db" codeviz_kind="database" codeviz_auto_pos="856,160" evidence="docker-compose.yml:35, api/package.json:11, worker/requirements.txt:2">
+          <mxCell style="shape=cylinder3;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="grp-compose">
+            <mxGeometry x="856" y="160" width="120" height="80" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="ext-geocoder" label="Geocoder" tooltip=".env.example:4" codeviz_id="ext-geocoder" codeviz_kind="external_api" codeviz_auto_pos="1272,40" evidence=".env.example:4">
+          <mxCell style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" vertex="1" parent="1">
+            <mxGeometry x="1272" y="40" width="160" height="88" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="ext-openai" label="OpenAI" tooltip=".env.example:3" codeviz_id="ext-openai" codeviz_kind="external_api" codeviz_auto_pos="1272,160" evidence=".env.example:3, worker/requirements.txt:3, worker/tasks.py:8">
+          <mxCell style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" vertex="1" parent="1">
+            <mxGeometry x="1272" y="160" width="160" height="88" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="ext-partner" label="Partner&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;api.partner-logistics.example.com&lt;/span&gt;" tooltip="api.partner-logistics.example.com · .env.example:5" codeviz_id="ext-partner" codeviz_kind="external_api" codeviz_auto_pos="1272,280" evidence=".env.example:5, api/src/index.ts:19">
+          <mxCell style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" vertex="1" parent="1">
+            <mxGeometry x="1272" y="280" width="160" height="88" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="ext-stripe" label="Stripe" tooltip=".env.example:2" codeviz_id="ext-stripe" codeviz_kind="external_api" codeviz_auto_pos="1272,400" evidence=".env.example:2, api/package.json:12, api/src/index.ts:9">
+          <mxCell style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" vertex="1" parent="1">
+            <mxGeometry x="1272" y="400" width="160" height="88" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="gw-gateway" label="Gateway&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;nginx&lt;/span&gt;" tooltip="nginx in front of the storefront and the API." codeviz_id="gw-gateway" codeviz_kind="service" codeviz_auto_pos="232,112" evidence="docker-compose.yml:2, docker-compose.yml:3, docker-compose.yml:5">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="grp-compose">
+            <mxGeometry x="232" y="112" width="160" height="64" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="job-worker" label="Receipt worker&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Celery&lt;/span&gt;" tooltip="Celery task send_receipt: reads orders, writes receipts, uses OpenAI." codeviz_id="job-worker" codeviz_kind="job" codeviz_auto_pos="648,64" evidence="docker-compose.yml:28, worker/requirements.txt:1">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;dashed=1;dashPattern=8 4;" vertex="1" parent="grp-compose">
+            <mxGeometry x="648" y="64" width="160" height="64" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="queue-mq" label="Task queue&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;RabbitMQ 3&lt;/span&gt;" tooltip="RabbitMQ 3 · docker-compose.yml:41" codeviz_id="queue-mq" codeviz_kind="queue" codeviz_auto_pos="648,160" evidence="docker-compose.yml:41, api/package.json:8, api/src/index.ts:21, worker/tasks.py:11">
+          <mxCell style="shape=cylinder3;direction=south;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="grp-compose">
+            <mxGeometry x="648" y="160" width="160" height="64" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="svc-api" label="Orders API&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Express · Prisma&lt;/span&gt;" tooltip="Serves GET/POST /api/orders; charges via Stripe, quotes via Partner, queues receipt emails." codeviz_id="svc-api" codeviz_kind="service" codeviz_auto_pos="440,112" evidence="api/package.json:2, docker-compose.yml:15, api/package.json:9, docker-compose.yml:18">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="grp-compose">
+            <mxGeometry x="440" y="112" width="160" height="64" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="web-web" label="Storefront&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Next.js · React&lt;/span&gt;" tooltip="Next.js pages / and /orders; calls the Orders API." codeviz_id="web-web" codeviz_kind="frontend" codeviz_auto_pos="24,112" evidence="docker-compose.yml:8, web/package.json:2, web/package.json:6, web/package.json:7">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="grp-compose">
+            <mxGeometry x="24" y="112" width="160" height="64" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="e-actor-user-gw-gateway" label="HTTPS" codeviz_id="e-actor-user-gw-gateway" codeviz_kind="sync" evidence="docker-compose.yml:5">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="actor-user" target="gw-gateway">
+            <mxGeometry relative="1" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="e-gw-gateway-svc-api" label="" codeviz_id="e-gw-gateway-svc-api" codeviz_kind="sync" evidence="docker-compose.yml:6">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="gw-gateway" target="svc-api">
+            <mxGeometry relative="1" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="e-gw-gateway-web-web" label="" codeviz_id="e-gw-gateway-web-web" codeviz_kind="sync" evidence="docker-compose.yml:6">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="gw-gateway" target="web-web">
+            <mxGeometry relative="1" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="e-job-worker-db-db" label="orders" codeviz_id="e-job-worker-db-db" codeviz_kind="data" evidence="docker-compose.yml:32, docker-compose.yml:33, worker/requirements.txt:2, worker/tasks.py:15, worker/tasks.py:17">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=none;" edge="1" parent="1" source="job-worker" target="db-db">
+            <mxGeometry relative="1" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="e-job-worker-ext-openai" label="writes receipt text" codeviz_id="e-job-worker-ext-openai" codeviz_kind="sync" evidence="worker/requirements.txt:3, worker/tasks.py:8">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="job-worker" target="ext-openai">
+            <mxGeometry relative="1" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="e-queue-mq-job-worker" label="consumes send_receipt" codeviz_id="e-queue-mq-job-worker" codeviz_kind="async" evidence="docker-compose.yml:31, docker-compose.yml:33, worker/tasks.py:11">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;" edge="1" parent="1" source="queue-mq" target="job-worker">
+            <mxGeometry relative="1" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="e-svc-api-cache-cache" label="" codeviz_id="e-svc-api-cache-cache" codeviz_kind="data" evidence="api/package.json:10, docker-compose.yml:21, docker-compose.yml:25, api/src/index.ts:10">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=none;" edge="1" parent="1" source="svc-api" target="cache-cache">
+            <mxGeometry relative="1" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="e-svc-api-db-db" label="order" codeviz_id="e-svc-api-db-db" codeviz_kind="data" evidence="api/package.json:11, docker-compose.yml:20, docker-compose.yml:24, api/src/index.ts:13, api/src/index.ts:17">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=none;" edge="1" parent="1" source="svc-api" target="db-db">
+            <mxGeometry relative="1" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="e-svc-api-ext-partner" label="POST /v2/quotes" codeviz_id="e-svc-api-ext-partner" codeviz_kind="sync" evidence="api/src/index.ts:19">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="svc-api" target="ext-partner">
+            <mxGeometry relative="1" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="e-svc-api-ext-stripe" label="charges" codeviz_id="e-svc-api-ext-stripe" codeviz_kind="sync" evidence="api/package.json:12, api/src/index.ts:9">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="svc-api" target="ext-stripe">
+            <mxGeometry relative="1" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="e-svc-api-queue-mq" label="publishes emails" codeviz_id="e-svc-api-queue-mq" codeviz_kind="async" evidence="api/package.json:8, docker-compose.yml:22, docker-compose.yml:26, api/src/index.ts:21">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;" edge="1" parent="1" source="svc-api" target="queue-mq">
+            <mxGeometry relative="1" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="e-web-web-svc-api" label="REST /api/orders" codeviz_id="e-web-web-svc-api" codeviz_kind="sync" evidence="docker-compose.yml:11, docker-compose.yml:13, web/lib/api.ts:4, web/lib/api.ts:9">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="web-web" target="svc-api">
+            <mxGeometry relative="1" as="geometry"/>
+          </mxCell>
+        </object>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="legend" name="Legend &amp; assumptions">
+    <mxGraphModel grid="1" gridSize="8" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" math="0" shadow="0">
+      <root>
+        <mxCell id="legend-0"/>
+        <mxCell id="legend-1" parent="legend-0"/>
+        <mxCell id="legend-title" value="Orders platform" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;fontStyle=1;" vertex="1" parent="legend-1">
+          <mxGeometry x="40" y="24" width="640" height="32" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend-kinds" value="&lt;b&gt;Node kinds&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;spacing=4;" vertex="1" parent="legend-1">
+          <mxGeometry x="40" y="64" width="320" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend-kind-actor" value="Actor" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" vertex="1" parent="legend-1">
+          <mxGeometry x="84" y="96" width="40" height="64" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend-kind-frontend" value="Frontend" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="legend-1">
+          <mxGeometry x="216" y="96" width="128" height="56" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend-kind-service" value="Service" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="legend-1">
+          <mxGeometry x="392" y="96" width="128" height="56" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend-kind-job" value="Job / worker" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;dashed=1;dashPattern=8 4;" vertex="1" parent="legend-1">
+          <mxGeometry x="568" y="96" width="128" height="56" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend-kind-queue" value="Queue / topic" style="shape=cylinder3;direction=south;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="legend-1">
+          <mxGeometry x="40" y="208" width="128" height="56" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend-kind-database" value="Database" style="shape=cylinder3;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="legend-1">
+          <mxGeometry x="232" y="208" width="96" height="72" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend-kind-cache" value="Cache" style="shape=cylinder3;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="legend-1">
+          <mxGeometry x="408" y="208" width="96" height="72" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend-kind-external_api" value="External API" style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" vertex="1" parent="legend-1">
+          <mxGeometry x="568" y="208" width="128" height="56" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend-edges" value="&lt;b&gt;Edges&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;spacing=4;" vertex="1" parent="legend-1">
+          <mxGeometry x="40" y="320" width="320" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend-edge-sync" value="sync call" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;labelPosition=right;align=left;" edge="1" parent="legend-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="352" as="sourcePoint"/>
+            <mxPoint x="160" y="352" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend-edge-async" value="async / messages" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;labelPosition=right;align=left;" edge="1" parent="legend-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="384" as="sourcePoint"/>
+            <mxPoint x="160" y="384" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend-edge-data" value="data access" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=none;labelPosition=right;align=left;" edge="1" parent="legend-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="416" as="sourcePoint"/>
+            <mxPoint x="160" y="416" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend-edge-inferred" value="inferred (no evidence)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;dashed=1;strokeColor=#999999;fontColor=#999999;labelPosition=right;align=left;" edge="1" parent="legend-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="448" as="sourcePoint"/>
+            <mxPoint x="160" y="448" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend-notes" value="&lt;b&gt;Inferred edges (no file:line evidence, drawn dashed)&lt;/b&gt;&lt;br&gt;&lt;i&gt;none&lt;/i&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Assumptions &amp;amp; notes&lt;/b&gt;&lt;br&gt;• Left out dev/ops helper containers: adminer.&lt;br&gt;• Geocoder appears only as GEOCODER_API_KEY in .env.example; no code calls it yet.&lt;br&gt;• What is `Geocoder` (found via GEOCODER_API_KEY at .env.example:4)? Assumed: Third-party API. [what-is-geocoder]&lt;br&gt;• What is `Partner` (found via PARTNER_URL at .env.example:5)? Assumed: Third-party API. [what-is-partner]&lt;br&gt;• Geocoder is configured but no code calls it. Keep it on the diagram? Assumed: yes. [geocoder-in-use]&lt;br&gt;&lt;br&gt;&lt;b&gt;Clarifying questions&lt;/b&gt;&lt;br&gt;• What is `Geocoder` (found via GEOCODER_API_KEY at .env.example:4)? → Third-party API (default)&lt;br&gt;• What is `Partner` (found via PARTNER_URL at .env.example:5)? → Third-party API (default)&lt;br&gt;• Geocoder is configured but no code calls it. Keep it on the diagram? → yes (default)&lt;br&gt;&lt;br&gt;&lt;i&gt;Every box and arrow keeps its source locations in the &lt;b&gt;evidence&lt;/b&gt; property (Edit Data).&lt;/i&gt;" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;spacing=4;" vertex="1" parent="legend-1">
+          <mxGeometry x="760" y="64" width="560" height="336" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

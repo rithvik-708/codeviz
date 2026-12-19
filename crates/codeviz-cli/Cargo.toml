@@ -20,9 +20,12 @@ codeviz-drawio = { version = "0.1.0", path = "../codeviz-drawio" }
 codeviz-extract = { version = "0.1.0", path = "../codeviz-extract" }
 codeviz-infer = { version = "0.1.0", path = "../codeviz-infer" }
 codeviz-layout = { version = "0.1.0", path = "../codeviz-layout" }
+codeviz-llm = { version = "0.1.0", path = "../codeviz-llm" }
 codeviz-scan = { version = "0.1.0", path = "../codeviz-scan" }
+dialoguer = { version = "0.12.1", default-features = false }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
+serde_norway = "0.9.42"
 which = "8.0.7"
 
 [dev-dependencies]

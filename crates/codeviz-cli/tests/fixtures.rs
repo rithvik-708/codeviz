@@ -37,12 +37,22 @@ fn codeviz(args: &[&str]) -> std::process::Output {
     codeviz_with_cache(args, &test_cache())
 }
 
+/// The binary with a private cache and no way to reach a real model: API
+/// keys removed and Ollama pointed at a closed port.
+fn cmd(cache: &Path) -> Command {
+    let mut c = Command::new(env!("CARGO_BIN_EXE_codeviz"));
+    c.env("CODEVIZ_CACHE_DIR", cache)
+        .env_remove("ANTHROPIC_API_KEY")
+        .env_remove("ANTHROPIC_AUTH_TOKEN")
+        .env_remove("ANTHROPIC_BASE_URL")
+        .env_remove("OPENAI_API_KEY")
+        .env_remove("OPENAI_BASE_URL")
+        .env("OLLAMA_HOST", "http://127.0.0.1:9");
+    c
+}
+
 fn codeviz_with_cache(args: &[&str], cache: &Path) -> std::process::Output {
-    let out = Command::new(env!("CARGO_BIN_EXE_codeviz"))
-        .args(args)
-        .env("CODEVIZ_CACHE_DIR", cache)
-        .output()
-        .expect("run codeviz");
+    let out = cmd(cache).args(args).output().expect("run codeviz");
     assert!(
         out.status.success(),
         "codeviz {args:?} failed:\n{}",
@@ -170,8 +180,7 @@ fn focus_narrows_the_diagram() {
     assert!(xml.contains("codeviz_id=\"job-worker\""));
     assert!(!xml.contains("codeviz_id=\"web-web\""));
 
-    let bad = Command::new(env!("CARGO_BIN_EXE_codeviz"))
-        .env("CODEVIZ_CACHE_DIR", test_cache())
+    let bad = cmd(&test_cache())
         .args([
             "system",
             fixture("compose-multi").to_str().unwrap(),
@@ -194,7 +203,7 @@ fn saved_answers_and_names_change_the_diagram() {
     copy_dir(&fixture("compose-multi"), &repo);
     std::fs::write(
         repo.join("codeviz.toml"),
-        "[answers]\n\"what-is-geocoder\" = 2\n\n[names]\n\"svc-api\" = \"Orders API\"\n",
+        "[answers]\n\"what-is-geocoder\" = 2\n\"what-is-partner\" = 1\n\n[names]\n\"svc-api\" = \"Orders API\"\n",
     )
     .unwrap();
     let out = tmp.path().join("s.drawio");
@@ -202,6 +211,8 @@ fn saved_answers_and_names_change_the_diagram() {
     let xml = std::fs::read_to_string(&out).unwrap();
     assert!(xml.contains("label=\"Orders API"));
     assert!(!xml.contains("codeviz_id=\"ext-geocoder\""));
+    // "Internal service" draws the external as a service and still validates.
+    assert!(xml.contains("codeviz_id=\"svc-partner\""));
     let answered = r["answered"].as_array().unwrap();
     assert!(
         answered

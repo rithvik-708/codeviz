@@ -1,23 +1,27 @@
 //! `codeviz`: turn a codebase into editable draw.io diagrams.
 
 mod open;
+mod prompt;
 
 use std::io::IsTerminal;
 use std::path::{Path, PathBuf};
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result, anyhow, bail};
 use clap::{Args, Parser, Subcommand};
 use codeviz_core::cache::Cache;
+use codeviz_core::clarify::{self, Clarified, Clarifier};
 use codeviz_core::config::{CACHE_DIR, CONFIG_FILE, Config};
 use codeviz_core::facts::{FactKind, MessageDirection};
 use codeviz_core::fallback::unit_node_id;
+use codeviz_core::ir::AnswerSource;
 use codeviz_core::ir::DiagramKind;
-use codeviz_core::pipeline::{self, Analysis, RunConfig, RunResult, Stages};
+use codeviz_core::pipeline::{self, Analysis, RunConfig, RunResult, RunStatus, Stages};
 use codeviz_core::stack::{ComponentKind, UnitKind};
 use codeviz_drawio::{DrawioRenderer, StylePresets};
 use codeviz_extract::CodeExtractor;
 use codeviz_infer::Inferrer;
 use codeviz_layout::LayeredLayouter;
+use codeviz_llm::{LlmSynthesizer, ProviderSpec, Selection, Source};
 use codeviz_scan::FsScanner;
 use serde::Serialize;
 
@@ -46,6 +50,24 @@ enum Command {
         /// Do not read or write the fact cache.
         #[arg(long)]
         no_cache: bool,
+    },
+    /// Answer the questions of an earlier run (paused, or answered with
+    /// defaults), save the answers to codeviz.toml, and draw again.
+    Answer {
+        /// The run id printed by the earlier run.
+        run_id: String,
+        /// Repo of that run.
+        #[arg(default_value = ".")]
+        path: PathBuf,
+        /// Answers file (YAML: `id: answer`) instead of prompts.
+        #[arg(long)]
+        answers: Option<PathBuf>,
+        /// Machine-readable result.
+        #[arg(long)]
+        json: bool,
+        /// Do not open the result.
+        #[arg(long)]
+        no_open: bool,
     },
     /// Write codeviz.toml with detected defaults.
     Init {
@@ -91,6 +113,16 @@ struct SystemArgs {
     /// Never prompt; use defaults and record each assumption on the legend page.
     #[arg(long)]
     non_interactive: bool,
+    /// LLM provider, optionally with a model: anthropic, openai, ollama or
+    /// host, e.g. `anthropic:claude-opus-5-5`, `ollama:qwen3`.
+    #[arg(long)]
+    provider: Option<String>,
+    /// Model, e.g. `claude-sonnet-5-5`, `openai:gpt-5`, `ollama:qwen3`.
+    #[arg(long)]
+    model: Option<String>,
+    /// Answers to clarifying questions (YAML: `id: answer`).
+    #[arg(long)]
+    answers: Option<PathBuf>,
     /// Open the result in draw.io (default when stdout is a terminal).
     #[arg(long, overrides_with = "no_open")]
     open: bool,
@@ -100,7 +132,7 @@ struct SystemArgs {
     /// Machine-readable result.
     #[arg(long)]
     json: bool,
-    /// Do not read or write the fact cache.
+    /// Do not read or write the fact and response caches.
     #[arg(long)]
     no_cache: bool,
 }
@@ -119,6 +151,8 @@ struct DefaultStages {
     extractor: CodeExtractor,
     layouter: LayeredLayouter,
     renderer: DrawioRenderer,
+    synthesizer: Option<LlmSynthesizer>,
+    clarifier: Option<prompt::TerminalClarifier>,
 }
 
 impl DefaultStages {
@@ -138,6 +172,8 @@ impl DefaultStages {
             extractor: CodeExtractor::new(use_cache.then(|| Cache::new(cache_dir(root)))),
             layouter: LayeredLayouter::default(),
             renderer: DrawioRenderer::new(styles),
+            synthesizer: None,
+            clarifier: None,
         })
     }
 
@@ -148,6 +184,56 @@ impl DefaultStages {
             extractor: &self.extractor,
             layouter: &self.layouter,
             renderer: &self.renderer,
+            synthesizer: self
+                .synthesizer
+                .as_ref()
+                .map(|s| s as &dyn codeviz_core::synth::Synthesizer),
+            clarifier: self.clarifier.as_ref().map(|c| c as &dyn Clarifier),
+        }
+    }
+}
+
+fn env_var(k: &str) -> Option<String> {
+    std::env::var(k).ok().filter(|v| !v.is_empty())
+}
+
+/// Pick the provider: flags, then codeviz.toml, then the environment.
+/// Returns the synthesizer (None for facts-only) and the spec to record.
+fn synthesizer(
+    root: &Path,
+    config: &Config,
+    args: &SystemArgs,
+) -> Result<(Option<LlmSynthesizer>, Option<String>, Option<String>)> {
+    if args.no_llm {
+        return Ok((None, None, None));
+    }
+    let flag = ProviderSpec::from_flags(args.provider.as_deref(), args.model.as_deref())?;
+    let recorded = flag.as_ref().map(|s| match &s.model {
+        Some(m) => format!("{}:{m}", s.kind.as_str()),
+        None => s.kind.as_str().to_string(),
+    });
+    let selection = codeviz_llm::select(
+        flag.as_ref(),
+        config.provider.as_deref(),
+        &env_var,
+        &codeviz_llm::ollama_reachable,
+    )
+    .map_err(|e| match flag.is_some() || config.provider.is_none() {
+        true => anyhow!("{e}"),
+        false => anyhow!("{e} (provider set in {CONFIG_FILE})"),
+    })?;
+    match selection {
+        Selection::None { reason } => Ok((None, None, Some(reason))),
+        Selection::Provider { provider, source } => {
+            let cache = (!args.no_cache).then(|| Cache::new(cache_dir(root)));
+            let note = (source == Source::Env).then(|| {
+                format!(
+                    "Sending the extracted facts to {} (found in the environment; --no-llm keeps everything local).",
+                    provider.name()
+                )
+            });
+            let synth = LlmSynthesizer::new(provider, cache)?;
+            Ok((Some(synth), recorded, note))
         }
     }
 }
@@ -179,6 +265,13 @@ fn main() -> Result<()> {
             json,
             no_cache,
         } => inspect(&path, json, !no_cache),
+        Command::Answer {
+            run_id,
+            path,
+            answers,
+            json,
+            no_open,
+        } => answer(&run_id, &path, answers.as_deref(), json, no_open),
         Command::Init { path, force } => init(&path, force),
         Command::Cache {
             action: CacheAction::Clear { path },
@@ -198,32 +291,58 @@ fn main() -> Result<()> {
     }
 }
 
+fn interactive(non_interactive: bool) -> bool {
+    !non_interactive && std::io::stdin().is_terminal() && std::io::stderr().is_terminal()
+}
+
 fn system(args: SystemArgs) -> Result<()> {
     let root = repo_root(&args.path)?;
-    let config = Config::load(&root)?;
-    let stages = DefaultStages::new(&root, &config, !args.no_cache)?;
+    let mut config = Config::load(&root)?;
+    if let Some(file) = &args.answers {
+        // Answers from a file apply to this run only; they are not saved.
+        config.answers.extend(prompt::load_answers(file)?);
+    }
+    let mut stages = DefaultStages::new(&root, &config, !args.no_cache)?;
+    let (synth, recorded, note) = synthesizer(&root, &config, &args)?;
+    let no_llm = args.no_llm || synth.is_none();
+    stages.synthesizer = synth;
+    let non_interactive = !interactive(args.non_interactive);
+    if !non_interactive {
+        stages.clarifier = Some(prompt::TerminalClarifier);
+    }
+    if recorded.is_some() {
+        config.provider = recorded;
+    }
     let out = match &args.out {
         Some(o) if o.is_absolute() => Some(o.clone()),
         Some(o) => Some(std::env::current_dir()?.join(o)),
         None => None,
     };
     let cfg = RunConfig {
-        root,
+        root: root.clone(),
         kind: DiagramKind::System,
         focus: args.focus.clone(),
         depth: args.depth,
         out,
-        // No LLM provider exists yet, so every run is facts-only for now.
-        no_llm: args.no_llm,
-        non_interactive: args.non_interactive || !std::io::stdin().is_terminal(),
+        no_llm,
+        non_interactive,
         config,
+        cache_dir: (!args.no_cache).then(|| cache_dir(&root)),
     };
-    let result = pipeline::run(&cfg, &stages.stages())?;
+    // Say which model gets the repo's facts before the call, not after it.
+    if !no_llm && let Some(n) = &note {
+        eprintln!("{n}");
+    }
+    let mut result = pipeline::run(&cfg, &stages.stages())?;
+    if no_llm && let Some(n) = note {
+        result.warnings.insert(0, n);
+    }
 
     if args.json {
         println!("{}", serde_json::to_string_pretty(&result)?);
     } else {
-        print_result(&result);
+        let resume = (!args.no_cache).then(|| answer_command(&result.run_id, &root));
+        print_result(&result, resume.as_deref());
     }
 
     let should_open = if args.no_open {
@@ -237,24 +356,130 @@ fn system(args: SystemArgs) -> Result<()> {
     Ok(())
 }
 
-fn print_result(r: &RunResult) {
+/// `codeviz answer <RUN_ID>`: answer recorded questions, save, draw again.
+fn answer(
+    run_id: &str,
+    path: &Path,
+    answers: Option<&Path>,
+    json: bool,
+    no_open: bool,
+) -> Result<()> {
+    let root = repo_root(path)?;
+    let dir = cache_dir(&root);
+    let rec = pipeline::load_record(&dir, run_id).ok_or_else(|| {
+        anyhow!(
+            "no record of run {run_id} under {}; a run is recorded when it pauses or answers a question with its default",
+            dir.display()
+        )
+    })?;
+    let given = match answers {
+        Some(file) => prompt::load_answers(file)?,
+        None if interactive(false) => match prompt::TerminalClarifier.ask(&rec.questions)? {
+            Clarified::Answers(a) => a,
+            Clarified::Pause => bail!("no answers given"),
+        },
+        None => bail!("not a terminal: pass the answers with --answers <file>"),
+    };
+    let given = clarify::normalize(&given, &rec.questions);
+    let mut valid = std::collections::BTreeMap::new();
+    for q in &rec.questions {
+        match given.get(&q.id) {
+            Some(a) if clarify::is_valid_answer(q, a) => {
+                let model = rec.from_model.contains(&q.id);
+                valid.insert(q.id.clone(), rec.saved_value(q, a, model));
+            }
+            Some(_) => eprintln!("warning: ignored an answer that does not fit `{}`", q.id),
+            None => {}
+        }
+    }
+    if let Some(p) = clarify::save_answers(&rec.root, &valid)? {
+        eprintln!("Saved {} answer(s) to {}.", valid.len(), display_path(&p));
+    }
+    system(SystemArgs {
+        path: rec.root,
+        focus: rec.focus,
+        depth: rec.depth,
+        out: rec.out,
+        no_llm: rec.no_llm,
+        non_interactive: true,
+        provider: rec.provider,
+        model: None,
+        answers: None,
+        open: false,
+        no_open,
+        json,
+        no_cache: false,
+    })
+}
+
+/// The `codeviz answer` command line for a run of the repo at `root`.
+fn answer_command(run_id: &str, root: &Path) -> String {
+    let here = std::env::current_dir()
+        .ok()
+        .and_then(|c| c.canonicalize().ok())
+        .is_some_and(|c| c == root);
+    if here {
+        format!("codeviz answer {run_id}")
+    } else {
+        let p = display_path(root);
+        if p.contains(char::is_whitespace) {
+            format!("codeviz answer {run_id} '{p}'")
+        } else {
+            format!("codeviz answer {run_id} {p}")
+        }
+    }
+}
+
+fn print_result(r: &RunResult, resume: Option<&str>) {
     for w in &r.warnings {
         eprintln!("warning: {w}");
     }
+    if r.status == RunStatus::NeedsInput {
+        println!("Paused: {} question(s) need an answer.", r.questions.len());
+        for q in &r.questions {
+            println!("  - [{}] {}", q.id, q.text);
+            for (i, o) in q.options.iter().enumerate() {
+                println!("      {i}: {o}");
+            }
+        }
+        match resume {
+            Some(cmd) => println!("Answer with: {cmd}"),
+            None => println!("Run again without --no-cache to be able to answer later."),
+        }
+        return;
+    }
+    let synthesis = if r.cached {
+        format!("{} (cached response)", r.synthesis)
+    } else {
+        r.synthesis.clone()
+    };
     let out = r
         .output
         .as_deref()
         .map(|o| display_path(Path::new(o)))
         .unwrap_or_default();
     println!(
-        "Wrote {out}: {} nodes, {} edges ({} inferred), {}.",
-        r.nodes, r.edges, r.inferred_edges, r.synthesis
+        "Wrote {out}: {} nodes, {} edges ({} inferred), {synthesis}.",
+        r.nodes, r.edges, r.inferred_edges
     );
     if !r.assumptions.is_empty() {
         println!("Assumptions (also on the legend page):");
         for a in &r.assumptions {
             println!("  - {a}");
         }
+    }
+    if let Some(p) = &r.saved_answers {
+        println!("Saved your answers to {}.", display_path(Path::new(p)));
+    }
+    let defaulted = r
+        .answered
+        .iter()
+        .filter(|a| a.source == AnswerSource::Default)
+        .count();
+    if defaulted > 0
+        && let Some(cmd) = resume
+    {
+        println!("{defaulted} question(s) used their defaults. To answer them: {cmd}");
     }
 }
 

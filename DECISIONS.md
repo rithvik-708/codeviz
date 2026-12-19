@@ -127,3 +127,98 @@ Newest phase last.
     calls (`Order.find`) count only in files that import an ORM or a models module, and never create
     a store on their own. SQL keywords count only at the top level, so `extract(epoch from x)` or a
     subquery never supplies the table name. Each of these came from a false fact on a real repo.
+
+## Phase 3
+
+1. **Raw HTTP with `reqwest`, not the official Anthropic Rust SDK.** SPEC lists `reqwest` and
+   `tokio` for `codeviz-llm`, the same crate also talks to OpenAI-compatible servers and Ollama, and
+   the SDK needs Rust 1.94 while the workspace MSRV is 1.88. TLS is rustls, so no OpenSSL.
+2. **Structured outputs instead of a forced tool call (Anthropic).** SPEC says the schema goes in
+   as a tool definition. Current Claude models (Opus 5.5, Sonnet 5.5) reject a forced
+   `tool_choice`, so the schema goes in `output_config.format` (`json_schema`), which also
+   guarantees schema-shaped JSON. Requests use API version `2026-10-21`, send no `temperature` or
+   `thinking` (adaptive by default), set `effort: high` (Opus 5.5 defaults to `medium`), and read
+   only `text` blocks. `stop_reason` `refusal` and `max_tokens` are errors that trigger the
+   fallback. On models that support it, `fallbacks: "default"` (beta
+   `server-side-fallback-2026-07-01`) lets the API retry a refused request on another model;
+   it is only sent to `api.anthropic.com`, not to a custom `ANTHROPIC_BASE_URL`.
+   OpenAI-compatible servers get `response_format: json_schema` (not strict: strict mode demands
+   every property be required); Ollama gets the schema as `format`.
+3. **Default models.** Anthropic: `claude-opus-5-5`; OpenAI: `gpt-5` (override with
+   `--model openai:<model>` or `OPENAI_MODEL`); Ollama: `qwen3`. `max_tokens` is 32k (room for
+   thinking plus a 40-node diagram) with a 10-minute HTTP timeout instead of streaming. Rate
+   limits, 5xx and connection errors are retried twice (2 s, 8 s); a timeout is not retried.
+4. **The schema is reduced before sending.** `schemars` emits `oneOf`, `minimum`, `format: uint32`,
+   `type: [T, "null"]`, `$schema` and objects without `additionalProperties: false`, which
+   structured-output APIs reject. `schema::for_structured_output` rewrites them (unit-tested
+   against that list). Validation still runs on the parsed result.
+5. **Where the loop lives.** `codeviz-core` stays synchronous and owns the deterministic part:
+   parse, normalize, validate, one repair turn, fallback (`core::synth`). The `Synthesizer` trait
+   only proposes JSON. `LlmSynthesizer` (in `codeviz-llm`) blocks on a current-thread tokio
+   runtime. Phase 5 (MCP, async) must call the pipeline from `spawn_blocking`.
+6. **Normalize before validating, so a trivial slip does not burn the repair turn.** Labels are
+   capped at 40 characters, whitespace trimmed, duplicate evidence removed and the diagram kind
+   forced; ids that are not slugs are slugged everywhere they appear. Unknown fact ids, unknown
+   nodes, missing stores, an empty diagram, a diagram with nothing matching `--focus`, and ids
+   that could collide with draw.io's own cells (`0`, `1`, `legend…`) go to the repair turn. The
+   repair turn is one user message (context, rejected output, errors), not a replayed assistant
+   turn, so it works the same on every provider. A second failure falls back to the facts-only
+   diagram, and the warning quotes up to five errors. A provider error (HTTP, timeout, refusal,
+   truncation, bad JSON) falls back at once.
+7. **The model gets the draft.** The context ends with the facts-only diagram as JSON, and the
+   prompt asks the model to reuse its ids. That keeps `--focus`, `[names]` overrides and the
+   "every store is drawn" check working on model output. With `--focus` the draft is already
+   narrowed, only the focused units' facts are listed, and the model's output is narrowed again
+   the same way. `[names]` keys that are detected names are matched through the draft's node ids,
+   so they still apply after the model renames a node.
+8. **Context compression is deterministic and has no map step yet.** Units, infrastructure and
+   links with their fact ids, code facts per unit (each line cites `[fact id] … (file:line)`),
+   answered questions, analysis assumptions, at most five merged excerpts (±4 lines) around
+   outbound calls no draft edge explains, then the draft. Lists are capped per unit and the caps
+   shrink (60 → 4) until the text fits about 30k tokens. Real repos from phase 2 come to 0.5k–16k
+   characters. The cheap-model map step for repos over 2000 files is deferred: deterministic
+   capping covers what we have seen, and BUILD_PROMPT's phase 3 list does not name it.
+9. **Response cache.** Key = blake3(prompt version, hash of all prompt files, provider:model, the
+   full request: context, answers, focus, depth, repair turn and schema), stored under
+   `.codeviz/llm/`. When the first response fails validation and the repair succeeds, both are
+   kept, so a re-run replays the same path without a call. When both fail, both are removed, so
+   the next run asks the model again instead of replaying the failure. Provider errors are never
+   cached.
+   `--no-cache` skips it. Same inputs and a cached response give byte-identical `.drawio` files
+   (tested).
+10. **Provider selection.** `--provider`/`--model`, then `provider` in `codeviz.toml`, then
+    `ANTHROPIC_API_KEY` (or `ANTHROPIC_AUTH_TOKEN`), `OPENAI_API_KEY`, a reachable Ollama
+    (`OLLAMA_HOST`, 500 ms probe), else facts-only with a warning. A flag or config entry that
+    cannot work (say, `--provider anthropic` without a key) is an error rather than a silent
+    fallback. `--model claude-…` implies anthropic; other bare models need a provider prefix.
+11. **`replay:<file>` provider.** Serves recorded responses from a JSON file (an array is served in
+    order). It is how the CLI tests exercise the LLM path with no network, and it is usable in CI.
+    `host` exists and explains that host mode runs through MCP (phase 5).
+12. **Clarify.** Profile questions are asked before synthesis; model-raised questions after it,
+    within what is left of the five-question budget. Malformed model questions (default out of
+    range, kind/default mismatch, duplicate or already answered id) are dropped. The model draws
+    as if each default were the answer, so only an answer that differs from the default costs a
+    second synthesis, which is told not to ask again. In a terminal (stdin and stderr are TTYs)
+    `dialoguer` prompts on stderr with evidence above each question; otherwise, or with
+    `--non-interactive`, defaults are used and written to the legend.
+13. **Saving answers.** Answers given in the terminal or via `codeviz answer` are saved to
+    `codeviz.toml` (`[answers]`) once the diagram is written; `--answers <file>` applies to one
+    run and is not saved. The file is re-read before saving, but it is rewritten as plain TOML, so comments in it are lost.
+    Answers to model questions are saved as text ("question → answer"), because the question
+    itself is not stored anywhere and the next model needs to read it. Answer files may use option
+    text (`what-is-partner: Internal service`) as well as indices.
+14. **Pause and resume.** A run that pauses (a clarifier returns `Pause`, as MCP will) or that used
+    defaults records itself under `.codeviz/runs/<run_id>.json`. `codeviz answer <RUN_ID> [PATH]`
+    asks those questions (or reads `--answers`), saves the answers and draws again; the fact and
+    response caches make that cheap. SPEC shows `codeviz answer <RUN_ID>` without a path; the
+    optional `PATH` (default `.`) is there because records live in the repo's `.codeviz/`. The
+    terminal CLI never pauses itself.
+15. **Fixed a phase 1 bug found by driving the prompts in a pseudo-terminal:** answering
+    "Internal service" for an external API drew it as a service, and the "every store and
+    external is drawn" check then failed the run. A node of any kind that cites the component's
+    evidence now counts as drawing it.
+16. **No real model was called while building this phase.** The provider wire formats are
+    unit-tested against the documented request/response shapes, but none has been run against a
+    live server. The recorded responses in `crates/codeviz-cli/tests/llm/` are hand-written from
+    the facts-only draft, not captured from a model. `cargo test -p codeviz-cli --test llm --
+    --ignored` runs a real-model smoke test with whatever provider the environment selects.
