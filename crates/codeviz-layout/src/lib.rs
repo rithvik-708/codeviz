@@ -1,15 +1,40 @@
 //! codeviz-layout: deterministic placement of nodes and containers.
 //!
-//! The default [`LayeredLayouter`] is pure Rust: nodes are put in tiers (columns,
-//! left to right) by kind, ordered within a column by barycenter sweeps, and
-//! snapped to an 8 px grid. draw.io routes the edges itself.
+//! [`LayeredLayouter`] (system diagrams) is pure Rust: nodes are put in tiers
+//! (columns, left to right) by kind, ordered within a column by barycenter
+//! sweeps, and snapped to an 8 px grid. [`SwimlaneLayouter`] does workflows.
+//! [`DefaultLayouter`] picks by diagram kind. draw.io routes the edges itself.
+
+pub mod swimlane;
 
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet};
 
 use codeviz_core::error::StageError;
-use codeviz_core::ir::{Diagram, Node, NodeKind};
+use codeviz_core::ir::{Diagram, DiagramKind, Node, NodeKind};
 use codeviz_core::layout::{Layout, Layouter, Rect, snap};
+
+pub use swimlane::SwimlaneLayouter;
+
+/// Layered tiers for system diagrams, swimlanes for workflows.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct DefaultLayouter {
+    pub layered: LayeredLayouter,
+    pub swimlane: SwimlaneLayouter,
+}
+
+impl Layouter for DefaultLayouter {
+    fn name(&self) -> &str {
+        "default"
+    }
+
+    fn layout(&self, d: &Diagram) -> Result<Layout, StageError> {
+        match d.kind {
+            DiagramKind::System => self.layered.layout(d),
+            DiagramKind::Workflow => self.swimlane.layout(d),
+        }
+    }
+}
 
 /// Proxy and gateway technologies, placed in the edge tier.
 const GATEWAY_TECH: &[&str] = &[

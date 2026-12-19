@@ -1,10 +1,12 @@
 ---
 source: crates/codeviz-cli/tests/fixtures.rs
+assertion_line: 134
 expression: v
 ---
 {
   "fact_counts": {
     "data": 3,
+    "function": 6,
     "message": 1,
     "route": 4,
     "stack.cache": 1,
@@ -139,6 +141,39 @@ expression: v
         }
       },
       {
+        "id": "f24067880387",
+        "kind": {
+          "effects": [
+            "fcd8ce26aa8e",
+            "f7636b5acbb9"
+          ],
+          "route": "f1068f4f5b0f",
+          "type": "function"
+        },
+        "scope": "unit:inventory",
+        "span": {
+          "file": "src/main.rs",
+          "line_end": 10,
+          "line_start": 10
+        }
+      },
+      {
+        "id": "fa787575c709",
+        "kind": {
+          "effects": [
+            "f72b587a23bb"
+          ],
+          "route": "fb6ff8a3b637",
+          "type": "function"
+        },
+        "scope": "unit:inventory",
+        "span": {
+          "file": "src/main.rs",
+          "line_end": 10,
+          "line_start": 10
+        }
+      },
+      {
         "id": "fb6ff8a3b637",
         "kind": {
           "framework": "Axum",
@@ -153,6 +188,22 @@ expression: v
           "file": "src/main.rs",
           "line_end": 10,
           "line_start": 10
+        }
+      },
+      {
+        "id": "f8c57ba5936e",
+        "kind": {
+          "effects": [
+            "ff27e561c517"
+          ],
+          "route": "fea0c36aa55a",
+          "type": "function"
+        },
+        "scope": "unit:inventory",
+        "span": {
+          "file": "src/main.rs",
+          "line_end": 11,
+          "line_start": 11
         }
       },
       {
@@ -189,6 +240,22 @@ expression: v
         }
       },
       {
+        "id": "f7356b234fac",
+        "kind": {
+          "effects": [
+            "f72b587a23bb"
+          ],
+          "name": "list_items",
+          "type": "function"
+        },
+        "scope": "unit:inventory",
+        "span": {
+          "file": "src/main.rs",
+          "line_end": 17,
+          "line_start": 17
+        }
+      },
+      {
         "id": "f72b587a23bb",
         "kind": {
           "entity": "items",
@@ -201,6 +268,23 @@ expression: v
           "file": "src/main.rs",
           "line_end": 18,
           "line_start": 18
+        }
+      },
+      {
+        "id": "fedbf6179505",
+        "kind": {
+          "effects": [
+            "fcd8ce26aa8e",
+            "f7636b5acbb9"
+          ],
+          "name": "create_item",
+          "type": "function"
+        },
+        "scope": "unit:inventory",
+        "span": {
+          "file": "src/main.rs",
+          "line_end": 21,
+          "line_start": 21
         }
       },
       {
@@ -234,6 +318,22 @@ expression: v
         }
       },
       {
+        "id": "f541b13ed67b",
+        "kind": {
+          "effects": [
+            "ff27e561c517"
+          ],
+          "name": "show_item",
+          "type": "function"
+        },
+        "scope": "unit:inventory",
+        "span": {
+          "file": "src/main.rs",
+          "line_end": 26,
+          "line_start": 26
+        }
+      },
+      {
         "id": "ff27e561c517",
         "kind": {
           "op": "use",
@@ -249,6 +349,15 @@ expression: v
       }
     ]
   },
+  "flows": [
+    {
+      "actions": 0,
+      "calls": 7,
+      "entry": "/items",
+      "name": "items",
+      "screens": 0
+    }
+  ],
   "profile": {
     "assumptions": [],
     "components": [

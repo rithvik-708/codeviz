@@ -1,0 +1,368 @@
+{
+ "kind": "workflow",
+ "title": "Cart and checkout",
+ "groups": [],
+ "nodes": [
+  {
+   "id": "start",
+   "label": "Start",
+   "kind": "start",
+   "evidence": []
+  },
+  {
+   "id": "scr-cart",
+   "label": "Cart",
+   "kind": "screen",
+   "evidence": [
+    "f744255a86d8"
+   ]
+  },
+  {
+   "id": "api-get-api-cart",
+   "label": "Load cart",
+   "kind": "service",
+   "evidence": [
+    "f7f3794dad0b"
+   ]
+  },
+  {
+   "id": "act-remove",
+   "label": "Remove item",
+   "kind": "action",
+   "evidence": [
+    "f91da9cef2f6"
+   ]
+  },
+  {
+   "id": "api-delete-api-cart-id",
+   "label": "Remove cart item",
+   "kind": "service",
+   "evidence": [
+    "f665d191b9a7"
+   ]
+  },
+  {
+   "id": "act-checkout",
+   "label": "Check out",
+   "kind": "action",
+   "evidence": [
+    "fdcbd0cbf6fa"
+   ]
+  },
+  {
+   "id": "api-post-api-orders",
+   "label": "Place order",
+   "kind": "service",
+   "evidence": [
+    "f57183dac228"
+   ]
+  },
+  {
+   "id": "ext-stripe",
+   "label": "Stripe",
+   "kind": "external_api",
+   "evidence": [
+    "fcfde0293f24"
+   ]
+  },
+  {
+   "id": "queue-kafka",
+   "label": "order-created topic",
+   "kind": "queue",
+   "evidence": [
+    "ff3cd1e8a4f8"
+   ]
+  },
+  {
+   "id": "db-db",
+   "label": "Shop database",
+   "kind": "database",
+   "evidence": [
+    "ff101c7b2d24"
+   ]
+  },
+  {
+   "id": "dec-paid",
+   "label": "Payment accepted?",
+   "kind": "decision",
+   "evidence": [
+    "f57183dac228"
+   ]
+  },
+  {
+   "id": "scr-orders-id",
+   "label": "Order details",
+   "kind": "screen",
+   "evidence": [
+    "fd7b6cb6aa8f"
+   ]
+  },
+  {
+   "id": "act-cancel-order",
+   "label": "Cancel order",
+   "kind": "action",
+   "evidence": [
+    "f19e76611d31"
+   ]
+  },
+  {
+   "id": "api-delete-api-orders-id",
+   "label": "Mark order cancelled",
+   "kind": "service",
+   "evidence": [
+    "f295373be427"
+   ]
+  },
+  {
+   "id": "scr-home",
+   "label": "Home",
+   "kind": "screen",
+   "evidence": [
+    "f76230be94b4"
+   ]
+  },
+  {
+   "id": "end",
+   "label": "Done",
+   "kind": "end",
+   "evidence": []
+  }
+ ],
+ "edges": [
+  {
+   "id": "e1",
+   "from": "start",
+   "to": "scr-cart",
+   "kind": {
+    "type": "navigation"
+   },
+   "evidence": [
+    "f744255a86d8"
+   ]
+  },
+  {
+   "id": "e2",
+   "from": "scr-cart",
+   "to": "api-get-api-cart",
+   "kind": {
+    "type": "sync"
+   },
+   "evidence": [
+    "fc0e213070d4",
+    "f7f3794dad0b"
+   ],
+   "label": "on load"
+  },
+  {
+   "id": "e3",
+   "from": "api-get-api-cart",
+   "to": "db-db",
+   "kind": {
+    "type": "data"
+   },
+   "evidence": [
+    "f49bdafd0f26"
+   ],
+   "label": "read cart items"
+  },
+  {
+   "id": "e4",
+   "from": "scr-cart",
+   "to": "act-remove",
+   "kind": {
+    "type": "navigation"
+   },
+   "evidence": [
+    "f91da9cef2f6"
+   ]
+  },
+  {
+   "id": "e5",
+   "from": "act-remove",
+   "to": "api-delete-api-cart-id",
+   "kind": {
+    "type": "sync"
+   },
+   "evidence": [
+    "f47f9efd76b3",
+    "f665d191b9a7"
+   ]
+  },
+  {
+   "id": "e6",
+   "from": "api-delete-api-cart-id",
+   "to": "db-db",
+   "kind": {
+    "type": "data"
+   },
+   "evidence": [
+    "fb9033adca53"
+   ],
+   "label": "delete cart item"
+  },
+  {
+   "id": "e7",
+   "from": "scr-cart",
+   "to": "act-checkout",
+   "kind": {
+    "type": "navigation"
+   },
+   "evidence": [
+    "fdcbd0cbf6fa"
+   ]
+  },
+  {
+   "id": "e8",
+   "from": "act-checkout",
+   "to": "api-post-api-orders",
+   "kind": {
+    "type": "sync"
+   },
+   "evidence": [
+    "fc8606796f9e",
+    "f57183dac228"
+   ]
+  },
+  {
+   "id": "e9",
+   "from": "api-post-api-orders",
+   "to": "db-db",
+   "kind": {
+    "type": "data"
+   },
+   "evidence": [
+    "f5c85f46c0e9"
+   ],
+   "label": "write order"
+  },
+  {
+   "id": "e10",
+   "from": "api-post-api-orders",
+   "to": "ext-stripe",
+   "kind": {
+    "type": "sync"
+   },
+   "evidence": [
+    "fcfde0293f24"
+   ],
+   "label": "create payment"
+  },
+  {
+   "id": "e11",
+   "from": "api-post-api-orders",
+   "to": "queue-kafka",
+   "kind": {
+    "type": "async"
+   },
+   "evidence": [
+    "ff3cd1e8a4f8"
+   ],
+   "label": "publish order-created"
+  },
+  {
+   "id": "e12",
+   "from": "api-post-api-orders",
+   "to": "dec-paid",
+   "kind": {
+    "type": "sync"
+   },
+   "evidence": [
+    "f57183dac228"
+   ]
+  },
+  {
+   "id": "e13",
+   "from": "dec-paid",
+   "to": "scr-orders-id",
+   "kind": {
+    "type": "branch",
+    "condition": "yes"
+   },
+   "evidence": [
+    "fb335ed28449"
+   ]
+  },
+  {
+   "id": "e14",
+   "from": "dec-paid",
+   "to": "scr-cart",
+   "kind": {
+    "type": "branch",
+    "condition": "no"
+   },
+   "evidence": []
+  },
+  {
+   "id": "e15",
+   "from": "scr-orders-id",
+   "to": "act-cancel-order",
+   "kind": {
+    "type": "navigation"
+   },
+   "evidence": [
+    "f19e76611d31"
+   ]
+  },
+  {
+   "id": "e16",
+   "from": "act-cancel-order",
+   "to": "api-delete-api-orders-id",
+   "kind": {
+    "type": "sync"
+   },
+   "evidence": [
+    "f753e46e2b96",
+    "f295373be427"
+   ]
+  },
+  {
+   "id": "e17",
+   "from": "api-delete-api-orders-id",
+   "to": "db-db",
+   "kind": {
+    "type": "data"
+   },
+   "evidence": [
+    "f9baab71e8d2"
+   ],
+   "label": "mark cancelled"
+  },
+  {
+   "id": "e18",
+   "from": "act-cancel-order",
+   "to": "scr-home",
+   "kind": {
+    "type": "navigation"
+   },
+   "evidence": [
+    "f27cc4b56ce8"
+   ]
+  },
+  {
+   "id": "e19",
+   "from": "scr-orders-id",
+   "to": "end",
+   "kind": {
+    "type": "navigation"
+   },
+   "evidence": [
+    "fd7b6cb6aa8f"
+   ]
+  },
+  {
+   "id": "e20",
+   "from": "scr-home",
+   "to": "end",
+   "kind": {
+    "type": "navigation"
+   },
+   "evidence": [
+    "f76230be94b4"
+   ]
+  }
+ ],
+ "notes": [
+  "Inferred: a declined payment returns to the cart."
+ ],
+ "questions": []
+}

@@ -1,0 +1,1945 @@
+---
+source: crates/codeviz-cli/tests/fixtures.rs
+assertion_line: 134
+expression: v
+---
+{
+  "fact_counts": {
+    "auth": 1,
+    "call": 7,
+    "component": 5,
+    "data": 6,
+    "function": 20,
+    "message": 1,
+    "mount": 2,
+    "navigation": 5,
+    "route": 10,
+    "stack.depends_on": 3,
+    "stack.env_host": 3,
+    "stack.external_service": 1,
+    "stack.framework": 3,
+    "stack.image": 2,
+    "stack.language": 2,
+    "stack.orm": 1,
+    "stack.port": 2,
+    "stack.queue": 1,
+    "stack.unit": 6,
+    "ui_action": 4
+  },
+  "facts": {
+    "facts": [
+      {
+        "id": "f470e4b30411",
+        "kind": {
+          "signal": "language",
+          "type": "stack",
+          "value": "JavaScript"
+        },
+        "scope": "dir:api",
+        "span": {
+          "file": "api/package.json",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "f13f890c8acd",
+        "kind": {
+          "detail": "app",
+          "signal": "unit",
+          "type": "stack",
+          "value": "shop-api"
+        },
+        "scope": "dir:api",
+        "span": {
+          "file": "api/package.json",
+          "line_end": 2,
+          "line_start": 2
+        }
+      },
+      {
+        "id": "fbffe9d7a5c4",
+        "kind": {
+          "detail": "@prisma/client",
+          "signal": "orm",
+          "type": "stack",
+          "value": "Prisma"
+        },
+        "scope": "dir:api",
+        "span": {
+          "file": "api/package.json",
+          "line_end": 7,
+          "line_start": 7
+        }
+      },
+      {
+        "id": "fec681625bc3",
+        "kind": {
+          "detail": "express",
+          "signal": "framework",
+          "type": "stack",
+          "value": "Express"
+        },
+        "scope": "dir:api",
+        "span": {
+          "file": "api/package.json",
+          "line_end": 8,
+          "line_start": 8
+        }
+      },
+      {
+        "id": "f5bd6add6774",
+        "kind": {
+          "detail": "kafkajs",
+          "signal": "queue",
+          "type": "stack",
+          "value": "Kafka"
+        },
+        "scope": "dir:api",
+        "span": {
+          "file": "api/package.json",
+          "line_end": 10,
+          "line_start": 10
+        }
+      },
+      {
+        "id": "fb1dd0bd9844",
+        "kind": {
+          "detail": "stripe",
+          "signal": "external_service",
+          "type": "stack",
+          "value": "Stripe"
+        },
+        "scope": "dir:api",
+        "span": {
+          "file": "api/package.json",
+          "line_end": 11,
+          "line_start": 11
+        }
+      },
+      {
+        "id": "fde652fd4b61",
+        "kind": {
+          "effects": [
+            "f5f2bea61fb6"
+          ],
+          "name": "login",
+          "type": "function"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/src/auth.ts",
+          "line_end": 5,
+          "line_start": 5
+        }
+      },
+      {
+        "id": "f5f2bea61fb6",
+        "kind": {
+          "entity": "user",
+          "op": "read",
+          "store": "Prisma",
+          "type": "data_access"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/src/auth.ts",
+          "line_end": 6,
+          "line_start": 6
+        }
+      },
+      {
+        "id": "fb025ac3af8c",
+        "kind": {
+          "detail": "sign",
+          "mechanism": "JWT",
+          "type": "auth"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/src/auth.ts",
+          "line_end": 10,
+          "line_start": 10
+        }
+      },
+      {
+        "id": "fe1ce201410b",
+        "kind": {
+          "framework": "Express",
+          "module": "./routes/orders",
+          "prefix": "/api/orders",
+          "target": "require(\"./routes/orders\")",
+          "type": "mount"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/src/index.ts",
+          "line_end": 8,
+          "line_start": 8
+        }
+      },
+      {
+        "id": "f9bdae319673",
+        "kind": {
+          "framework": "Express",
+          "module": "./routes/cart",
+          "prefix": "/api/cart",
+          "target": "cart",
+          "type": "mount"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/src/index.ts",
+          "line_end": 9,
+          "line_start": 9
+        }
+      },
+      {
+        "id": "f665259ab21a",
+        "kind": {
+          "framework": "Express",
+          "handler": "login",
+          "method": "POST",
+          "path": "/api/auth/login",
+          "pattern": "/api/auth/login",
+          "type": "route"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/src/index.ts",
+          "line_end": 10,
+          "line_start": 10
+        }
+      },
+      {
+        "id": "f3254f1e714d",
+        "kind": {
+          "effects": [
+            "f49bdafd0f26"
+          ],
+          "route": "f7f3794dad0b",
+          "type": "function"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/src/routes/cart.ts",
+          "line_end": 6,
+          "line_start": 6
+        }
+      },
+      {
+        "id": "f7f3794dad0b",
+        "kind": {
+          "framework": "Express",
+          "method": "GET",
+          "path": "/",
+          "pattern": "/",
+          "type": "route"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/src/routes/cart.ts",
+          "line_end": 6,
+          "line_start": 6
+        }
+      },
+      {
+        "id": "f49bdafd0f26",
+        "kind": {
+          "entity": "cartItem",
+          "op": "read",
+          "store": "Prisma",
+          "type": "data_access"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/src/routes/cart.ts",
+          "line_end": 7,
+          "line_start": 7
+        }
+      },
+      {
+        "id": "f12f91f06568",
+        "kind": {
+          "effects": [
+            "fb9033adca53"
+          ],
+          "route": "f665d191b9a7",
+          "type": "function"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/src/routes/cart.ts",
+          "line_end": 10,
+          "line_start": 10
+        }
+      },
+      {
+        "id": "f665d191b9a7",
+        "kind": {
+          "framework": "Express",
+          "method": "DELETE",
+          "path": "/:id",
+          "pattern": "/{}",
+          "type": "route"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/src/routes/cart.ts",
+          "line_end": 10,
+          "line_start": 10
+        }
+      },
+      {
+        "id": "fb9033adca53",
+        "kind": {
+          "entity": "cartItem",
+          "op": "write",
+          "store": "Prisma",
+          "type": "data_access"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/src/routes/cart.ts",
+          "line_end": 11,
+          "line_start": 11
+        }
+      },
+      {
+        "id": "fcfde0293f24",
+        "kind": {
+          "client": "stripe",
+          "protocol": "sdk",
+          "target": "Stripe",
+          "type": "outbound_call"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/src/routes/orders.ts",
+          "line_end": 7,
+          "line_start": 7
+        }
+      },
+      {
+        "id": "f57183dac228",
+        "kind": {
+          "framework": "Express",
+          "method": "POST",
+          "path": "/",
+          "pattern": "/",
+          "type": "route"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/src/routes/orders.ts",
+          "line_end": 10,
+          "line_start": 10
+        }
+      },
+      {
+        "id": "f96911ddbd47",
+        "kind": {
+          "effects": [
+            "f5c85f46c0e9",
+            "fcfde0293f24",
+            "ff3cd1e8a4f8"
+          ],
+          "route": "f57183dac228",
+          "type": "function"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/src/routes/orders.ts",
+          "line_end": 10,
+          "line_start": 10
+        }
+      },
+      {
+        "id": "f5c85f46c0e9",
+        "kind": {
+          "entity": "order",
+          "op": "write",
+          "store": "Prisma",
+          "type": "data_access"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/src/routes/orders.ts",
+          "line_end": 11,
+          "line_start": 11
+        }
+      },
+      {
+        "id": "ff3cd1e8a4f8",
+        "kind": {
+          "direction": "produce",
+          "system": "Kafka",
+          "topic": "order-created",
+          "type": "message"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/src/routes/orders.ts",
+          "line_end": 13,
+          "line_start": 13
+        }
+      },
+      {
+        "id": "f64084069b1b",
+        "kind": {
+          "effects": [
+            "f94f8fdca2c6"
+          ],
+          "route": "fe7b4e8a8795",
+          "type": "function"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/src/routes/orders.ts",
+          "line_end": 17,
+          "line_start": 17
+        }
+      },
+      {
+        "id": "fe7b4e8a8795",
+        "kind": {
+          "framework": "Express",
+          "method": "GET",
+          "path": "/:id",
+          "pattern": "/{}",
+          "type": "route"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/src/routes/orders.ts",
+          "line_end": 17,
+          "line_start": 17
+        }
+      },
+      {
+        "id": "f94f8fdca2c6",
+        "kind": {
+          "entity": "order",
+          "op": "read",
+          "store": "Prisma",
+          "type": "data_access"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/src/routes/orders.ts",
+          "line_end": 18,
+          "line_start": 18
+        }
+      },
+      {
+        "id": "f06e25aaa753",
+        "kind": {
+          "effects": [
+            "f9baab71e8d2"
+          ],
+          "route": "f295373be427",
+          "type": "function"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/src/routes/orders.ts",
+          "line_end": 21,
+          "line_start": 21
+        }
+      },
+      {
+        "id": "f295373be427",
+        "kind": {
+          "framework": "Express",
+          "method": "DELETE",
+          "path": "/:id",
+          "pattern": "/{}",
+          "type": "route"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/src/routes/orders.ts",
+          "line_end": 21,
+          "line_start": 21
+        }
+      },
+      {
+        "id": "f9baab71e8d2",
+        "kind": {
+          "entity": "order",
+          "op": "write",
+          "store": "Prisma",
+          "type": "data_access"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/src/routes/orders.ts",
+          "line_end": 22,
+          "line_start": 22
+        }
+      },
+      {
+        "id": "f589beb9eba0",
+        "kind": {
+          "detail": "build:web",
+          "signal": "unit",
+          "type": "stack",
+          "value": "web"
+        },
+        "scope": "compose:web",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 2,
+          "line_start": 2
+        }
+      },
+      {
+        "id": "f0e6f874f334",
+        "kind": {
+          "signal": "port",
+          "type": "stack",
+          "value": "3000:3000"
+        },
+        "scope": "compose:web",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 5,
+          "line_start": 5
+        }
+      },
+      {
+        "id": "fdeb996aa74c",
+        "kind": {
+          "detail": "NEXT_PUBLIC_API_URL",
+          "signal": "env_host",
+          "type": "stack",
+          "value": "http://api"
+        },
+        "scope": "compose:web",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 7,
+          "line_start": 7
+        }
+      },
+      {
+        "id": "fb9ff084ba5c",
+        "kind": {
+          "signal": "depends_on",
+          "type": "stack",
+          "value": "api"
+        },
+        "scope": "compose:web",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 8,
+          "line_start": 8
+        }
+      },
+      {
+        "id": "f51fccc60064",
+        "kind": {
+          "detail": "build:api",
+          "signal": "unit",
+          "type": "stack",
+          "value": "api"
+        },
+        "scope": "compose:api",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 10,
+          "line_start": 10
+        }
+      },
+      {
+        "id": "f6587bf58508",
+        "kind": {
+          "signal": "port",
+          "type": "stack",
+          "value": "8080:8080"
+        },
+        "scope": "compose:api",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 13,
+          "line_start": 13
+        }
+      },
+      {
+        "id": "f1f547517db8",
+        "kind": {
+          "detail": "DATABASE_URL",
+          "signal": "env_host",
+          "type": "stack",
+          "value": "postgres://db"
+        },
+        "scope": "compose:api",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 15,
+          "line_start": 15
+        }
+      },
+      {
+        "id": "f1aa13bbf108",
+        "kind": {
+          "detail": "KAFKA_BROKER",
+          "signal": "env_host",
+          "type": "stack",
+          "value": "kafka"
+        },
+        "scope": "compose:api",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 16,
+          "line_start": 16
+        }
+      },
+      {
+        "id": "f8e4e97b0c19",
+        "kind": {
+          "signal": "depends_on",
+          "type": "stack",
+          "value": "kafka"
+        },
+        "scope": "compose:api",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 17,
+          "line_start": 17
+        }
+      },
+      {
+        "id": "ff19bf65e942",
+        "kind": {
+          "signal": "depends_on",
+          "type": "stack",
+          "value": "db"
+        },
+        "scope": "compose:api",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 17,
+          "line_start": 17
+        }
+      },
+      {
+        "id": "ff101c7b2d24",
+        "kind": {
+          "detail": "image:postgres:16-alpine",
+          "signal": "unit",
+          "type": "stack",
+          "value": "db"
+        },
+        "scope": "compose:db",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 19,
+          "line_start": 19
+        }
+      },
+      {
+        "id": "f14e54541334",
+        "kind": {
+          "signal": "image",
+          "type": "stack",
+          "value": "postgres:16-alpine"
+        },
+        "scope": "compose:db",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 20,
+          "line_start": 20
+        }
+      },
+      {
+        "id": "fbf1192f9fa1",
+        "kind": {
+          "detail": "image:bitnami/kafka:3.7",
+          "signal": "unit",
+          "type": "stack",
+          "value": "kafka"
+        },
+        "scope": "compose:kafka",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 22,
+          "line_start": 22
+        }
+      },
+      {
+        "id": "f84184632b37",
+        "kind": {
+          "signal": "image",
+          "type": "stack",
+          "value": "bitnami/kafka:3.7"
+        },
+        "scope": "compose:kafka",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 23,
+          "line_start": 23
+        }
+      },
+      {
+        "id": "f3eab89ee5a1",
+        "kind": {
+          "calls": [
+            {
+              "module": "../../lib/api",
+              "name": "getCart"
+            }
+          ],
+          "name": "CartPage",
+          "renders": [
+            {
+              "module": "../../components/CartItem",
+              "name": "CartItem"
+            }
+          ],
+          "type": "component"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/app/cart/page.tsx",
+          "line_end": 8,
+          "line_start": 8
+        }
+      },
+      {
+        "id": "f744255a86d8",
+        "kind": {
+          "framework": "Next.js",
+          "handler": "CartPage",
+          "method": "PAGE",
+          "path": "/cart",
+          "pattern": "/cart",
+          "type": "route"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/app/cart/page.tsx",
+          "line_end": 8,
+          "line_start": 8
+        }
+      },
+      {
+        "id": "f96d2468878d",
+        "kind": {
+          "calls": [
+            {
+              "name": "CartPage"
+            }
+          ],
+          "route": "f744255a86d8",
+          "type": "function"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/app/cart/page.tsx",
+          "line_end": 8,
+          "line_start": 8
+        }
+      },
+      {
+        "id": "f8c4d6a0ea33",
+        "kind": {
+          "calls": [
+            {
+              "module": "../../lib/api",
+              "name": "placeOrder"
+            }
+          ],
+          "effects": [
+            "fb335ed28449"
+          ],
+          "name": "handleCheckout",
+          "type": "function"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/app/cart/page.tsx",
+          "line_end": 16,
+          "line_start": 16
+        }
+      },
+      {
+        "id": "fb335ed28449",
+        "kind": {
+          "target": "/orders/{}",
+          "type": "navigation",
+          "via": "router.push"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/app/cart/page.tsx",
+          "line_end": 18,
+          "line_start": 18
+        }
+      },
+      {
+        "id": "fdcbd0cbf6fa",
+        "kind": {
+          "calls": [
+            {
+              "module": "../../lib/api",
+              "name": "placeOrder"
+            }
+          ],
+          "component": "CartPage",
+          "effects": [
+            "fb335ed28449"
+          ],
+          "event": "click",
+          "handler": "handleCheckout",
+          "label": "Checkout",
+          "type": "ui_action"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/app/cart/page.tsx",
+          "line_end": 26,
+          "line_start": 26
+        }
+      },
+      {
+        "id": "f29804f6d316",
+        "kind": {
+          "name": "LoginPage",
+          "type": "component"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/app/login/page.tsx",
+          "line_end": 6,
+          "line_start": 6
+        }
+      },
+      {
+        "id": "f30c435a6c5d",
+        "kind": {
+          "framework": "Next.js",
+          "handler": "LoginPage",
+          "method": "PAGE",
+          "path": "/login",
+          "pattern": "/login",
+          "type": "route"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/app/login/page.tsx",
+          "line_end": 6,
+          "line_start": 6
+        }
+      },
+      {
+        "id": "f34f7acf2092",
+        "kind": {
+          "calls": [
+            {
+              "name": "LoginPage"
+            }
+          ],
+          "route": "f30c435a6c5d",
+          "type": "function"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/app/login/page.tsx",
+          "line_end": 6,
+          "line_start": 6
+        }
+      },
+      {
+        "id": "f06bf8e1bc88",
+        "kind": {
+          "calls": [
+            {
+              "module": "../../lib/api",
+              "name": "login"
+            }
+          ],
+          "effects": [
+            "f47db5f50b92"
+          ],
+          "name": "handleSubmit",
+          "type": "function"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/app/login/page.tsx",
+          "line_end": 9,
+          "line_start": 9
+        }
+      },
+      {
+        "id": "f47db5f50b92",
+        "kind": {
+          "target": "/cart",
+          "type": "navigation",
+          "via": "router.push"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/app/login/page.tsx",
+          "line_end": 13,
+          "line_start": 13
+        }
+      },
+      {
+        "id": "fe3b682e1918",
+        "kind": {
+          "calls": [
+            {
+              "module": "../../lib/api",
+              "name": "login"
+            }
+          ],
+          "component": "LoginPage",
+          "effects": [
+            "f47db5f50b92"
+          ],
+          "event": "submit",
+          "handler": "handleSubmit",
+          "label": "Sign in",
+          "type": "ui_action"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/app/login/page.tsx",
+          "line_end": 17,
+          "line_start": 17
+        }
+      },
+      {
+        "id": "f6dceeaf1fb2",
+        "kind": {
+          "calls": [
+            {
+              "module": "../../../lib/api",
+              "name": "getOrder"
+            }
+          ],
+          "name": "OrderPage",
+          "type": "component"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/app/orders/[id]/page.tsx",
+          "line_end": 7,
+          "line_start": 7
+        }
+      },
+      {
+        "id": "fb43ea6fc642",
+        "kind": {
+          "calls": [
+            {
+              "name": "OrderPage"
+            }
+          ],
+          "route": "fd7b6cb6aa8f",
+          "type": "function"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/app/orders/[id]/page.tsx",
+          "line_end": 7,
+          "line_start": 7
+        }
+      },
+      {
+        "id": "fd7b6cb6aa8f",
+        "kind": {
+          "framework": "Next.js",
+          "handler": "OrderPage",
+          "method": "PAGE",
+          "path": "/orders/[id]",
+          "pattern": "/orders/{}",
+          "type": "route"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/app/orders/[id]/page.tsx",
+          "line_end": 7,
+          "line_start": 7
+        }
+      },
+      {
+        "id": "f41bb4cb56d5",
+        "kind": {
+          "calls": [
+            {
+              "module": "../../../lib/api",
+              "name": "cancelOrder"
+            }
+          ],
+          "effects": [
+            "f27cc4b56ce8"
+          ],
+          "name": "onCancel",
+          "type": "function"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/app/orders/[id]/page.tsx",
+          "line_end": 15,
+          "line_start": 15
+        }
+      },
+      {
+        "id": "f27cc4b56ce8",
+        "kind": {
+          "target": "/",
+          "type": "navigation",
+          "via": "router.push"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/app/orders/[id]/page.tsx",
+          "line_end": 17,
+          "line_start": 17
+        }
+      },
+      {
+        "id": "f19e76611d31",
+        "kind": {
+          "calls": [
+            {
+              "module": "../../../lib/api",
+              "name": "cancelOrder"
+            }
+          ],
+          "component": "OrderPage",
+          "effects": [
+            "f27cc4b56ce8"
+          ],
+          "event": "click",
+          "handler": "onCancel",
+          "label": "Cancel order",
+          "type": "ui_action"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/app/orders/[id]/page.tsx",
+          "line_end": 23,
+          "line_start": 23
+        }
+      },
+      {
+        "id": "f31f86b8928e",
+        "kind": {
+          "calls": [
+            {
+              "name": "Home"
+            }
+          ],
+          "route": "f76230be94b4",
+          "type": "function"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/app/page.tsx",
+          "line_end": 3,
+          "line_start": 3
+        }
+      },
+      {
+        "id": "f76230be94b4",
+        "kind": {
+          "framework": "Next.js",
+          "handler": "Home",
+          "method": "PAGE",
+          "path": "/",
+          "pattern": "/",
+          "type": "route"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/app/page.tsx",
+          "line_end": 3,
+          "line_start": 3
+        }
+      },
+      {
+        "id": "f8205699ad3a",
+        "kind": {
+          "effects": [
+            "f089502e1be6",
+            "ff1fcb99ee10"
+          ],
+          "name": "Home",
+          "type": "function"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/app/page.tsx",
+          "line_end": 3,
+          "line_start": 3
+        }
+      },
+      {
+        "id": "f9b6c0abc4c6",
+        "kind": {
+          "effects": [
+            "f089502e1be6",
+            "ff1fcb99ee10"
+          ],
+          "name": "Home",
+          "type": "component"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/app/page.tsx",
+          "line_end": 3,
+          "line_start": 3
+        }
+      },
+      {
+        "id": "f089502e1be6",
+        "kind": {
+          "target": "/cart",
+          "type": "navigation",
+          "via": "Link"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/app/page.tsx",
+          "line_end": 7,
+          "line_start": 7
+        }
+      },
+      {
+        "id": "ff1fcb99ee10",
+        "kind": {
+          "target": "/login",
+          "type": "navigation",
+          "via": "Link"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/app/page.tsx",
+          "line_end": 8,
+          "line_start": 8
+        }
+      },
+      {
+        "id": "fdb1eed7ec83",
+        "kind": {
+          "name": "CartItem",
+          "type": "component"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/components/CartItem.tsx",
+          "line_end": 5,
+          "line_start": 5
+        }
+      },
+      {
+        "id": "f91da9cef2f6",
+        "kind": {
+          "calls": [
+            {
+              "module": "../lib/api",
+              "name": "removeItem"
+            }
+          ],
+          "component": "CartItem",
+          "event": "click",
+          "label": "Remove",
+          "type": "ui_action"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/components/CartItem.tsx",
+          "line_end": 9,
+          "line_start": 9
+        }
+      },
+      {
+        "id": "f2256768eb0e",
+        "kind": {
+          "effects": [
+            "fc0e213070d4"
+          ],
+          "name": "getCart",
+          "type": "function"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/lib/api.ts",
+          "line_end": 5,
+          "line_start": 5
+        }
+      },
+      {
+        "id": "fc0e213070d4",
+        "kind": {
+          "client": "fetch",
+          "method": "GET",
+          "protocol": "http",
+          "target": "{}/api/cart",
+          "type": "outbound_call"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/lib/api.ts",
+          "line_end": 6,
+          "line_start": 6
+        }
+      },
+      {
+        "id": "fdbd0551eff2",
+        "kind": {
+          "effects": [
+            "f47f9efd76b3"
+          ],
+          "name": "removeItem",
+          "type": "function"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/lib/api.ts",
+          "line_end": 10,
+          "line_start": 10
+        }
+      },
+      {
+        "id": "f47f9efd76b3",
+        "kind": {
+          "client": "fetch",
+          "method": "DELETE",
+          "protocol": "http",
+          "target": "{}/api/cart/{}",
+          "type": "outbound_call"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/lib/api.ts",
+          "line_end": 11,
+          "line_start": 11
+        }
+      },
+      {
+        "id": "f347abdd3613",
+        "kind": {
+          "effects": [
+            "fc8606796f9e"
+          ],
+          "name": "placeOrder",
+          "type": "function"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/lib/api.ts",
+          "line_end": 14,
+          "line_start": 14
+        }
+      },
+      {
+        "id": "fc8606796f9e",
+        "kind": {
+          "client": "fetch",
+          "method": "POST",
+          "protocol": "http",
+          "target": "{}/api/orders",
+          "type": "outbound_call"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/lib/api.ts",
+          "line_end": 15,
+          "line_start": 15
+        }
+      },
+      {
+        "id": "f303ffdbd9c5",
+        "kind": {
+          "effects": [
+            "f7c534441c02"
+          ],
+          "name": "getOrder",
+          "type": "function"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/lib/api.ts",
+          "line_end": 22,
+          "line_start": 22
+        }
+      },
+      {
+        "id": "f7c534441c02",
+        "kind": {
+          "client": "fetch",
+          "method": "GET",
+          "protocol": "http",
+          "target": "{}/api/orders/{}",
+          "type": "outbound_call"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/lib/api.ts",
+          "line_end": 23,
+          "line_start": 23
+        }
+      },
+      {
+        "id": "f4bf35059e0e",
+        "kind": {
+          "effects": [
+            "f753e46e2b96"
+          ],
+          "name": "cancelOrder",
+          "type": "function"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/lib/api.ts",
+          "line_end": 27,
+          "line_start": 27
+        }
+      },
+      {
+        "id": "f753e46e2b96",
+        "kind": {
+          "client": "fetch",
+          "method": "DELETE",
+          "protocol": "http",
+          "target": "{}/api/orders/{}",
+          "type": "outbound_call"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/lib/api.ts",
+          "line_end": 28,
+          "line_start": 28
+        }
+      },
+      {
+        "id": "f1a3c8a4749b",
+        "kind": {
+          "effects": [
+            "fe6b3af446e4"
+          ],
+          "name": "login",
+          "type": "function"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/lib/api.ts",
+          "line_end": 31,
+          "line_start": 31
+        }
+      },
+      {
+        "id": "fe6b3af446e4",
+        "kind": {
+          "client": "axios",
+          "method": "POST",
+          "protocol": "http",
+          "target": "/api/auth/login",
+          "type": "outbound_call"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/lib/api.ts",
+          "line_end": 32,
+          "line_start": 32
+        }
+      },
+      {
+        "id": "f17a59b6a978",
+        "kind": {
+          "signal": "language",
+          "type": "stack",
+          "value": "JavaScript"
+        },
+        "scope": "dir:web",
+        "span": {
+          "file": "web/package.json",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "f9423493cf64",
+        "kind": {
+          "detail": "app",
+          "signal": "unit",
+          "type": "stack",
+          "value": "shop-web"
+        },
+        "scope": "dir:web",
+        "span": {
+          "file": "web/package.json",
+          "line_end": 2,
+          "line_start": 2
+        }
+      },
+      {
+        "id": "fffa24a4b333",
+        "kind": {
+          "detail": "next",
+          "signal": "framework",
+          "type": "stack",
+          "value": "Next.js"
+        },
+        "scope": "dir:web",
+        "span": {
+          "file": "web/package.json",
+          "line_end": 7,
+          "line_start": 7
+        }
+      },
+      {
+        "id": "f59394202d78",
+        "kind": {
+          "detail": "react",
+          "signal": "framework",
+          "type": "stack",
+          "value": "React"
+        },
+        "scope": "dir:web",
+        "span": {
+          "file": "web/package.json",
+          "line_end": 8,
+          "line_start": 8
+        }
+      }
+    ]
+  },
+  "flows": [
+    {
+      "actions": 4,
+      "calls": 6,
+      "entry": "/",
+      "name": "home",
+      "screens": 4
+    },
+    {
+      "actions": 4,
+      "calls": 6,
+      "entry": "/login",
+      "name": "login",
+      "screens": 3
+    },
+    {
+      "actions": 3,
+      "calls": 5,
+      "entry": "/cart",
+      "name": "cart",
+      "screens": 2
+    },
+    {
+      "actions": 1,
+      "calls": 2,
+      "entry": "/orders/[id]",
+      "name": "orders-id",
+      "screens": 1
+    }
+  ],
+  "profile": {
+    "assumptions": [],
+    "components": [
+      {
+        "compose_file": "docker-compose.yml",
+        "evidence": [
+          "ff101c7b2d24"
+        ],
+        "id": "db",
+        "kind": "database",
+        "name": "db",
+        "tech": "PostgreSQL",
+        "version": "16"
+      },
+      {
+        "compose_file": "docker-compose.yml",
+        "evidence": [
+          "fbf1192f9fa1",
+          "f5bd6add6774",
+          "ff3cd1e8a4f8"
+        ],
+        "id": "kafka",
+        "kind": "queue",
+        "name": "kafka",
+        "tech": "Kafka",
+        "version": "3.7"
+      },
+      {
+        "evidence": [
+          "fb1dd0bd9844",
+          "fcfde0293f24"
+        ],
+        "id": "stripe",
+        "kind": "external_api",
+        "name": "Stripe",
+        "tech": "Stripe"
+      }
+    ],
+    "links": [
+      {
+        "evidence": [
+          "f1f547517db8",
+          "ff19bf65e942",
+          "f5f2bea61fb6",
+          "f49bdafd0f26",
+          "fb9033adca53",
+          "f5c85f46c0e9",
+          "f94f8fdca2c6",
+          "f9baab71e8d2"
+        ],
+        "from": "api",
+        "label": "cartItem, order, user",
+        "to": "db",
+        "via": [
+          "depends_on",
+          "env",
+          "code"
+        ]
+      },
+      {
+        "evidence": [
+          "f5bd6add6774",
+          "f1aa13bbf108",
+          "f8e4e97b0c19",
+          "ff3cd1e8a4f8"
+        ],
+        "from": "api",
+        "label": "publishes order-created",
+        "to": "kafka",
+        "via": [
+          "depends_on",
+          "env",
+          "package",
+          "code"
+        ]
+      },
+      {
+        "evidence": [
+          "fb1dd0bd9844",
+          "fcfde0293f24"
+        ],
+        "from": "api",
+        "to": "stripe",
+        "via": [
+          "package",
+          "code"
+        ]
+      },
+      {
+        "evidence": [
+          "fdeb996aa74c",
+          "fb9ff084ba5c"
+        ],
+        "from": "web",
+        "to": "api",
+        "via": [
+          "depends_on",
+          "env"
+        ]
+      }
+    ],
+    "questions": [],
+    "signals": [
+      {
+        "confidence": 0.9,
+        "detail": "build:api",
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 10,
+            "line_start": 10
+          }
+        ],
+        "kind": "unit",
+        "scope": "compose:api",
+        "value": "api"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 13,
+            "line_start": 13
+          }
+        ],
+        "kind": "port",
+        "scope": "compose:api",
+        "value": "8080:8080"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "DATABASE_URL",
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 15,
+            "line_start": 15
+          }
+        ],
+        "kind": "env_host",
+        "scope": "compose:api",
+        "value": "postgres://db"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "KAFKA_BROKER",
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 16,
+            "line_start": 16
+          }
+        ],
+        "kind": "env_host",
+        "scope": "compose:api",
+        "value": "kafka"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 17,
+            "line_start": 17
+          }
+        ],
+        "kind": "depends_on",
+        "scope": "compose:api",
+        "value": "db"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 17,
+            "line_start": 17
+          }
+        ],
+        "kind": "depends_on",
+        "scope": "compose:api",
+        "value": "kafka"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "image:postgres:16-alpine",
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 19,
+            "line_start": 19
+          }
+        ],
+        "kind": "unit",
+        "scope": "compose:db",
+        "value": "db"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 20,
+            "line_start": 20
+          }
+        ],
+        "kind": "image",
+        "scope": "compose:db",
+        "value": "postgres:16-alpine"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "image:bitnami/kafka:3.7",
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 22,
+            "line_start": 22
+          }
+        ],
+        "kind": "unit",
+        "scope": "compose:kafka",
+        "value": "kafka"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 23,
+            "line_start": 23
+          }
+        ],
+        "kind": "image",
+        "scope": "compose:kafka",
+        "value": "bitnami/kafka:3.7"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "build:web",
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 2,
+            "line_start": 2
+          }
+        ],
+        "kind": "unit",
+        "scope": "compose:web",
+        "value": "web"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 5,
+            "line_start": 5
+          }
+        ],
+        "kind": "port",
+        "scope": "compose:web",
+        "value": "3000:3000"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "NEXT_PUBLIC_API_URL",
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 7,
+            "line_start": 7
+          }
+        ],
+        "kind": "env_host",
+        "scope": "compose:web",
+        "value": "http://api"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 8,
+            "line_start": 8
+          }
+        ],
+        "kind": "depends_on",
+        "scope": "compose:web",
+        "value": "api"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "api/package.json",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "language",
+        "scope": "dir:api",
+        "value": "JavaScript"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "app",
+        "evidence": [
+          {
+            "file": "api/package.json",
+            "line_end": 2,
+            "line_start": 2
+          }
+        ],
+        "kind": "unit",
+        "scope": "dir:api",
+        "value": "shop-api"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "@prisma/client",
+        "evidence": [
+          {
+            "file": "api/package.json",
+            "line_end": 7,
+            "line_start": 7
+          }
+        ],
+        "kind": "orm",
+        "scope": "dir:api",
+        "value": "Prisma"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "express",
+        "evidence": [
+          {
+            "file": "api/package.json",
+            "line_end": 8,
+            "line_start": 8
+          }
+        ],
+        "kind": "framework",
+        "scope": "dir:api",
+        "value": "Express"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "kafkajs",
+        "evidence": [
+          {
+            "file": "api/package.json",
+            "line_end": 10,
+            "line_start": 10
+          }
+        ],
+        "kind": "queue",
+        "scope": "dir:api",
+        "value": "Kafka"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "stripe",
+        "evidence": [
+          {
+            "file": "api/package.json",
+            "line_end": 11,
+            "line_start": 11
+          }
+        ],
+        "kind": "external_service",
+        "scope": "dir:api",
+        "value": "Stripe"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "web/package.json",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "language",
+        "scope": "dir:web",
+        "value": "JavaScript"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "app",
+        "evidence": [
+          {
+            "file": "web/package.json",
+            "line_end": 2,
+            "line_start": 2
+          }
+        ],
+        "kind": "unit",
+        "scope": "dir:web",
+        "value": "shop-web"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "next",
+        "evidence": [
+          {
+            "file": "web/package.json",
+            "line_end": 7,
+            "line_start": 7
+          }
+        ],
+        "kind": "framework",
+        "scope": "dir:web",
+        "value": "Next.js"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "react",
+        "evidence": [
+          {
+            "file": "web/package.json",
+            "line_end": 8,
+            "line_start": 8
+          }
+        ],
+        "kind": "framework",
+        "scope": "dir:web",
+        "value": "React"
+      }
+    ],
+    "units": [
+      {
+        "compose_file": "docker-compose.yml",
+        "evidence": [
+          "f13f890c8acd",
+          "f51fccc60064",
+          "fec681625bc3",
+          "f6587bf58508"
+        ],
+        "frameworks": [
+          "Express",
+          "Prisma"
+        ],
+        "id": "api",
+        "kind": "service",
+        "languages": [
+          "JavaScript"
+        ],
+        "name": "api",
+        "path": "api",
+        "ports": [
+          "8080:8080"
+        ]
+      },
+      {
+        "compose_file": "docker-compose.yml",
+        "evidence": [
+          "f589beb9eba0",
+          "f9423493cf64",
+          "f0e6f874f334",
+          "fffa24a4b333",
+          "f59394202d78"
+        ],
+        "frameworks": [
+          "Next.js",
+          "React"
+        ],
+        "id": "web",
+        "kind": "frontend",
+        "languages": [
+          "JavaScript"
+        ],
+        "name": "web",
+        "path": "web",
+        "ports": [
+          "3000:3000"
+        ]
+      }
+    ]
+  },
+  "repo": {
+    "files": 14,
+    "languages": {
+      "TypeScript": 11
+    },
+    "name": "ts-fullstack",
+    "unit_roots": [
+      {
+        "manifests": [
+          "package.json"
+        ],
+        "path": "api"
+      },
+      {
+        "manifests": [
+          "package.json"
+        ],
+        "path": "web"
+      }
+    ]
+  }
+}

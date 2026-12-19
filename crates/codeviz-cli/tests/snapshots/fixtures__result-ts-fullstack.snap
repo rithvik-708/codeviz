@@ -1,0 +1,16 @@
+---
+source: crates/codeviz-cli/tests/fixtures.rs
+assertion_line: 155
+expression: result
+---
+{
+  "assumptions": [],
+  "edges": 5,
+  "inferred_edges": 0,
+  "nodes": 6,
+  "output": "<out>",
+  "run_id": "29c4a8c0a1cb654a",
+  "status": "done",
+  "synthesis": "facts-only",
+  "title": "ts-fullstack — system"
+}

@@ -1,0 +1,23 @@
+services:
+  web:
+    build: ./web
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://api:8080
+    depends_on: [api]
+
+  api:
+    build: ./api
+    ports:
+      - "8080:8080"
+    environment:
+      DATABASE_URL: postgres://shop:shop@db:5432/shop
+      KAFKA_BROKER: kafka:9092
+    depends_on: [db, kafka]
+
+  db:
+    image: postgres:16-alpine
+
+  kafka:
+    image: bitnami/kafka:3.7

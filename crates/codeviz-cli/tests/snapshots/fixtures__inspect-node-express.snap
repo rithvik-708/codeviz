@@ -1,10 +1,12 @@
 ---
 source: crates/codeviz-cli/tests/fixtures.rs
+assertion_line: 134
 expression: v
 ---
 {
   "fact_counts": {
     "data": 1,
+    "function": 3,
     "message": 2,
     "mount": 1,
     "route": 3,
@@ -64,6 +66,22 @@ expression: v
         }
       },
       {
+        "id": "f501f8be24cc",
+        "kind": {
+          "effects": [
+            "f133b5341a9a"
+          ],
+          "name": "run",
+          "type": "function"
+        },
+        "scope": "unit:events-api",
+        "span": {
+          "file": "consumer.js",
+          "line_end": 5,
+          "line_start": 5
+        }
+      },
+      {
         "id": "f133b5341a9a",
         "kind": {
           "direction": "consume",
@@ -79,9 +97,10 @@ expression: v
         }
       },
       {
-        "id": "f21f54bd6aef",
+        "id": "ff52f8ac4311",
         "kind": {
           "framework": "Express",
+          "module": "./routes/events",
           "prefix": "/events",
           "target": "events",
           "type": "mount"
@@ -215,6 +234,22 @@ expression: v
         }
       },
       {
+        "id": "f64b662e5093",
+        "kind": {
+          "effects": [
+            "f7a4bf14c9fc"
+          ],
+          "route": "f35792d3f803",
+          "type": "function"
+        },
+        "scope": "unit:events-api",
+        "span": {
+          "file": "routes/events.js",
+          "line_end": 9,
+          "line_start": 9
+        }
+      },
+      {
         "id": "f7a4bf14c9fc",
         "kind": {
           "entity": "Event",
@@ -227,6 +262,22 @@ expression: v
           "file": "routes/events.js",
           "line_end": 10,
           "line_start": 10
+        }
+      },
+      {
+        "id": "f4b0aaac0a01",
+        "kind": {
+          "effects": [
+            "f70b33baad83"
+          ],
+          "route": "fa2db800fa59",
+          "type": "function"
+        },
+        "scope": "unit:events-api",
+        "span": {
+          "file": "routes/events.js",
+          "line_end": 13,
+          "line_start": 13
         }
       },
       {
@@ -262,6 +313,15 @@ expression: v
       }
     ]
   },
+  "flows": [
+    {
+      "actions": 0,
+      "calls": 4,
+      "entry": "/events",
+      "name": "events",
+      "screens": 0
+    }
+  ],
   "profile": {
     "assumptions": [],
     "components": [

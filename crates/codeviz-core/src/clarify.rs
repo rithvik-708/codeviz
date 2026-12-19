@@ -231,6 +231,13 @@ pub struct RunRecord {
     /// Provider spec used for the run, e.g. "anthropic:claude-opus-5-5".
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub provider: Option<String>,
+    /// Workflow: the `--flow` of the run (None when the flow was asked).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub flow: Option<String>,
+    /// Workflow: the candidate flow names, in the order of the flow
+    /// question's options.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub flows: Vec<String>,
     /// Questions still open (paused) or answered with their defaults.
     pub questions: Vec<Question>,
     /// Ids of the questions above that the model raised.
@@ -241,6 +248,15 @@ pub struct RunRecord {
 }
 
 impl RunRecord {
+    /// The flow an answer to the flow question picks.
+    pub fn flow_choice(&self, answer: &AnswerValue) -> Option<String> {
+        match answer {
+            AnswerValue::Index(i) => self.flows.get(*i as usize).cloned(),
+            AnswerValue::Text(t) => self.flows.iter().find(|f| *f == t).cloned(),
+            _ => None,
+        }
+    }
+
     /// The value to save for an answer to one of this record's questions.
     /// Model-raised questions keep their text (see [`model_answer_value`]).
     pub fn saved_value(&self, q: &Question, answer: &AnswerValue, model: bool) -> AnswerValue {

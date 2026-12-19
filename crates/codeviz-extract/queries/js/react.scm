@@ -11,3 +11,16 @@
   (#any-of? @_e "element" "Component" "component" "lazy" "loader" "children")
   (#set! fact "route")
   (#set! method "PAGE"))
+
+; { path: "/orders", Component: Orders }
+(object
+  (pair
+    key: (property_identifier) @_k
+    value: [(string) (template_string)] @path) @fact
+  (pair
+    key: (property_identifier) @_c
+    value: (identifier) @handler)
+  (#eq? @_k "path")
+  (#eq? @_c "Component")
+  (#set! fact "route")
+  (#set! method "PAGE"))

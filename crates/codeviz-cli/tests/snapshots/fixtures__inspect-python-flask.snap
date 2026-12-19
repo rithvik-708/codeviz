@@ -1,5 +1,6 @@
 ---
 source: crates/codeviz-cli/tests/fixtures.rs
+assertion_line: 134
 expression: v
 ---
 {
@@ -7,6 +8,7 @@ expression: v
     "auth": 1,
     "call": 1,
     "data": 1,
+    "function": 5,
     "mount": 1,
     "route": 3,
     "stack.cache": 1,
@@ -17,9 +19,10 @@ expression: v
   "facts": {
     "facts": [
       {
-        "id": "f89f43e51c6b",
+        "id": "f0a309a2f132",
         "kind": {
           "framework": "Flask",
+          "module": ".books.bp",
           "prefix": "/api",
           "target": "books_bp",
           "type": "mount"
@@ -63,6 +66,54 @@ expression: v
         }
       },
       {
+        "id": "f51de6fd9288",
+        "kind": {
+          "effects": [
+            "fa46236e3443"
+          ],
+          "route": "f242aeeb07b3",
+          "type": "function"
+        },
+        "scope": "unit:python-flask",
+        "span": {
+          "file": "app/books.py",
+          "line_end": 10,
+          "line_start": 10
+        }
+      },
+      {
+        "id": "fb9015d4448d",
+        "kind": {
+          "effects": [
+            "fa46236e3443"
+          ],
+          "name": "list_books",
+          "type": "function"
+        },
+        "scope": "unit:python-flask",
+        "span": {
+          "file": "app/books.py",
+          "line_end": 11,
+          "line_start": 11
+        }
+      },
+      {
+        "id": "f52e412895bd",
+        "kind": {
+          "effects": [
+            "ffa2ccff7b6e"
+          ],
+          "route": "fa85b1dc207a",
+          "type": "function"
+        },
+        "scope": "unit:python-flask",
+        "span": {
+          "file": "app/books.py",
+          "line_end": 15,
+          "line_start": 15
+        }
+      },
+      {
         "id": "fa85b1dc207a",
         "kind": {
           "framework": "Flask",
@@ -97,6 +148,22 @@ expression: v
         }
       },
       {
+        "id": "ff260947a47e",
+        "kind": {
+          "effects": [
+            "ffa2ccff7b6e"
+          ],
+          "route": "fe23b95d2d7d",
+          "type": "function"
+        },
+        "scope": "unit:python-flask",
+        "span": {
+          "file": "app/books.py",
+          "line_end": 15,
+          "line_start": 15
+        }
+      },
+      {
         "id": "f1c6e5806144",
         "kind": {
           "detail": "login_required",
@@ -108,6 +175,22 @@ expression: v
           "file": "app/books.py",
           "line_end": 16,
           "line_start": 16
+        }
+      },
+      {
+        "id": "fece971ed90d",
+        "kind": {
+          "effects": [
+            "ffa2ccff7b6e"
+          ],
+          "name": "book",
+          "type": "function"
+        },
+        "scope": "unit:python-flask",
+        "span": {
+          "file": "app/books.py",
+          "line_end": 17,
+          "line_start": 17
         }
       },
       {
@@ -187,6 +270,15 @@ expression: v
       }
     ]
   },
+  "flows": [
+    {
+      "actions": 0,
+      "calls": 5,
+      "entry": "/api/books",
+      "name": "books",
+      "screens": 0
+    }
+  ],
   "profile": {
     "assumptions": [],
     "components": [

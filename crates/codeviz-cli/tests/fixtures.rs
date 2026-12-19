@@ -18,8 +18,18 @@ const FIXTURES: &[&str] = &[
     "rust-axum",
     "ts-fastify",
     "ts-nest",
+    "ts-fullstack",
     "ts-nextjs",
     "ts-react",
+];
+
+/// Workflow snapshots: (fixture, flow).
+const FLOWS: &[(&str, &str)] = &[
+    ("compose-multi", "orders"),
+    ("node-express", "events"),
+    ("ts-fullstack", "cart"),
+    ("ts-fullstack", "login"),
+    ("ts-react", "orders-id"),
 ];
 
 fn fixture(name: &str) -> PathBuf {
@@ -80,6 +90,41 @@ fn system(name: &str, out: &Path, extra: &[&str]) -> serde_json::Value {
     v
 }
 
+fn workflow(name: &str, out: &Path, extra: &[&str]) -> serde_json::Value {
+    let dir = fixture(name);
+    let mut args = vec![
+        "workflow",
+        dir.to_str().unwrap(),
+        "--no-llm",
+        "--non-interactive",
+        "--no-open",
+        "--json",
+        "--out",
+        out.to_str().unwrap(),
+    ];
+    args.extend_from_slice(extra);
+    let o = codeviz(&args);
+    let mut v: serde_json::Value = serde_json::from_slice(&o.stdout).unwrap();
+    v["output"] = "<out>".into();
+    v
+}
+
+/// Every edge cites evidence or is marked inferred, never both.
+fn assert_edges_cite_or_are_inferred(xml: &str) {
+    for obj in xml.split("<object ").skip(1) {
+        let head = obj.split('>').next().unwrap();
+        if !obj.contains("edge=\"1\"") {
+            continue;
+        }
+        let has_evidence = !head.contains("evidence=\"\"");
+        let inferred = head.contains("inferred=\"1\"");
+        assert!(
+            has_evidence ^ inferred,
+            "edge must have evidence xor inferred: {head}"
+        );
+    }
+}
+
 #[test]
 fn inspect_snapshots() {
     for name in FIXTURES {
@@ -118,18 +163,151 @@ fn every_edge_has_evidence_or_is_marked_inferred() {
     let out = tmp.path().join("s.drawio");
     system("compose-multi", &out, &[]);
     let xml = std::fs::read_to_string(&out).unwrap();
-    for obj in xml.split("<object ").skip(1) {
-        let head = obj.split('>').next().unwrap();
-        if !obj.contains("edge=\"1\"") {
-            continue;
-        }
-        let has_evidence = !head.contains("evidence=\"\"");
-        let inferred = head.contains("inferred=\"1\"");
-        assert!(
-            has_evidence ^ inferred,
-            "edge must have evidence xor inferred: {head}"
+    assert_edges_cite_or_are_inferred(&xml);
+}
+
+#[test]
+fn workflow_snapshots_and_determinism() {
+    let tmp = tempfile::tempdir().unwrap();
+    for (name, flow) in FLOWS {
+        let a = tmp.path().join(format!("{name}-{flow}-a.drawio"));
+        let b = tmp.path().join(format!("{name}-{flow}-b.drawio"));
+        let result = workflow(name, &a, &["--flow", flow]);
+        workflow(name, &b, &["--flow", flow]);
+        let xml_a = std::fs::read(&a).unwrap();
+        assert_eq!(
+            xml_a,
+            std::fs::read(&b).unwrap(),
+            "{name} {flow}: two runs differ"
         );
+        assert_eq!(result["flow"], *flow);
+
+        let xml = String::from_utf8(xml_a).unwrap();
+        let pages = codeviz_drawio::check(&xml).unwrap_or_else(|e| panic!("{name}: {e}"));
+        assert_eq!(pages.len(), 2, "{name}: expected diagram + legend pages");
+        assert!(xml.contains("codeviz_id=\"start\""), "{name}: no start");
+        assert!(xml.contains("codeviz_id=\"end\""), "{name}: no end");
+        assert!(xml.contains("codeviz_id=\"lane-user\""), "{name}: no lanes");
+        assert_edges_cite_or_are_inferred(&xml);
+
+        insta::assert_json_snapshot!(format!("workflow-result-{name}-{flow}"), result);
+        insta::assert_snapshot!(format!("workflow-xml-{name}-{flow}"), xml);
     }
+}
+
+#[test]
+fn workflow_lists_the_flows_and_draws_the_first_by_default() {
+    let tmp = tempfile::tempdir().unwrap();
+    let repo = tmp.path().join("shop");
+    copy_dir(&fixture("ts-fullstack"), &repo);
+    let cache = tmp.path().join("cache");
+    let out = tmp.path().join("w.drawio");
+    let o = codeviz_with_cache(
+        &[
+            "workflow",
+            repo.to_str().unwrap(),
+            "--no-llm",
+            "--non-interactive",
+            "--no-open",
+            "--json",
+            "--out",
+            out.to_str().unwrap(),
+        ],
+        &cache,
+    );
+    let r: serde_json::Value = serde_json::from_slice(&o.stdout).unwrap();
+    let names: Vec<&str> = r["flows"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|f| f["name"].as_str().unwrap())
+        .collect();
+    assert_eq!(names, ["home", "login", "cart", "orders-id"]);
+    assert_eq!(r["flow"], "home");
+    let flow_answer = r["answered"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|a| a["id"] == "flow")
+        .unwrap();
+    assert_eq!(flow_answer["source"], "default");
+
+    // Answering the flow question draws that flow; the choice is not saved.
+    let answers = tmp.path().join("answers.yaml");
+    std::fs::write(&answers, "flow: 2\n").unwrap();
+    let run_id = r["run_id"].as_str().unwrap();
+    let o = codeviz_with_cache(
+        &[
+            "answer",
+            run_id,
+            repo.to_str().unwrap(),
+            "--answers",
+            answers.to_str().unwrap(),
+            "--json",
+            "--no-open",
+        ],
+        &cache,
+    );
+    let r: serde_json::Value = serde_json::from_slice(&o.stdout).unwrap();
+    assert_eq!(r["flow"], "cart");
+    assert!(
+        std::fs::read_to_string(&out)
+            .unwrap()
+            .contains("— cart flow")
+    );
+    assert!(
+        !repo.join("codeviz.toml").exists(),
+        "the flow choice was saved"
+    );
+}
+
+#[test]
+fn workflow_errors_name_what_was_found() {
+    let tmp = tempfile::tempdir().unwrap();
+    let run = |name: &str, extra: &[&str]| {
+        cmd(&test_cache())
+            .args(["workflow", fixture(name).to_str().unwrap()])
+            .args(["--no-llm", "--no-open", "--non-interactive", "--out"])
+            .arg(tmp.path().join("x.drawio"))
+            .args(extra)
+            .output()
+            .unwrap()
+    };
+    let bad = run("ts-fullstack", &["--flow", "nope"]);
+    assert!(!bad.status.success());
+    assert!(
+        String::from_utf8_lossy(&bad.stderr)
+            .contains("no flow named `nope`; found: home, login, cart, orders-id"),
+        "{}",
+        String::from_utf8_lossy(&bad.stderr)
+    );
+    // No extractor for Go yet: nothing to trace.
+    let none = run("go-gin", &[]);
+    assert!(!none.status.success());
+    assert!(String::from_utf8_lossy(&none.stderr).contains("no user flows found"));
+    let unfocused = run("ts-fullstack", &["--focus", "billing"]);
+    assert!(!unfocused.status.success());
+    assert!(String::from_utf8_lossy(&unfocused.stderr).contains("matching --focus `billing`"));
+}
+
+#[test]
+fn workflow_focus_keeps_the_flows_it_matches() {
+    let tmp = tempfile::tempdir().unwrap();
+    let r = workflow(
+        "ts-fullstack",
+        &tmp.path().join("w.drawio"),
+        &["--focus", "login"],
+    );
+    let names: Vec<&str> = r["flows"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|f| f["name"].as_str().unwrap())
+        .collect();
+    assert_eq!(names, ["login"]);
+    assert_eq!(r["flow"], "login");
+    // One flow: nothing to ask.
+    assert!(r.get("answered").is_none());
 }
 
 #[test]

@@ -28,7 +28,7 @@ inferred   = "dashed=1;strokeColor=#999999;fontColor=#999999;"
 
 [other]
 group = "swimlane;startSize=24;rounded=1;html=1;fillColor=none;strokeColor=#666666;fontStyle=1;"
-lane  = "swimlane;startSize=24;horizontal=0;html=1;fillColor=none;"
+lane  = "swimlane;startSize=32;html=1;fillColor=none;strokeColor=#666666;fontStyle=1;swimlaneLine=1;"
 text  = "text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;spacing=4;"
 title = "text;html=1;align=left;verticalAlign=middle;fontSize=16;fontStyle=1;"
 tech  = "font-size:10px;color:#555555;"

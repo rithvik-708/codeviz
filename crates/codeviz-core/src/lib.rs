@@ -20,6 +20,7 @@ pub mod stack;
 pub mod synth;
 pub mod util;
 pub mod validate;
+pub mod workflow;
 
 pub use clarify::{Clarified, Clarifier, RunRecord};
 pub use config::Config;

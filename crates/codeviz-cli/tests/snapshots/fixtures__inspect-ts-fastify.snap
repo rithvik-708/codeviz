@@ -1,11 +1,13 @@
 ---
 source: crates/codeviz-cli/tests/fixtures.rs
+assertion_line: 134
 expression: v
 ---
 {
   "fact_counts": {
     "call": 1,
     "data": 1,
+    "function": 4,
     "mount": 1,
     "route": 3,
     "stack.datastore": 1,
@@ -106,12 +108,44 @@ expression: v
         }
       },
       {
+        "id": "f088c5bb8a88",
+        "kind": {
+          "effects": [
+            "f241b0ecdf0e"
+          ],
+          "name": "modelRoutes",
+          "type": "function"
+        },
+        "scope": "unit:gateway-api",
+        "span": {
+          "file": "src/routes/models.ts",
+          "line_end": 8,
+          "line_start": 8
+        }
+      },
+      {
         "id": "f241b0ecdf0e",
         "kind": {
           "entity": "models",
           "op": "read",
           "store": "SQL",
           "type": "data_access"
+        },
+        "scope": "unit:gateway-api",
+        "span": {
+          "file": "src/routes/models.ts",
+          "line_end": 9,
+          "line_start": 9
+        }
+      },
+      {
+        "id": "f7619c5cf226",
+        "kind": {
+          "effects": [
+            "f241b0ecdf0e"
+          ],
+          "route": "fcca06a1f80c",
+          "type": "function"
         },
         "scope": "unit:gateway-api",
         "span": {
@@ -137,6 +171,22 @@ expression: v
         }
       },
       {
+        "id": "f471e0d10619",
+        "kind": {
+          "effects": [
+            "fb0c69564664"
+          ],
+          "route": "fd3df6bd4929",
+          "type": "function"
+        },
+        "scope": "unit:gateway-api",
+        "span": {
+          "file": "src/routes/models.ts",
+          "line_end": 10,
+          "line_start": 10
+        }
+      },
+      {
         "id": "fd3df6bd4929",
         "kind": {
           "framework": "Fastify",
@@ -153,9 +203,26 @@ expression: v
         }
       },
       {
-        "id": "f974e6574486",
+        "id": "f461c04ca478",
+        "kind": {
+          "effects": [
+            "fb0c69564664"
+          ],
+          "name": "handler",
+          "type": "function"
+        },
+        "scope": "unit:gateway-api",
+        "span": {
+          "file": "src/routes/models.ts",
+          "line_end": 13,
+          "line_start": 13
+        }
+      },
+      {
+        "id": "f59215b9197a",
         "kind": {
           "framework": "Fastify",
+          "module": "./routes/models",
           "prefix": "/v1",
           "target": "modelRoutes",
           "type": "mount"
@@ -185,6 +252,22 @@ expression: v
       }
     ]
   },
+  "flows": [
+    {
+      "actions": 0,
+      "calls": 2,
+      "entry": "/v1/chat/completions",
+      "name": "chat",
+      "screens": 0
+    },
+    {
+      "actions": 0,
+      "calls": 2,
+      "entry": "/v1/models",
+      "name": "models",
+      "screens": 0
+    }
+  ],
   "profile": {
     "assumptions": [],
     "components": [

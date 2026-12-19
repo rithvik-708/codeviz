@@ -1,5 +1,6 @@
 ---
 source: crates/codeviz-cli/tests/fixtures.rs
+assertion_line: 134
 expression: v
 ---
 {
@@ -7,6 +8,7 @@ expression: v
     "auth": 1,
     "call": 1,
     "data": 2,
+    "function": 6,
     "mount": 1,
     "route": 4,
     "stack.cache": 1,
@@ -66,9 +68,10 @@ expression: v
         }
       },
       {
-        "id": "fb292796f16d",
+        "id": "fbac1f004fde",
         "kind": {
           "framework": "FastAPI",
+          "module": "app.routers.notes",
           "prefix": "/api",
           "target": "notes.router",
           "type": "mount"
@@ -157,6 +160,38 @@ expression: v
         }
       },
       {
+        "id": "f65d00c051c0",
+        "kind": {
+          "effects": [
+            "f6d5e5f7f7fd"
+          ],
+          "route": "f5b3a0b83519",
+          "type": "function"
+        },
+        "scope": "unit:notes-api",
+        "span": {
+          "file": "app/routers/notes.py",
+          "line_end": 17,
+          "line_start": 17
+        }
+      },
+      {
+        "id": "f7854f45f28e",
+        "kind": {
+          "effects": [
+            "f6d5e5f7f7fd"
+          ],
+          "name": "list_notes",
+          "type": "function"
+        },
+        "scope": "unit:notes-api",
+        "span": {
+          "file": "app/routers/notes.py",
+          "line_end": 18,
+          "line_start": 18
+        }
+      },
+      {
         "id": "f6d5e5f7f7fd",
         "kind": {
           "entity": "Note",
@@ -169,6 +204,22 @@ expression: v
           "file": "app/routers/notes.py",
           "line_end": 19,
           "line_start": 19
+        }
+      },
+      {
+        "id": "f2f91027f6c0",
+        "kind": {
+          "effects": [
+            "fc79a3bc5d4c"
+          ],
+          "route": "f8b2bc9e7ee2",
+          "type": "function"
+        },
+        "scope": "unit:notes-api",
+        "span": {
+          "file": "app/routers/notes.py",
+          "line_end": 23,
+          "line_start": 23
         }
       },
       {
@@ -189,6 +240,38 @@ expression: v
         }
       },
       {
+        "id": "fcc1aae97394",
+        "kind": {
+          "effects": [
+            "fc79a3bc5d4c"
+          ],
+          "name": "get_note",
+          "type": "function"
+        },
+        "scope": "unit:notes-api",
+        "span": {
+          "file": "app/routers/notes.py",
+          "line_end": 24,
+          "line_start": 24
+        }
+      },
+      {
+        "id": "fce230af211b",
+        "kind": {
+          "effects": [
+            "f6b7fa30461a"
+          ],
+          "route": "fe2894d2f782",
+          "type": "function"
+        },
+        "scope": "unit:notes-api",
+        "span": {
+          "file": "app/routers/notes.py",
+          "line_end": 31,
+          "line_start": 31
+        }
+      },
+      {
         "id": "fe2894d2f782",
         "kind": {
           "framework": "FastAPI",
@@ -203,6 +286,22 @@ expression: v
           "file": "app/routers/notes.py",
           "line_end": 31,
           "line_start": 31
+        }
+      },
+      {
+        "id": "f2afcc96ed73",
+        "kind": {
+          "effects": [
+            "f6b7fa30461a"
+          ],
+          "name": "summarize",
+          "type": "function"
+        },
+        "scope": "unit:notes-api",
+        "span": {
+          "file": "app/routers/notes.py",
+          "line_end": 32,
+          "line_start": 32
         }
       },
       {
@@ -311,6 +410,15 @@ expression: v
       }
     ]
   },
+  "flows": [
+    {
+      "actions": 0,
+      "calls": 6,
+      "entry": "/api/notes",
+      "name": "notes",
+      "screens": 0
+    }
+  ],
   "profile": {
     "assumptions": [],
     "components": [

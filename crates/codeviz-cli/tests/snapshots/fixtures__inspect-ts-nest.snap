@@ -1,5 +1,6 @@
 ---
 source: crates/codeviz-cli/tests/fixtures.rs
+assertion_line: 134
 expression: v
 ---
 {
@@ -7,6 +8,7 @@ expression: v
     "auth": 1,
     "call": 1,
     "data": 1,
+    "function": 2,
     "route": 3,
     "stack.datastore": 1,
     "stack.framework": 1,
@@ -156,6 +158,22 @@ expression: v
         }
       },
       {
+        "id": "f748a4674b7a",
+        "kind": {
+          "effects": [
+            "f51bfc236b7d"
+          ],
+          "name": "constructor",
+          "type": "function"
+        },
+        "scope": "unit:orders-service",
+        "span": {
+          "file": "src/orders/orders.service.ts",
+          "line_end": 9,
+          "line_start": 9
+        }
+      },
+      {
         "id": "f51bfc236b7d",
         "kind": {
           "entity": "Order",
@@ -168,6 +186,22 @@ expression: v
           "file": "src/orders/orders.service.ts",
           "line_end": 10,
           "line_start": 10
+        }
+      },
+      {
+        "id": "f67cc264ba1b",
+        "kind": {
+          "effects": [
+            "f22aa8d5220f"
+          ],
+          "name": "create",
+          "type": "function"
+        },
+        "scope": "unit:orders-service",
+        "span": {
+          "file": "src/orders/orders.service.ts",
+          "line_end": 22,
+          "line_start": 22
         }
       },
       {
@@ -188,6 +222,15 @@ expression: v
       }
     ]
   },
+  "flows": [
+    {
+      "actions": 0,
+      "calls": 3,
+      "entry": "/orders",
+      "name": "orders",
+      "screens": 0
+    }
+  ],
   "profile": {
     "assumptions": [],
     "components": [

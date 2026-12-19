@@ -1,11 +1,13 @@
 ---
 source: crates/codeviz-cli/tests/fixtures.rs
+assertion_line: 134
 expression: v
 ---
 {
   "fact_counts": {
     "call": 1,
     "data": 2,
+    "function": 4,
     "route": 3,
     "stack.datastore": 1,
     "stack.framework": 1,
@@ -107,6 +109,38 @@ expression: v
         }
       },
       {
+        "id": "fd4313c5f18a",
+        "kind": {
+          "effects": [
+            "fdccdda2a144"
+          ],
+          "route": "f1ae3d9d344b",
+          "type": "function"
+        },
+        "scope": "unit:billing",
+        "span": {
+          "file": "src/main.rs",
+          "line_end": 4,
+          "line_start": 4
+        }
+      },
+      {
+        "id": "f78471e80c92",
+        "kind": {
+          "effects": [
+            "fdccdda2a144"
+          ],
+          "name": "show_invoice",
+          "type": "function"
+        },
+        "scope": "unit:billing",
+        "span": {
+          "file": "src/main.rs",
+          "line_end": 5,
+          "line_start": 5
+        }
+      },
+      {
         "id": "fdccdda2a144",
         "kind": {
           "entity": "invoices",
@@ -136,6 +170,40 @@ expression: v
           "file": "src/main.rs",
           "line_end": 12,
           "line_start": 12
+        }
+      },
+      {
+        "id": "fc43dab6ecbd",
+        "kind": {
+          "effects": [
+            "f579930f1ed5",
+            "f31e0df27d7f"
+          ],
+          "route": "f9d43fd9eda0",
+          "type": "function"
+        },
+        "scope": "unit:billing",
+        "span": {
+          "file": "src/main.rs",
+          "line_end": 12,
+          "line_start": 12
+        }
+      },
+      {
+        "id": "f29b55166d3f",
+        "kind": {
+          "effects": [
+            "f579930f1ed5",
+            "f31e0df27d7f"
+          ],
+          "name": "create_invoice",
+          "type": "function"
+        },
+        "scope": "unit:billing",
+        "span": {
+          "file": "src/main.rs",
+          "line_end": 13,
+          "line_start": 13
         }
       },
       {
@@ -188,6 +256,15 @@ expression: v
       }
     ]
   },
+  "flows": [
+    {
+      "actions": 0,
+      "calls": 5,
+      "entry": "/invoices",
+      "name": "invoices",
+      "screens": 0
+    }
+  ],
   "profile": {
     "assumptions": [],
     "components": [

@@ -4,6 +4,7 @@
 
 use codeviz_core::cache::Cache;
 use codeviz_core::error::StageError;
+use codeviz_core::ir::DiagramKind;
 use codeviz_core::synth::{Proposal, Repair, SynthContext, Synthesizer};
 
 use crate::context;
@@ -52,7 +53,7 @@ pub fn build_request(ctx: &SynthContext<'_>, repair: Option<&Repair<'_>>) -> Str
         text.push_str(&prompts::repair(r.errors));
     }
     StructuredRequest {
-        system: prompts::SYSTEM.to_string(),
+        system: prompts::for_kind(ctx.kind).1.to_string(),
         messages: vec![Message::user(text)],
         json_schema: schema::diagram_schema(),
         max_tokens: MAX_TOKENS,
@@ -61,11 +62,11 @@ pub fn build_request(ctx: &SynthContext<'_>, repair: Option<&Repair<'_>>) -> Str
 
 /// Cache key: prompt version and text, provider and model, and the request
 /// (context, answers, focus, depth, repair turn and schema).
-pub fn cache_key(provider: &str, req: &StructuredRequest) -> String {
+pub fn cache_key(provider: &str, kind: DiagramKind, req: &StructuredRequest) -> String {
     let body = serde_json::to_string(req).unwrap_or_default();
     Cache::key(&[
-        prompts::SYSTEM_VERSION,
-        &prompts::fingerprint(),
+        prompts::for_kind(kind).0,
+        &prompts::fingerprint(kind),
         provider,
         &body,
     ])
@@ -82,7 +83,7 @@ impl Synthesizer for LlmSynthesizer {
         repair: Option<&Repair<'_>>,
     ) -> Result<Proposal, StageError> {
         let req = build_request(ctx, repair);
-        let key = cache_key(self.provider.name(), &req);
+        let key = cache_key(self.provider.name(), ctx.kind, &req);
         if let Some(value) = self
             .cache
             .as_ref()
@@ -109,7 +110,7 @@ impl Synthesizer for LlmSynthesizer {
 
     fn discard(&self, ctx: &SynthContext<'_>, repair: Option<&Repair<'_>>) {
         if let Some(c) = &self.cache {
-            let key = cache_key(self.provider.name(), &build_request(ctx, repair));
+            let key = cache_key(self.provider.name(), ctx.kind, &build_request(ctx, repair));
             let _ = c.remove(CACHE_NAMESPACE, &key);
         }
     }

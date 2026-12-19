@@ -1,7 +1,7 @@
 //! Query tests: one realistic file per framework (positive cases) and the
 //! near misses each query must ignore.
 
-use crate::testutil::brief;
+use crate::testutil::{brief, brief_plain};
 
 #[test]
 fn python_fastapi() {
@@ -40,7 +40,7 @@ app.include_router(router, prefix="/api")
 def send_email(order_id):
     pass
 "#;
-    let got = brief("app/main.py", src);
+    let got = brief_plain("app/main.py", src);
     insta_like(
         &got,
         &[
@@ -87,7 +87,7 @@ def login():
 app.register_blueprint(bp, url_prefix="/api")
 api.add_resource(OrderResource, "/res/<int:id>")
 "#;
-    let got = brief("app/views.py", src);
+    let got = brief_plain("app/views.py", src);
     insta_like(
         &got,
         &[
@@ -116,7 +116,7 @@ urlpatterns = [
 ]
 admin.site.register(Order)
 "#;
-    let got = brief("shop/urls.py", src);
+    let got = brief_plain("shop/urls.py", src);
     insta_like(
         &got,
         &[
@@ -144,7 +144,7 @@ def order_detail(request, pk):
     producer.send("audit", b"x")
     channel.basic_publish(exchange="", routing_key="emails", body=b"x")
 "#;
-    let got = brief("shop/views.py", src);
+    let got = brief_plain("shop/views.py", src);
     insta_like(
         &got,
         &[
@@ -192,7 +192,7 @@ async function f() {
   jwt.verify(token, secret);
 }
 "#;
-    let got = brief("src/server.ts", src);
+    let got = brief_plain("src/server.ts", src);
     insta_like(
         &got,
         &[
@@ -234,7 +234,7 @@ export class OrdersController {
   create() {}
 }
 "#;
-    let got = brief("src/orders.controller.ts", src);
+    let got = brief_plain("src/orders.controller.ts", src);
     insta_like(
         &got,
         &[
@@ -255,7 +255,7 @@ export async function GET(req: Request) { return NextResponse.json({}); }
 export const DELETE = async () => {};
 export default function notARoute() {}
 "#;
-    let got = brief("web/app/api/orders/[id]/route.ts", src);
+    let got = brief_plain("web/app/api/orders/[id]/route.ts", src);
     insta_like(
         &got,
         &[
@@ -269,7 +269,7 @@ export default function notARoute() {}
 fn js_next_pages_api() {
     let src = r#"export default function handler(req, res) { res.status(200).json({}); }
 "#;
-    let got = brief("web/pages/api/hello.js", src);
+    let got = brief_plain("web/pages/api/hello.js", src);
     insta_like(&got, &["1 route ANY /api/hello handler Next.js"]);
 }
 
@@ -282,13 +282,14 @@ export default function Orders() {
   return <Routes><Route path="/settings" element={<Settings />} /></Routes>;
 }
 "#;
-    let got = brief("web/app/orders/page.tsx", src);
+    let got = brief_plain("web/app/orders/page.tsx", src);
     insta_like(
         &got,
         &[
+            "3 component Orders renders=[] effects=[] calls=[]",
             "3 route PAGE /orders Orders Next.js",
-            "4 route PAGE /orders/:id - React Router",
-            "5 route PAGE /settings - React Router",
+            "4 route PAGE /orders/:id Order React Router",
+            "5 route PAGE /settings Settings React Router",
         ],
     );
 }
@@ -315,7 +316,7 @@ async fn list_orders(pool: PgPool) {
     let client = redis::Client::open("redis://cache").unwrap();
 }
 "#;
-    let got = brief("src/main.rs", src);
+    let got = brief_plain("src/main.rs", src);
     insta_like(
         &got,
         &[
@@ -343,7 +344,7 @@ fn config(cfg: &mut web::ServiceConfig) {
        .service(web::resource("/items/{id}").route(web::get().to(item)));
 }
 "#;
-    let got = brief("src/routes.rs", src);
+    let got = brief_plain("src/routes.rs", src);
     insta_like(
         &got,
         &[
@@ -376,7 +377,7 @@ await nc.publish("orders.created", b"x")
 app.send_task("tasks.cleanup")
 "#;
     insta_like(
-        &brief("worker/main.py", py),
+        &brief_plain("worker/main.py", py),
         &[
             "4 msg Kafka produce audit",
             "5 msg Kafka consume payments",
@@ -398,7 +399,7 @@ new Worker("thumbnails", async (job) => {});
 await consumer.subscribe({ topics: ["a", "b"] });
 nc.subscribe("orders.*");
 "#;
-    let mut got = brief("worker/index.js", js);
+    let mut got = brief_plain("worker/index.js", js);
     got.sort();
     // Same line: order by text.
     insta_like(
@@ -424,7 +425,7 @@ async fn run(client: Client, ch: Channel) {
 }
 "#;
     insta_like(
-        &brief("src/main.rs", rs),
+        &brief_plain("src/main.rs", rs),
         &[
             "5 msg NATS produce orders.created",
             "6 msg NATS consume payments.done",
@@ -448,7 +449,7 @@ passport.use(new GoogleStrategy({}, verify));
 app.get("/auth/google", passport.authenticate("google"));
 export default NextAuth({ providers: [GoogleProvider({})] });
 "#;
-    let mut got = brief("src/auth.ts", js);
+    let mut got = brief_plain("src/auth.ts", js);
     got.sort_by_key(|l| {
         (
             l.split(' ').next().and_then(|n| n.parse::<u32>().ok()),
@@ -473,7 +474,7 @@ fn check(t: &str) { let c = decode::<Claims>(t, &key, &v); }
 async fn s3() { let cfg = aws_config::load_from_env().await; }
 "#;
     insta_like(
-        &brief("src/auth.rs", rs),
+        &brief_plain("src/auth.rs", rs),
         &["3 auth JWT decode", "4 call sdk AWS -"],
     );
 }
@@ -520,7 +521,11 @@ fn near_misses_find_nothing() {
         ("f.ts", "const r = [{ path: '/x', element: null }];"),
     ];
     for (path, src) in cases {
-        assert_eq!(brief(path, src), Vec::<String>::new(), "{path}: {src}");
+        assert_eq!(
+            brief_plain(path, src),
+            Vec::<String>::new(),
+            "{path}: {src}"
+        );
     }
 }
 
@@ -536,7 +541,7 @@ export async function routes(app: FastifyInstance) {
 }
 "#;
     insta_like(
-        &brief("src/routes.ts", src),
+        &brief_plain("src/routes.ts", src),
         &[
             "4 route GET /v1/models - Fastify",
             "5 route POST /v1/chat - Fastify",
@@ -557,7 +562,7 @@ await db.update(orgs).set({ name }).where(eq(orgs.id, id));
 const tab = Tabs.find((t) => t.id === id);
 "#;
     insta_like(
-        &brief("src/server/projects.ts", src),
+        &brief_plain("src/server/projects.ts", src),
         &[
             "5 data Drizzle read projects",
             "6 data Drizzle write orgs",
@@ -566,15 +571,282 @@ const tab = Tabs.find((t) => t.id === id);
     );
     // A model call counts when the file imports a model.
     let src = "const Event = require(\"../models/event\");\nawait Event.findById(id);";
-    insta_like(&brief("routes/events.js", src), &["2 data ORM read Event"]);
+    insta_like(
+        &brief_plain("routes/events.js", src),
+        &["2 data ORM read Event"],
+    );
 }
 
 #[test]
 fn framework_gates_are_imports_not_substrings() {
     // "expression" contains "express"; route-shaped calls still are not routes.
     let src = "const expression = parse(x);\napp.get(\"/x\", handler);";
-    assert_eq!(brief("src/a.ts", src), Vec::<String>::new());
+    assert_eq!(brief_plain("src/a.ts", src), Vec::<String>::new());
     // Paths must look like paths.
     let src = "import express from \"express\";\napp.get(\"title\", handler);";
     assert_eq!(brief("src/b.ts", src), Vec::<String>::new());
+}
+
+#[test]
+fn ui_actions_components_and_navigation() {
+    let src = r#"'use client';
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { createOrder, getCart } from "@/lib/api";
+import * as analytics from "../lib/analytics";
+import { CartSummary } from "./cart-summary";
+
+export default function CheckoutPage() {
+  const router = useRouter();
+  const [cart, setCart] = useState(null);
+  useEffect(() => {
+    getCart().then(setCart);
+  }, []);
+  async function handleSubmit(e) {
+    e.preventDefault();
+    await createOrder(cart);
+    analytics.track("order");
+    router.push("/orders");
+  }
+  const helper = () => fetch("/api/never-called-on-render");
+  return (
+    <form onSubmit={handleSubmit}>
+      <CartSummary cart={cart} />
+      <Line />
+      <button type="submit">Place order</button>
+      <button onClick={() => setCart(null)}>Clear</button>
+      <button onClick={() => router.push(`/cart/${cart.id}`)}>Edit cart</button>
+      <Link href="/orders">My orders</Link>
+      <a href="https://example.com">Help</a>
+    </form>
+  );
+}
+
+function Line() {
+  return <hr />;
+}
+"#;
+    let got = brief("web/app/checkout/page.tsx", src);
+    insta_like(
+        &got,
+        &[
+            "9 fn CheckoutPage effects=[28,29] calls=[getCart@@/lib/api]",
+            "9 fn route[9] effects=[] calls=[CheckoutPage]",
+            "9 component CheckoutPage renders=[CartSummary@./cart-summary,Line] effects=[29] calls=[getCart@@/lib/api]",
+            "9 route PAGE /checkout CheckoutPage Next.js",
+            "15 fn handleSubmit effects=[19] calls=[createOrder@@/lib/api,track@../lib/analytics]",
+            "19 nav /orders via router.push",
+            "21 call http /api/never-called-on-render GET",
+            "21 fn helper effects=[21] calls=[]",
+            "23 action submit 'Place order' in CheckoutPage handler handleSubmit effects=[19] calls=[createOrder@@/lib/api,track@../lib/analytics]",
+            "28 nav /cart/{} via router.push",
+            "28 action click 'Edit cart' in CheckoutPage handler - effects=[28] calls=[]",
+            "29 nav /orders via Link",
+            "35 component Line renders=[] effects=[] calls=[]",
+        ],
+    );
+}
+
+#[test]
+fn client_modules_and_server_actions() {
+    let api = r#"import axios from "axios";
+const API = process.env.NEXT_PUBLIC_API_URL;
+
+export async function listOrders() {
+  const res = await fetch(`${API}/api/orders`);
+  return res.json();
+}
+
+export const api = {
+  cancel: (id) => axios.post(`/api/orders/${id}/cancel`),
+};
+"#;
+    insta_like(
+        &brief("web/lib/api.ts", api),
+        &[
+            "4 fn listOrders effects=[5] calls=[]",
+            "5 call http {}/api/orders GET",
+            "10 fn cancel effects=[10] calls=[]",
+            "10 call http /api/orders/{}/cancel POST",
+        ],
+    );
+    let page = r#"import { placeOrder } from "./actions";
+export default function NewOrder() {
+  return <form action={placeOrder}><button>Order</button></form>;
+}
+"#;
+    insta_like(
+        &brief("web/app/new/page.tsx", page),
+        &[
+            "2 fn route[2] effects=[] calls=[NewOrder]",
+            "2 component NewOrder renders=[] effects=[] calls=[]",
+            "2 route PAGE /new NewOrder Next.js",
+            "3 action submit 'Order' in NewOrder handler placeOrder effects=[] calls=[placeOrder@./actions]",
+        ],
+    );
+}
+
+#[test]
+fn route_handlers_link_to_what_they_do() {
+    let src = r#"const express = require("express");
+const orders = require("../controllers/orders");
+const { notify } = require("../services/notify");
+const router = express.Router();
+
+router.get("/", orders.list);
+router.post("/", async (req, res) => {
+  const row = await prisma.order.create({ data: req.body });
+  await notify(row);
+  res.json(row);
+});
+router.delete("/:id", remove);
+
+async function remove(req, res) {
+  await prisma.order.delete({ where: { id: req.params.id } });
+}
+
+module.exports = router;
+"#;
+    insta_like(
+        &brief("api/src/routes/orders.js", src),
+        &[
+            "6 route GET / orders.list Express",
+            "6 fn route[6] effects=[] calls=[list@../controllers/orders]",
+            "7 fn route[7] effects=[8] calls=[notify@../services/notify]",
+            "7 route POST / - Express",
+            "8 data Prisma write order",
+            "12 fn route[12] effects=[15] calls=[]",
+            "12 route DELETE /:id remove Express",
+            "14 fn remove effects=[15] calls=[]",
+            "15 data Prisma write order",
+        ],
+    );
+}
+
+#[test]
+fn module_clients_count_where_they_are_used() {
+    let src = r#"import express from "express";
+import Stripe from "stripe";
+import Redis from "ioredis";
+const stripe = new Stripe(process.env.STRIPE_KEY);
+const redis = new Redis(process.env.REDIS_URL);
+const app = express();
+
+app.post("/pay", async (req, res) => {
+  await stripe.paymentIntents.create({ amount: 100 });
+  res.json({});
+});
+app.get("/health", (req, res) => res.json({ ok: true }));
+function bust() {
+  return redis.del("k");
+}
+const boot = fetch("https://config.example.com/boot");
+function ready() {
+  return boot.then((r) => r.ok);
+}
+"#;
+    insta_like(
+        &brief("api/src/index.ts", src),
+        &[
+            "4 call sdk Stripe -",
+            "5 data Redis use -",
+            "8 route POST /pay - Express",
+            "8 fn route[8] effects=[4] calls=[]",
+            "12 route GET /health - Express",
+            "13 fn bust effects=[5] calls=[]",
+            // One request, not a client: `boot.then` is not a call to it.
+            "16 call http https://config.example.com/boot GET",
+        ],
+    );
+}
+
+#[test]
+fn mounts_record_where_the_router_comes_from() {
+    use crate::testutil::facts;
+    use codeviz_core::facts::FactKind;
+    let modules = |path: &str, src: &str| -> Vec<String> {
+        facts(path, src)
+            .into_iter()
+            .filter_map(|f| match f.kind {
+                FactKind::Mount { prefix, module, .. } => {
+                    Some(format!("{prefix} {}", module.unwrap_or_else(|| "-".into())))
+                }
+                _ => None,
+            })
+            .collect()
+    };
+    let express = r#"const express = require("express");
+const events = require("./routes/events");
+import { adminRouter as admin } from "./routes/admin";
+const app = express();
+const local = express.Router();
+app.use("/events", events);
+app.use("/admin", admin);
+app.use("/users", require("./routes/users"));
+app.use("/local", local);
+"#;
+    assert_eq!(
+        modules("api/index.js", express),
+        vec![
+            "/events ./routes/events",
+            "/admin ./routes/admin",
+            "/users ./routes/users",
+            "/local -",
+        ]
+    );
+    let fastify = r#"import Fastify from "fastify";
+import { modelRoutes } from "./routes/models";
+const app = Fastify();
+app.register(modelRoutes, { prefix: "/v1" });
+"#;
+    assert_eq!(
+        modules("src/server.ts", fastify),
+        vec!["/v1 ./routes/models"]
+    );
+    let fastapi = r#"from fastapi import FastAPI
+from app.routers import notes
+from .billing import router as billing_router
+app = FastAPI()
+app.include_router(notes.router, prefix="/api")
+app.include_router(billing_router, prefix="/billing")
+"#;
+    assert_eq!(
+        modules("app/main.py", fastapi),
+        vec!["/api app.routers.notes", "/billing .billing.router"]
+    );
+    let django = r#"from django.urls import include, path
+urlpatterns = [path("api/", include("billing.urls"))]
+"#;
+    assert_eq!(modules("shop/urls.py", django), vec!["api/ billing.urls"]);
+}
+
+#[test]
+fn imports_are_parsed_per_language() {
+    use crate::grammar::Grammar;
+    use crate::structure::Imports;
+    let parse = |path: &str, src: &str| {
+        let g = Grammar::for_path(path).unwrap();
+        let mut p = tree_sitter::Parser::new();
+        p.set_language(&g.language()).unwrap();
+        let tree = p.parse(src, None).unwrap();
+        Imports::collect(tree.root_node(), src.as_bytes())
+    };
+    let js = parse(
+        "a.ts",
+        "import d, { a as b, c } from './m';\nimport * as ns from '@/n';\nconst { x, y: z } = require('./r');\n",
+    );
+    assert_eq!(js.names(), 6);
+    assert_eq!(js.get("b").unwrap().name.as_deref(), Some("a"));
+    assert_eq!(js.get("d").unwrap().name, None);
+    assert_eq!(js.get("ns").unwrap().module, "@/n");
+    assert_eq!(js.get("z").unwrap().name.as_deref(), Some("y"));
+    let py = parse(
+        "a.py",
+        "import os.path\nimport app.x as ax\nfrom .models import Order as O\nfrom app import services\n",
+    );
+    assert_eq!(py.get("os").unwrap().module, "os");
+    assert_eq!(py.get("ax").unwrap().module, "app.x");
+    assert_eq!(py.get("O").unwrap().module, ".models.Order");
+    assert_eq!(py.get("services").unwrap().module, "app.services");
 }

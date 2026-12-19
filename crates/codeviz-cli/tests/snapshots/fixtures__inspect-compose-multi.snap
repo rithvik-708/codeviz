@@ -1,11 +1,14 @@
 ---
 source: crates/codeviz-cli/tests/fixtures.rs
+assertion_line: 134
 expression: v
 ---
 {
   "fact_counts": {
     "call": 5,
+    "component": 2,
     "data": 5,
+    "function": 7,
     "message": 2,
     "route": 4,
     "stack.cache": 1,
@@ -232,6 +235,22 @@ expression: v
         }
       },
       {
+        "id": "f9289e165aaf",
+        "kind": {
+          "effects": [
+            "f473b39e4435"
+          ],
+          "route": "ffdcdda286e5",
+          "type": "function"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/src/index.ts",
+          "line_end": 12,
+          "line_start": 12
+        }
+      },
+      {
         "id": "ffdcdda286e5",
         "kind": {
           "framework": "Express",
@@ -260,6 +279,26 @@ expression: v
           "file": "api/src/index.ts",
           "line_end": 13,
           "line_start": 13
+        }
+      },
+      {
+        "id": "f29dfd6e4087",
+        "kind": {
+          "effects": [
+            "fda87be0dc82",
+            "fd319ac570dc",
+            "f2dfbcc1389c",
+            "f7a2aee262d6",
+            "fb475a5aa997"
+          ],
+          "route": "f8effc6224ae",
+          "type": "function"
+        },
+        "scope": "unit:api",
+        "span": {
+          "file": "api/src/index.ts",
+          "line_end": 16,
+          "line_start": 16
         }
       },
       {
@@ -759,6 +798,25 @@ expression: v
         }
       },
       {
+        "id": "f51bdc8356b4",
+        "kind": {
+          "calls": [
+            {
+              "module": "../../lib/api",
+              "name": "listOrders"
+            }
+          ],
+          "name": "Orders",
+          "type": "component"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/app/orders/page.tsx",
+          "line_end": 3,
+          "line_start": 3
+        }
+      },
+      {
         "id": "fd3620d837c0",
         "kind": {
           "framework": "Next.js",
@@ -773,6 +831,55 @@ expression: v
           "file": "web/app/orders/page.tsx",
           "line_end": 3,
           "line_start": 3
+        }
+      },
+      {
+        "id": "feb50ad6474e",
+        "kind": {
+          "calls": [
+            {
+              "name": "Orders"
+            }
+          ],
+          "route": "fd3620d837c0",
+          "type": "function"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/app/orders/page.tsx",
+          "line_end": 3,
+          "line_start": 3
+        }
+      },
+      {
+        "id": "f2ef6e1c5322",
+        "kind": {
+          "name": "Home",
+          "type": "component"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/app/page.tsx",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "f52edf7581fa",
+        "kind": {
+          "calls": [
+            {
+              "name": "Home"
+            }
+          ],
+          "route": "fae201fe420b",
+          "type": "function"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/app/page.tsx",
+          "line_end": 1,
+          "line_start": 1
         }
       },
       {
@@ -793,6 +900,22 @@ expression: v
         }
       },
       {
+        "id": "f7f32b4155bc",
+        "kind": {
+          "effects": [
+            "f5446668d325"
+          ],
+          "name": "listOrders",
+          "type": "function"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/lib/api.ts",
+          "line_end": 3,
+          "line_start": 3
+        }
+      },
+      {
         "id": "f5446668d325",
         "kind": {
           "client": "fetch",
@@ -806,6 +929,22 @@ expression: v
           "file": "web/lib/api.ts",
           "line_end": 4,
           "line_start": 4
+        }
+      },
+      {
+        "id": "f6f999612a64",
+        "kind": {
+          "effects": [
+            "f91e3274d3ea"
+          ],
+          "name": "createOrder",
+          "type": "function"
+        },
+        "scope": "unit:web",
+        "span": {
+          "file": "web/lib/api.ts",
+          "line_end": 8,
+          "line_start": 8
         }
       },
       {
@@ -988,6 +1127,24 @@ expression: v
         }
       },
       {
+        "id": "fb4e020bb367",
+        "kind": {
+          "effects": [
+            "f72ae49fbaa1",
+            "f3db6df75fd1",
+            "f4adb72acada"
+          ],
+          "name": "send_receipt",
+          "type": "function"
+        },
+        "scope": "unit:worker",
+        "span": {
+          "file": "worker/tasks.py",
+          "line_end": 12,
+          "line_start": 12
+        }
+      },
+      {
         "id": "f72ae49fbaa1",
         "kind": {
           "entity": "orders",
@@ -1019,6 +1176,15 @@ expression: v
       }
     ]
   },
+  "flows": [
+    {
+      "actions": 0,
+      "calls": 1,
+      "entry": "/orders",
+      "name": "orders",
+      "screens": 1
+    }
+  ],
   "profile": {
     "assumptions": [
       "Left out dev/ops helper containers: adminer."

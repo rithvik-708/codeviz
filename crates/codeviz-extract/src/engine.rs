@@ -3,8 +3,10 @@
 //! `#set!` properties and a fixed set of capture names.
 //!
 //! Properties:
-//! - `fact`: `route`, `mount`, `call`, `data`, `message`, `auth`, or `prefix`
-//!   (a router prefix used to complete routes in the same file).
+//! - `fact`: `route`, `mount`, `call`, `data`, `message`, `auth`, `navigate`,
+//!   `component`, `action` (a UI event handler), or `prefix` (a router prefix
+//!   used to complete routes in the same file).
+//! - `event`: fixed event name for `action` matches.
 //! - `method`, `protocol`, `target`, `client`, `store`, `op`, `system`,
 //!   `direction` (`produce`/`consume`), `mechanism`: fixed values.
 //! - `methods_from`: `chain` reads methods from an Axum/Actix handler chain (`@chain`).
@@ -16,7 +18,11 @@
 //! Captures: `@fact` (the node the evidence points at), `@method`, `@path`,
 //! `@prefix`, `@router`, `@scope`, `@handler`, `@chain`, `@args`, `@target`,
 //! `@client`, `@options`, `@op`, `@entity`, `@store`, `@sql`, `@topic`,
-//! `@mechanism`, `@detail`. Captures starting with `_` are helpers for predicates.
+//! `@mechanism`, `@detail`, `@via`, `@name`, `@event`. Captures starting with
+//! `_` are helpers for predicates.
+//!
+//! After the matches become facts, [`crate::structure`] links handlers to the
+//! facts inside them (`ui_action`, `component` and `function` facts).
 
 use std::collections::BTreeMap;
 use std::ops::Range;
@@ -28,6 +34,9 @@ use tree_sitter::{Node, QueryCursor, Tree};
 
 use crate::nextjs;
 use crate::queries::Compiled;
+use crate::structure::{
+    Effect, Imports, Marked, RouteBody, Structure, require_specifier, root_name,
+};
 use crate::text::{
     classify_op, literal, literal_deep, looks_like_url, normalize_method, parse_sql, text, value,
 };
@@ -80,8 +89,13 @@ pub fn run(path: &str, src: &[u8], tree: &Tree, queries: &[&Compiled]) -> Vec<Fa
         }
     }
 
+    if hits.is_empty() {
+        return vec![];
+    }
+    let imports = Imports::collect(tree.root_node(), src);
     let prefixes = Prefixes::collect(&hits, src);
-    let mut out: Vec<(Range<usize>, u8, Fact)> = Vec::new();
+    let mut out: Vec<Found> = Vec::new();
+    let mut marked: Vec<Marked<'_>> = Vec::new();
     for hit in &hits {
         let Some(node) = hit.one("fact") else {
             continue;
@@ -94,11 +108,29 @@ pub fn run(path: &str, src: &[u8], tree: &Tree, queries: &[&Compiled]) -> Vec<Fa
         }
         let kinds = match hit.prop("fact") {
             Some("route") => route(hit, path, src, &prefixes, node),
-            Some("mount") => mount(hit, src).into_iter().collect(),
+            Some("mount") => mount(hit, src, &imports).into_iter().collect(),
             Some("call") => call(hit, src).into_iter().collect(),
             Some("data") => data(hit, src).into_iter().collect(),
             Some("message") => message(hit, src).into_iter().collect(),
             Some("auth") => auth(hit, src).into_iter().collect(),
+            Some("navigate") => navigation(hit, src).into_iter().collect(),
+            Some("component") => {
+                if let Some(name) = hit.one("name") {
+                    marked.push(Marked::Component { node, name });
+                }
+                vec![]
+            }
+            Some("action") => {
+                if let Some(handler) = hit.one("handler") {
+                    marked.push(Marked::Action {
+                        node,
+                        event: hit.prop("event"),
+                        event_node: hit.one("event"),
+                        handler,
+                    });
+                }
+                vec![]
+            }
             _ => vec![],
         };
         for kind in kinds {
@@ -108,29 +140,157 @@ pub fn run(path: &str, src: &[u8], tree: &Tree, queries: &[&Compiled]) -> Vec<Fa
                 FactKind::OutboundCall { .. } => 1,
                 _ => 0,
             };
-            out.push((node.byte_range(), priority, make_fact(path, node, kind)));
+            out.push(Found {
+                range: node.byte_range(),
+                body: route_body(node),
+                priority,
+                fact: make_fact(path, node, kind),
+            });
         }
     }
 
     // One node is one thing: a mount is not also a route, a route not also a call.
     let mut best: BTreeMap<(usize, usize), u8> = BTreeMap::new();
-    for (r, p, _) in &out {
-        if *p > 0 {
-            let e = best.entry((r.start, r.end)).or_insert(*p);
-            *e = (*e).max(*p);
+    for f in &out {
+        if f.priority > 0 {
+            let e = best
+                .entry((f.range.start, f.range.end))
+                .or_insert(f.priority);
+            *e = (*e).max(f.priority);
         }
     }
+    // A route found with its handler wins over the same route found without
+    // one (`{ path, element: <Orders /> }` matches two patterns).
+    let with_handler: std::collections::BTreeSet<(usize, usize, String, String)> = out
+        .iter()
+        .filter_map(|f| match &f.fact.kind {
+            FactKind::Route {
+                method,
+                path,
+                handler: Some(_),
+                ..
+            } => Some((f.range.start, f.range.end, method.clone(), path.clone())),
+            _ => None,
+        })
+        .collect();
     // The same fact twice on one line (`tx.execute(sql`...`)` matches two
     // patterns) is one fact: keep the first.
     let mut seen: std::collections::BTreeSet<(u32, String)> = std::collections::BTreeSet::new();
-    out.into_iter()
-        .filter(|(r, p, _)| *p == 0 || best.get(&(r.start, r.end)) == Some(p))
-        .map(|(_, _, f)| f)
-        .filter(|f| {
-            let body = serde_json::to_string(&f.kind).unwrap_or_default();
-            seen.insert((f.span.line_start, body))
+    let kept: Vec<Found> = out
+        .into_iter()
+        .filter(|f| f.priority == 0 || best.get(&(f.range.start, f.range.end)) == Some(&f.priority))
+        .filter(|f| match &f.fact.kind {
+            FactKind::Route {
+                method,
+                path,
+                handler: None,
+                ..
+            } => {
+                !with_handler.contains(&(f.range.start, f.range.end, method.clone(), path.clone()))
+            }
+            _ => true,
         })
-        .collect()
+        .filter(|f| {
+            let body = serde_json::to_string(&f.fact.kind).unwrap_or_default();
+            seen.insert((f.fact.span.line_start, body))
+        })
+        .collect();
+
+    // What runs together: handlers and the facts inside them.
+    let effects: Vec<Effect> = kept
+        .iter()
+        .filter(|f| {
+            matches!(
+                f.fact.kind,
+                FactKind::OutboundCall { .. }
+                    | FactKind::DataAccess { .. }
+                    | FactKind::Message { .. }
+                    | FactKind::Navigation { .. }
+            )
+        })
+        .map(|f| Effect {
+            at: f.range.start,
+            id: f.fact.id.clone(),
+            // A client a handler can call through: SDKs, stores, brokers.
+            // Not `const res = fetch(...)`, which is one request.
+            client: match &f.fact.kind {
+                FactKind::OutboundCall { protocol, .. } => protocol != "http",
+                FactKind::DataAccess { .. } | FactKind::Message { .. } => true,
+                _ => false,
+            },
+        })
+        .collect();
+    let routes: Vec<RouteBody> = kept
+        .iter()
+        .filter_map(|f| match &f.fact.kind {
+            FactKind::Route {
+                method, handler, ..
+            } => Some(RouteBody {
+                id: f.fact.id.clone(),
+                body: f.body.clone(),
+                line: f.fact.span.line_start,
+                col: column(src, f.range.start),
+                handler: handler.clone(),
+                page: method == "PAGE",
+            }),
+            _ => None,
+        })
+        .collect();
+    let mut facts: Vec<Fact> = kept.into_iter().map(|f| f.fact).collect();
+    if !effects.is_empty() || !marked.is_empty() || routes.iter().any(|r| r.page) {
+        let s = Structure::new(tree, path, src, &imports, effects);
+        facts.extend(s.functions(path, &routes));
+        facts.extend(s.marked(path, &marked));
+    }
+    facts
+}
+
+/// A fact with the node it came from.
+struct Found {
+    range: Range<usize>,
+    /// For routes: the code that handles the route.
+    body: Range<usize>,
+    priority: u8,
+    fact: Fact,
+}
+
+/// The code a route node covers: the call with its inline handler, or the
+/// function a decorator or attribute sits on.
+fn route_body(node: Node<'_>) -> Range<usize> {
+    match node.kind() {
+        // Python decorators sit in a decorated_definition; JS method decorators
+        // inside the method_definition.
+        "decorator" => node
+            .parent()
+            .filter(|p| matches!(p.kind(), "decorated_definition" | "method_definition"))
+            .map(|p| p.byte_range())
+            .unwrap_or_else(|| node.byte_range()),
+        // Rust `#[get("/x")]` precedes the function item.
+        "attribute_item" => {
+            let mut s = node.next_named_sibling();
+            for _ in 0..8 {
+                match s {
+                    Some(n) if n.kind() == "function_item" => {
+                        return node.start_byte()..n.end_byte();
+                    }
+                    Some(n) if n.kind() == "attribute_item" || n.kind().contains("comment") => {
+                        s = n.next_named_sibling();
+                    }
+                    _ => break,
+                }
+            }
+            node.byte_range()
+        }
+        _ => node.byte_range(),
+    }
+}
+
+fn column(src: &[u8], at: usize) -> usize {
+    src[..at.min(src.len())]
+        .iter()
+        .rev()
+        .take_while(|b| **b != b'\n')
+        .count()
 }
 
 fn contains(src: &[u8], needle: &str) -> bool {
@@ -138,12 +298,15 @@ fn contains(src: &[u8], needle: &str) -> bool {
     !n.is_empty() && src.windows(n.len()).any(|w| w == n)
 }
 
-fn make_fact(path: &str, node: Node<'_>, kind: FactKind) -> Fact {
+pub(crate) fn make_fact(path: &str, node: Node<'_>, kind: FactKind) -> Fact {
     let line = node.start_position().row as u32 + 1;
-    let col = node.start_position().column.to_string();
+    fact_at(path, line, node.start_position().column, kind)
+}
+
+pub(crate) fn fact_at(path: &str, line: u32, col: usize, kind: FactKind) -> Fact {
     let body = serde_json::to_string(&kind).unwrap_or_default();
     Fact {
-        id: FactId::derive(&["code", path, &line.to_string(), &col, &body]),
+        id: FactId::derive(&["code", path, &line.to_string(), &col.to_string(), &body]),
         span: Span::line(path, line),
         scope: None,
         kind,
@@ -463,17 +626,55 @@ fn next_fn_name(node: Node<'_>, src: &[u8]) -> Option<String> {
     None
 }
 
-fn mount(hit: &Hit<'_>, src: &[u8]) -> Option<FactKind> {
+fn mount(hit: &Hit<'_>, src: &[u8], imports: &Imports) -> Option<FactKind> {
     let prefix = literal(hit.one("prefix")?, src)?;
-    let target = hit
-        .one("target")
-        .map(|n| value(n, src))
-        .unwrap_or_else(|| "?".into());
+    let node = hit.one("target");
+    let target = node.map(|n| value(n, src)).unwrap_or_else(|| "?".into());
     Some(FactKind::Mount {
         prefix,
         target,
         framework: hit.framework.unwrap_or("unknown").to_string(),
+        module: node.and_then(|n| mounted_module(n, src, imports)),
     })
+}
+
+/// Where a mounted router comes from: `require("./x")` / `include("a.urls")`
+/// in place, or the import that binds the target's name. A router defined in
+/// the same file has none (its prefix is already applied).
+fn mounted_module(node: Node<'_>, src: &[u8], imports: &Imports) -> Option<String> {
+    // Django: the target of `include("billing.urls")` is the module itself.
+    if let Some(m) = literal(node, src) {
+        return Some(m);
+    }
+    if let Some(m) = require_specifier(node, src) {
+        return Some(m);
+    }
+    if matches!(node.kind(), "call" | "call_expression")
+        && let Some(f) = node.child_by_field_name("function")
+        && text(f, src) == "include"
+    {
+        return node
+            .child_by_field_name("arguments")
+            .and_then(|a| a.named_child(0))
+            .and_then(|a| literal(a, src));
+    }
+    let root = root_name(node, src)?;
+    imports.get(root).map(|i| i.module.clone())
+}
+
+fn navigation(hit: &Hit<'_>, src: &[u8]) -> Option<FactKind> {
+    let target = literal_deep(hit.one("target")?, src)?;
+    let target = target.trim().to_string();
+    // A path in this app; not a URL, an anchor or a protocol-relative link.
+    if !target.starts_with('/') || target.starts_with("//") {
+        return None;
+    }
+    let via = hit
+        .prop("via")
+        .map(str::to_string)
+        .or_else(|| hit.one("via").map(|n| text(n, src).to_string()))
+        .unwrap_or_else(|| "link".into());
+    Some(FactKind::Navigation { target, via })
 }
 
 fn call(hit: &Hit<'_>, src: &[u8]) -> Option<FactKind> {

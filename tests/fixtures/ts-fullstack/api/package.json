@@ -1,0 +1,13 @@
+{
+  "name": "shop-api",
+  "private": true,
+  "main": "dist/index.js",
+  "scripts": { "start": "node dist/index.js", "build": "tsc" },
+  "dependencies": {
+    "@prisma/client": "^5.20.0",
+    "express": "^4.21.0",
+    "jsonwebtoken": "^9.0.2",
+    "kafkajs": "^2.2.4",
+    "stripe": "^17.0.0"
+  }
+}

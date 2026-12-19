@@ -1,0 +1,47 @@
+---
+source: crates/codeviz-cli/tests/fixtures.rs
+assertion_line: 189
+expression: result
+---
+{
+  "assumptions": [],
+  "edges": 20,
+  "flow": "cart",
+  "flows": [
+    {
+      "actions": 4,
+      "calls": 6,
+      "entry": "/",
+      "name": "home",
+      "screens": 4
+    },
+    {
+      "actions": 4,
+      "calls": 6,
+      "entry": "/login",
+      "name": "login",
+      "screens": 3
+    },
+    {
+      "actions": 3,
+      "calls": 5,
+      "entry": "/cart",
+      "name": "cart",
+      "screens": 2
+    },
+    {
+      "actions": 1,
+      "calls": 2,
+      "entry": "/orders/[id]",
+      "name": "orders-id",
+      "screens": 1
+    }
+  ],
+  "inferred_edges": 0,
+  "nodes": 16,
+  "output": "<out>",
+  "run_id": "1caf78cc9ac1925e",
+  "status": "done",
+  "synthesis": "facts-only",
+  "title": "ts-fullstack — cart flow"
+}

@@ -4,6 +4,7 @@
 //! Stage implementations live in their own crates and are passed in through
 //! [`Stages`], which keeps `codeviz-core` free of dependencies on them.
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
@@ -18,8 +19,9 @@ use crate::ir::{AnswerSource, AnswerValue, Answered, Diagram, DiagramKind, Quest
 use crate::layout::{Layout, Layouter};
 use crate::repo::RepoIndex;
 use crate::stack::StackProfile;
-use crate::synth::{self, SynthContext, Synthesizer};
+use crate::synth::{self, FlowContext, SynthContext, Synthesizer};
 use crate::validate::{self, Severity};
+use crate::workflow;
 
 pub trait Scanner: Send + Sync {
     /// Walk `root` and index every relevant file. `ignore` holds extra globs.
@@ -88,6 +90,8 @@ pub struct RunConfig {
     pub config: Config,
     /// Where paused runs are recorded for `codeviz answer`. None records nothing.
     pub cache_dir: Option<PathBuf>,
+    /// Workflow: the flow to draw (`--flow`). None lists the flows and asks.
+    pub flow: Option<String>,
 }
 
 impl RunConfig {
@@ -102,6 +106,7 @@ impl RunConfig {
             non_interactive: true,
             config: Config::default(),
             cache_dir: None,
+            flow: None,
         }
     }
 }
@@ -144,6 +149,12 @@ pub struct RunResult {
     pub saved_answers: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub warnings: Vec<String>,
+    /// Workflow: the flow drawn.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub flow: Option<String>,
+    /// Workflow: every candidate flow, best first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub flows: Vec<workflow::FlowSummary>,
 }
 
 fn is_false(b: &bool) -> bool {
@@ -156,6 +167,8 @@ pub struct Analysis {
     pub index: RepoIndex,
     pub profile: StackProfile,
     pub facts: Facts,
+    /// What each code fact was linked to (a component or another unit).
+    pub targets: crate::enrich::Targets,
 }
 
 /// Run scan, infer and extract.
@@ -163,26 +176,34 @@ pub fn analyze(cfg: &RunConfig, stages: &Stages<'_>) -> Result<Analysis, CoreErr
     let index = stages.scanner.scan(&cfg.root, &cfg.config.ignore)?;
     let (mut profile, mut facts) = stages.inferrer.infer(&index)?;
     let code = stages.extractor.extract(&index, &profile)?;
-    crate::enrich::enrich(&mut profile, &code);
+    let targets = crate::enrich::enrich(&mut profile, &code);
     facts.extend(code);
     Ok(Analysis {
         index,
         profile,
         facts,
+        targets,
     })
 }
 
 /// Content-derived run id: same repo content and options give the same id.
 pub fn run_id(cfg: &RunConfig, index: &RepoIndex) -> Result<String, CoreError> {
     let config = cfg.config.to_toml()?;
-    let key = Cache::key(&[
+    let fingerprint = index.fingerprint();
+    let depth = cfg.depth.to_string();
+    let mut parts = vec![
         "run",
         cfg.kind.as_str(),
-        &index.fingerprint(),
+        &fingerprint,
         cfg.focus.as_deref().unwrap_or(""),
-        &cfg.depth.to_string(),
+        &depth,
         &config,
-    ]);
+    ];
+    // Two flows of one repo are two runs.
+    if cfg.kind == DiagramKind::Workflow {
+        parts.push(cfg.flow.as_deref().unwrap_or(""));
+    }
+    let key = Cache::key(&parts);
     Ok(key[..16].to_string())
 }
 
@@ -199,11 +220,13 @@ pub fn default_output(cfg: &RunConfig, extension: &str) -> PathBuf {
 
 /// Run the whole pipeline and write the diagram file.
 pub fn run(cfg: &RunConfig, stages: &Stages<'_>) -> Result<RunResult, CoreError> {
-    if cfg.kind == DiagramKind::Workflow {
-        return Err(CoreError::Unsupported(
-            "workflow diagrams are not implemented yet (planned for phase 4)".into(),
-        ));
+    match cfg.kind {
+        DiagramKind::System => run_system(cfg, stages),
+        DiagramKind::Workflow => run_workflow(cfg, stages),
     }
+}
+
+fn run_system(cfg: &RunConfig, stages: &Stages<'_>) -> Result<RunResult, CoreError> {
     let analysis = analyze(cfg, stages)?;
     let run_id = run_id(cfg, &analysis.index)?;
     let mut warnings = Vec::new();
@@ -225,7 +248,7 @@ pub fn run(cfg: &RunConfig, stages: &Stages<'_>) -> Result<RunResult, CoreError>
         MAX_QUESTIONS,
     )?;
     if asked.paused {
-        return pause(cfg, &run_id, asked.defaulted, &[], warnings);
+        return pause(cfg, &run_id, asked.defaulted, &[], warnings, vec![]);
     }
     let mut given = asked.given.clone();
     let mut answers = saved.clone();
@@ -258,114 +281,50 @@ pub fn run(cfg: &RunConfig, stages: &Stages<'_>) -> Result<RunResult, CoreError>
         check_profile = None;
     }
 
-    let mut model_questions: Vec<Question> = Vec::new();
-    let mut diagram;
-    let mut synthesis = "facts-only".to_string();
-    let mut cached = false;
-    let synthesizer = stages.synthesizer.filter(|_| !cfg.no_llm);
-    if !cfg.no_llm && synthesizer.is_none() {
-        warnings.push("no LLM provider is available; drew a facts-only diagram".into());
-    }
-    match synthesizer {
-        Some(s) if !draft.nodes.is_empty() => {
-            let ctx = SynthContext {
-                kind: cfg.kind,
-                repo_name: &analysis.index.name,
-                root: &cfg.root,
-                profile: &analysis.profile,
-                facts: &analysis.facts,
-                focus: cfg.focus.as_deref(),
-                depth: cfg.depth,
-                answered: &answered,
-                draft: &draft,
-                final_pass: false,
-            };
-            let first = synth::synthesize(s, &ctx, check_profile);
-            warnings.extend(first.warnings.iter().cloned());
-            synthesis = first.source.clone();
-            cached = first.cached;
-            diagram = first.diagram;
-
-            // Questions the model raised, within what is left of the budget.
-            model_questions = first
-                .questions
-                .into_iter()
-                .filter(|q| !answers.contains_key(&q.id))
-                .collect();
-            if !model_questions.is_empty() {
-                let asked = clarify::ask(
-                    &model_questions,
-                    &answers,
-                    stages.clarifier,
-                    cfg.non_interactive,
-                    budget,
-                )?;
-                if asked.paused {
-                    return pause(cfg, &run_id, asked.defaulted, &model_questions, warnings);
-                }
-                let changed = asked.given.iter().any(|(id, a)| {
-                    model_questions
-                        .iter()
-                        .any(|q| &q.id == id && &q.default != a)
-                });
-                let mut model_answered =
-                    clarify::answered(&model_questions, &answers, &asked.given);
-                // Saved as text: the question itself is not saved, so the next
-                // run's model sees a readable answer.
-                for a in &model_answered {
-                    if a.source == AnswerSource::User {
-                        given.insert(
-                            a.id.clone(),
-                            clarify::model_answer_value(&a.text, &a.answer),
-                        );
-                    }
-                }
-                answered.append(&mut model_answered);
-                if changed {
-                    let ctx = SynthContext {
-                        kind: cfg.kind,
-                        repo_name: &analysis.index.name,
-                        root: &cfg.root,
-                        profile: &analysis.profile,
-                        facts: &analysis.facts,
-                        focus: cfg.focus.as_deref(),
-                        depth: cfg.depth,
-                        answered: &answered,
-                        draft: &draft,
-                        final_pass: true,
-                    };
-                    let second = synth::synthesize(s, &ctx, check_profile);
-                    if second.source == synthesis {
-                        diagram = second.diagram;
-                        cached &= second.cached;
-                        warnings.extend(second.warnings);
-                    } else {
-                        warnings.push(format!(
-                            "redrawing with your answers failed ({}); kept the first model diagram",
-                            second.warnings.join("; ")
-                        ));
-                    }
-                }
-            }
-            if first.used_model {
-                // Overrides keyed by detected name match the draft's labels
-                // before renaming; carry them over by node id.
-                let plain = FallbackOptions {
-                    names: None,
-                    ..opts.clone()
-                };
-                let (detected, _) =
-                    fallback::system_diagram(&analysis.profile, &analysis.facts, &plain);
-                apply_names(&mut diagram, &detected, &cfg.config.names);
-            }
-            add_default_notes(&mut diagram, &answered);
+    let base = SynthContext {
+        kind: cfg.kind,
+        repo_name: &analysis.index.name,
+        root: &cfg.root,
+        profile: &analysis.profile,
+        facts: &analysis.facts,
+        focus: cfg.focus.as_deref(),
+        depth: cfg.depth,
+        answered: &[],
+        draft: &draft,
+        flow: None,
+        final_pass: false,
+    };
+    let round = match model_round(
+        cfg,
+        stages,
+        &base,
+        check_profile,
+        &answers,
+        budget,
+        &mut answered,
+        &mut given,
+        &mut warnings,
+    )? {
+        Round::Paused(questions, model) => {
+            return pause(cfg, &run_id, questions, &model, warnings, vec![]);
         }
-        _ => diagram = draft,
+        Round::Done(r) => r,
+    };
+    let mut diagram = round.diagram;
+    if round.used_model {
+        // Overrides keyed by detected name match the draft's labels
+        // before renaming; carry them over by node id.
+        let plain = FallbackOptions {
+            names: None,
+            ..opts.clone()
+        };
+        let (detected, _) = fallback::system_diagram(&analysis.profile, &analysis.facts, &plain);
+        apply_names(&mut diagram, &detected, &cfg.config.names);
     }
 
     let defaulted: Vec<Question> = profile_questions
         .iter()
-        .chain(&model_questions)
+        .chain(&round.questions)
         .filter(|q| {
             answered
                 .iter()
@@ -374,7 +333,7 @@ pub fn run(cfg: &RunConfig, stages: &Stages<'_>) -> Result<RunResult, CoreError>
         .cloned()
         .collect();
     if !defaulted.is_empty()
-        && let Err(e) = record(cfg, &run_id, &defaulted, &model_questions, false)
+        && let Err(e) = record(cfg, &run_id, &defaulted, &round.questions, &[], false)
     {
         warnings.push(format!(
             "could not record the run for `codeviz answer`: {e}"
@@ -388,6 +347,389 @@ pub fn run(cfg: &RunConfig, stages: &Stages<'_>) -> Result<RunResult, CoreError>
         diagram.notes.push(format!("Empty diagram: {msg}."));
     }
 
+    let out = cfg
+        .out
+        .clone()
+        .unwrap_or_else(|| default_output(cfg, stages.renderer.extension()));
+    finish(
+        cfg,
+        stages,
+        &analysis,
+        Finished {
+            run_id,
+            diagram,
+            answered,
+            check_profile,
+            out,
+            given,
+            synthesis: round.synthesis,
+            cached: round.cached,
+            warnings,
+            flows: vec![],
+            flow: None,
+        },
+    )
+}
+
+/// The question asked when several flows were found and `--flow` was not given.
+pub const FLOW_QUESTION: &str = "flow";
+
+fn flow_question(flows: &[workflow::Flow]) -> Question {
+    Question {
+        id: FLOW_QUESTION.into(),
+        text: "Several user flows were found. Which one should I draw?".into(),
+        kind: crate::ir::QuestionKind::SingleChoice,
+        options: flows
+            .iter()
+            .take(workflow::MAX_FLOW_OPTIONS)
+            .map(|f| f.summary.option())
+            .collect(),
+        default: AnswerValue::Index(0),
+        evidence: vec![],
+    }
+}
+
+fn run_workflow(cfg: &RunConfig, stages: &Stages<'_>) -> Result<RunResult, CoreError> {
+    let analysis = analyze(cfg, stages)?;
+    let run_id = run_id(cfg, &analysis.index)?;
+    let mut warnings = Vec::new();
+
+    // Saved answers about the stack (third-party or internal, names) shape the
+    // stores and services a flow reaches, as in the system diagram.
+    let saved = clarify::normalize(&cfg.config.answers, &analysis.profile.questions);
+    let opts = FallbackOptions {
+        repo_name: &analysis.index.name,
+        names: Some(&cfg.config.names),
+        answers: Some(&saved),
+    };
+    let (system, _) = fallback::system_diagram(&analysis.profile, &analysis.facts, &opts);
+    let app = workflow::App::new(&analysis.profile, &analysis.facts, &analysis.targets);
+    let flows = app.candidates(cfg.focus.as_deref());
+    let summaries: Vec<workflow::FlowSummary> = flows.iter().map(|f| f.summary.clone()).collect();
+    if flows.is_empty() {
+        let scope = cfg
+            .focus
+            .as_deref()
+            .map(|f| format!(" matching --focus `{f}`"))
+            .unwrap_or_default();
+        return Err(CoreError::Unsupported(format!(
+            "no user flows found{scope}: no screens (pages, React Router routes) with actions or API calls, and no API routes. `codeviz system` draws the architecture"
+        )));
+    }
+
+    // Which flow: --flow, else the only one, else ask (one question).
+    let mut answered: Vec<Answered> = Vec::new();
+    let mut defaulted: Vec<Question> = Vec::new();
+    let mut asked_flow = 0;
+    let flow = match &cfg.flow {
+        Some(name) => workflow::find_flow(&flows, name).ok_or_else(|| {
+            let names: Vec<&str> = flows.iter().map(|f| f.name()).collect();
+            CoreError::Unsupported(format!(
+                "no flow named `{name}`; found: {}",
+                names.join(", ")
+            ))
+        })?,
+        None if flows.len() == 1 => &flows[0],
+        None => {
+            let q = flow_question(&flows);
+            let qs = std::slice::from_ref(&q);
+            let pre = clarify::normalize(&cfg.config.answers, qs);
+            let asked = clarify::ask(
+                qs,
+                &pre,
+                stages.clarifier,
+                cfg.non_interactive,
+                MAX_QUESTIONS,
+            )?;
+            if asked.paused {
+                return pause(cfg, &run_id, asked.defaulted, &[], warnings, summaries);
+            }
+            asked_flow = usize::from(!pre.contains_key(FLOW_QUESTION));
+            let a = clarify::answered(qs, &pre, &asked.given);
+            let choice = match pre
+                .get(FLOW_QUESTION)
+                .or_else(|| asked.given.get(FLOW_QUESTION))
+            {
+                Some(AnswerValue::Index(i)) => *i as usize,
+                _ => 0,
+            };
+            if a.iter().any(|x| x.source == AnswerSource::Default) {
+                defaulted.push(q.clone());
+            }
+            answered.extend(a);
+            &flows[choice.min(flows.len() - 1)]
+        }
+    };
+
+    let drawn = workflow::draw::diagram(&app, flow, &system, &analysis.index.name);
+    let flow_ctx = FlowContext {
+        name: flow.name(),
+        steps: &drawn.steps,
+    };
+    let base = SynthContext {
+        kind: cfg.kind,
+        repo_name: &analysis.index.name,
+        root: &cfg.root,
+        profile: &analysis.profile,
+        facts: &analysis.facts,
+        focus: None,
+        depth: cfg.depth,
+        answered: &[],
+        draft: &drawn.diagram,
+        flow: Some(flow_ctx),
+        final_pass: false,
+    };
+    let mut answers = saved.clone();
+    let mut given = BTreeMap::new();
+    let round = match model_round(
+        cfg,
+        stages,
+        &base,
+        None,
+        &answers,
+        MAX_QUESTIONS - asked_flow,
+        &mut answered,
+        &mut given,
+        &mut warnings,
+    )? {
+        Round::Paused(questions, model) => {
+            return pause(cfg, &run_id, questions, &model, warnings, summaries);
+        }
+        Round::Done(r) => r,
+    };
+    answers.extend(given.clone());
+    let mut diagram = round.diagram;
+    if round.used_model {
+        // `[names]` wins over the model's labels, as in the system diagram.
+        // Overrides keyed by detected name match the draft drawn without them.
+        let plain = FallbackOptions {
+            names: None,
+            ..opts.clone()
+        };
+        let (system_plain, _) =
+            fallback::system_diagram(&analysis.profile, &analysis.facts, &plain);
+        let detected = workflow::draw::diagram(&app, flow, &system_plain, &analysis.index.name);
+        apply_names(&mut diagram, &detected.diagram, &cfg.config.names);
+    }
+    workflow::assign_lanes(&mut diagram);
+    add_default_notes(&mut diagram, &answered);
+
+    defaulted.extend(
+        round
+            .questions
+            .iter()
+            .filter(|q| {
+                answered
+                    .iter()
+                    .any(|a| a.id == q.id && a.source == AnswerSource::Default)
+            })
+            .cloned(),
+    );
+    if !defaulted.is_empty()
+        && let Err(e) = record(
+            cfg,
+            &run_id,
+            &defaulted,
+            &round.questions,
+            &summaries,
+            false,
+        )
+    {
+        warnings.push(format!(
+            "could not record the run for `codeviz answer`: {e}"
+        ));
+    }
+
+    let out = cfg.out.clone().unwrap_or_else(|| {
+        cfg.root.join(cfg.config.output_dir()).join(format!(
+            "workflow-{}.{}",
+            flow.name(),
+            stages.renderer.extension()
+        ))
+    });
+    finish(
+        cfg,
+        stages,
+        &analysis,
+        Finished {
+            run_id,
+            diagram,
+            answered,
+            check_profile: None,
+            out,
+            given,
+            synthesis: round.synthesis,
+            cached: round.cached,
+            warnings,
+            flows: summaries,
+            flow: Some(flow.name().to_string()),
+        },
+    )
+}
+
+/// The outcome of synthesis (with any model-raised questions answered).
+struct ModelRound {
+    diagram: Diagram,
+    synthesis: String,
+    cached: bool,
+    used_model: bool,
+    /// Questions the model raised.
+    questions: Vec<Question>,
+}
+
+enum Round {
+    Done(ModelRound),
+    /// Paused at the model's questions: (questions to answer, model questions).
+    Paused(Vec<Question>, Vec<Question>),
+}
+
+/// Synthesize from `base` (its draft when there is no model), ask the
+/// questions the model raised within `budget`, and redraw once if an answer
+/// changed a default. Answers given here are added to `given`.
+#[allow(clippy::too_many_arguments)]
+fn model_round(
+    cfg: &RunConfig,
+    stages: &Stages<'_>,
+    base: &SynthContext<'_>,
+    check_profile: Option<&StackProfile>,
+    answers: &BTreeMap<String, AnswerValue>,
+    budget: usize,
+    answered: &mut Vec<Answered>,
+    given: &mut BTreeMap<String, AnswerValue>,
+    warnings: &mut Vec<String>,
+) -> Result<Round, CoreError> {
+    let synthesizer = stages.synthesizer.filter(|_| !cfg.no_llm);
+    if !cfg.no_llm && synthesizer.is_none() {
+        warnings.push("no LLM provider is available; drew a facts-only diagram".into());
+    }
+    let s = match synthesizer {
+        Some(s) if !base.draft.nodes.is_empty() => s,
+        _ => {
+            return Ok(Round::Done(ModelRound {
+                diagram: base.draft.clone(),
+                synthesis: "facts-only".into(),
+                cached: false,
+                used_model: false,
+                questions: vec![],
+            }));
+        }
+    };
+    let first = synth::synthesize(
+        s,
+        &SynthContext {
+            answered: answered.as_slice(),
+            ..*base
+        },
+        check_profile,
+    );
+    warnings.extend(first.warnings.iter().cloned());
+    let synthesis = first.source.clone();
+    let mut cached = first.cached;
+    let mut diagram = first.diagram;
+
+    // Questions the model raised, within what is left of the budget.
+    let model_questions: Vec<Question> = first
+        .questions
+        .into_iter()
+        .filter(|q| !answers.contains_key(&q.id))
+        .collect();
+    if !model_questions.is_empty() {
+        let asked = clarify::ask(
+            &model_questions,
+            answers,
+            stages.clarifier,
+            cfg.non_interactive,
+            budget,
+        )?;
+        if asked.paused {
+            return Ok(Round::Paused(asked.defaulted, model_questions));
+        }
+        let changed = asked.given.iter().any(|(id, a)| {
+            model_questions
+                .iter()
+                .any(|q| &q.id == id && &q.default != a)
+        });
+        let mut model_answered = clarify::answered(&model_questions, answers, &asked.given);
+        // Saved as text: the question itself is not saved, so the next
+        // run's model sees a readable answer.
+        for a in &model_answered {
+            if a.source == AnswerSource::User {
+                given.insert(
+                    a.id.clone(),
+                    clarify::model_answer_value(&a.text, &a.answer),
+                );
+            }
+        }
+        answered.append(&mut model_answered);
+        if changed {
+            let second = synth::synthesize(
+                s,
+                &SynthContext {
+                    answered: answered.as_slice(),
+                    final_pass: true,
+                    ..*base
+                },
+                check_profile,
+            );
+            if second.source == synthesis {
+                diagram = second.diagram;
+                cached &= second.cached;
+                warnings.extend(second.warnings);
+            } else {
+                warnings.push(format!(
+                    "redrawing with your answers failed ({}); kept the first model diagram",
+                    second.warnings.join("; ")
+                ));
+            }
+        }
+    }
+    if first.used_model {
+        add_default_notes(&mut diagram, answered);
+    }
+    Ok(Round::Done(ModelRound {
+        diagram,
+        synthesis,
+        cached,
+        used_model: first.used_model,
+        questions: model_questions,
+    }))
+}
+
+/// Everything needed to validate, lay out, render and write a diagram.
+struct Finished<'a> {
+    run_id: String,
+    diagram: Diagram,
+    answered: Vec<Answered>,
+    check_profile: Option<&'a StackProfile>,
+    out: PathBuf,
+    /// Answers given during the run, saved once the file is written.
+    given: BTreeMap<String, AnswerValue>,
+    synthesis: String,
+    cached: bool,
+    warnings: Vec<String>,
+    flows: Vec<workflow::FlowSummary>,
+    flow: Option<String>,
+}
+
+fn finish(
+    cfg: &RunConfig,
+    stages: &Stages<'_>,
+    analysis: &Analysis,
+    f: Finished<'_>,
+) -> Result<RunResult, CoreError> {
+    let Finished {
+        run_id,
+        diagram,
+        answered,
+        check_profile,
+        out,
+        given,
+        synthesis,
+        cached,
+        mut warnings,
+        flows,
+        flow,
+    } = f;
     let issues = validate::validate(&diagram, &analysis.facts, check_profile);
     let errors: Vec<String> = issues
         .iter()
@@ -412,10 +754,6 @@ pub fn run(cfg: &RunConfig, stages: &Stages<'_>) -> Result<RunResult, CoreError>
         answered: &answered,
     })?;
 
-    let out = cfg
-        .out
-        .clone()
-        .unwrap_or_else(|| default_output(cfg, stages.renderer.extension()));
     if let Some(parent) = out.parent()
         && !parent.as_os_str().is_empty()
     {
@@ -423,7 +761,11 @@ pub fn run(cfg: &RunConfig, stages: &Stages<'_>) -> Result<RunResult, CoreError>
     }
     std::fs::write(&out, text).map_err(|e| CoreError::io(&out, e))?;
     // Saved only once the diagram is written, so a failed run saves nothing.
-    let saved_answers = clarify::save_answers(&cfg.root, &given)?.map(|p| p.display().to_string());
+    // The flow choice is not saved: it is this run's `--flow`.
+    let mut to_save = given;
+    to_save.remove(FLOW_QUESTION);
+    let saved_answers =
+        clarify::save_answers(&cfg.root, &to_save)?.map(|p| p.display().to_string());
 
     Ok(RunResult {
         status: RunStatus::Done,
@@ -440,6 +782,8 @@ pub fn run(cfg: &RunConfig, stages: &Stages<'_>) -> Result<RunResult, CoreError>
         questions: vec![],
         saved_answers,
         warnings,
+        flow,
+        flows,
     })
 }
 
@@ -505,6 +849,7 @@ fn record(
     run_id: &str,
     questions: &[Question],
     model: &[Question],
+    flows: &[workflow::FlowSummary],
     paused: bool,
 ) -> Result<(), CoreError> {
     let Some(dir) = &cfg.cache_dir else {
@@ -519,6 +864,16 @@ fn record(
         out: cfg.out.clone(),
         no_llm: cfg.no_llm,
         provider: cfg.config.provider.clone(),
+        flow: cfg.flow.clone(),
+        flows: if questions.iter().any(|q| q.id == FLOW_QUESTION) {
+            flows
+                .iter()
+                .take(workflow::MAX_FLOW_OPTIONS)
+                .map(|f| f.name.clone())
+                .collect()
+        } else {
+            vec![]
+        },
         questions: questions.to_vec(),
         from_model: questions
             .iter()
@@ -541,8 +896,9 @@ fn pause(
     questions: Vec<Question>,
     model: &[Question],
     mut warnings: Vec<String>,
+    flows: Vec<workflow::FlowSummary>,
 ) -> Result<RunResult, CoreError> {
-    if let Err(e) = record(cfg, run_id, &questions, model, true) {
+    if let Err(e) = record(cfg, run_id, &questions, model, &flows, true) {
         warnings.push(format!("could not record the paused run: {e}"));
     }
     Ok(RunResult {
@@ -560,5 +916,7 @@ fn pause(
         questions,
         saved_answers: None,
         warnings,
+        flow: None,
+        flows,
     })
 }

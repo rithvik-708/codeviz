@@ -222,3 +222,92 @@ Newest phase last.
     live server. The recorded responses in `crates/codeviz-cli/tests/llm/` are hand-written from
     the facts-only draft, not captured from a model. `cargo test -p codeviz-cli --test llm --
     --ignored` runs a real-model smoke test with whatever provider the environment selects.
+
+## Phase 4
+
+1. **Four new fact kinds, all links between facts.** `navigation` (`router.push("/x")`,
+   `<Link href="/x">`, `redirect("/x")`), `ui_action` (`onClick`/`onSubmit`/`onPress` handlers and
+   `<form action={...}>`, with the button or form label), `component` (a capitalized function that
+   returns JSX: what it renders and what runs on render), and `function` (a named function or a
+   route handler: the facts it leads to and the repo functions it calls). `Mount` gained the module
+   the router came from. Components are reported even when empty, because a screen's actions are
+   found through its component. `EXTRACTOR_VERSION` is now 2, so fact caches rebuild; only the
+   `inspect-*` snapshots changed, and `inspect --json` also lists the candidate `flows`.
+2. **Cross-file resolution follows import specifiers only.** Relative imports (with the usual JS
+   extensions and `index.*`), `@/`, `~/` and `#` aliases matched by a unique path tail, and Python
+   dotted or relative modules. No `tsconfig` paths, no `node_modules`, no re-exports through
+   barrel files. When more than one file fits, the link is dropped instead of guessed. Calls are
+   followed three levels deep.
+3. **Module-level clients count where they are used.** `const stripe = new Stripe(...)` is a fact
+   at the constructor; a handler calling `stripe.paymentIntents.create(...)` now leads to that
+   fact, as does `cache.lrange(...)` for `cache = redis.Redis(...)`. Only module-level bindings
+   are followed. Class fields (`this.stripe`) are not.
+4. **Matching frontend calls to backend routes.** Only HTTP calls are matched. A leading base-URL
+   placeholder (`${API}`) is stripped, the method must match (or the route accepts any method),
+   and a cross-file mount prefix is applied through the mount's module. An exact path match wins.
+   Otherwise a whole-segment suffix match is accepted when it is unique and contains at least one
+   literal segment (`/api/orders/${id}` never matches `/api/orders`), and the legend says so. A
+   relative call that matches no route becomes an API node with a legend note.
+5. **Screens are page routes:** Next.js `app/` and `pages/`, plus React Router (`path` +
+   `element={<X/>}` or `Component: X`). A screen covers its page component and the components it
+   renders. A component rendered by more than one screen (a navbar) is shared, and its links do
+   not extend flows. Vue Router, Angular and SvelteKit screens are deferred.
+6. **Flow candidates.** There is one candidate per screen that does something, walking
+   navigation (an action's navigation first, then links in the screen's own components) two
+   levels deep, up to six screens. The home page `/` is a hub: reached from another screen, it is
+   drawn as where the flow ends instead of leading everywhere. A flow is named after its entry
+   path (`/` → `home`, `/orders/[id]` → `orders-id`). Flows are ranked by screens × 3 +
+   actions × 2 + calls, then by name. A repo with routes but no screens gets one API flow per
+   resource (the first path segment after `api` and version prefixes); health and metrics
+   probes are dropped when anything else is found.
+7. **Choosing the flow.** `--flow` (a name or an entry path) wins. Otherwise a single candidate is
+   drawn as is, and with several, one single-choice question lists up to eight, counted in the
+   five-question budget; `--non-interactive` draws the first and lists the rest. The choice is
+   not saved to `codeviz.toml`. It is part of the run id (for workflows only, so system run ids
+   are unchanged), and a run record keeps the candidate names, so `codeviz answer` turns the
+   answer into `--flow`.
+8. **No flow is an error, not an empty diagram.** With nothing to trace (for example, Go or Java
+   until phase 5 adds their extractors), `codeviz workflow` exits with the reason and points to
+   `codeviz system`. An unknown `--flow` lists the candidates. Whenever a flow exists, `--no-llm`
+   draws it.
+9. **Lanes come from node kinds, not the model.** User: start, end, actor, action. Frontend:
+   screen, frontend, decision. Backend: service, job, queue, database, cache. External:
+   external API. They are assigned to the draft, during normalization of model output, and after
+   synthesis, so model `groups` are ignored and the prompt tells the model to leave them empty.
+10. **Drawing a flow.** Start → entry screen cites the page fact. Edges into End cite the last
+    action or screen, so no workflow edge is inferred unless the model adds one. A flow has at
+    most 5 actions per screen, 6 effects per step and 2 backend levels. The 40-node cap keeps a
+    slot for End, and dropped steps are counted on the legend. Stores, externals and services
+    reuse the system diagram's ids, so `[names]` and saved answers apply to both diagrams;
+    `[names]` also wins over a model's labels, as in system diagrams.
+11. **LLM path.** A workflow gets `workflow_v1.md` (rewritten before its first use; it was never
+    sent) and a context with the units, stores and the traced flow, one fact id per step, plus the
+    facts-only draft. No code excerpts are sent. Model output is checked with the workflow rules
+    (one Start, an End, everything reachable) without the focus and profile checks of system
+    diagrams. The prompt fingerprint in the response cache key now covers only the prompts a
+    kind uses, so cached system responses miss once and editing one prompt no longer invalidates
+    the other kind.
+12. **Swimlane layout.** Lanes sit side by side as columns. Rows come from the longest path from
+    Start, with back edges ignored, and End sits on the last row; barycenter sweeps order each
+    cell. The `lane` style is a plain `swimlane` with its header on top. `DefaultLayouter` picks
+    layered or swimlane layout by diagram kind.
+13. **Deferred, from SPEC's workflow scope:** state transitions (SPEC's "state changes"),
+    extracting branches from code (decisions come only from the model, and their unsupported
+    branches are inferred), and using call→route matches to add web → api links to system
+    diagrams (that would change every system snapshot).
+14. **Fixture `ts-fullstack`:** Next.js pages with a form, buttons, `router.push` and `<Link>`,
+    and an Express API mounted across files (`require` and `import`) with Prisma, Stripe and
+    Kafka. The recorded workflow response in `crates/codeviz-cli/tests/llm/` is hand-written from
+    the facts-only draft, as in phase 3.
+15. **`--focus` means something narrower on `workflow`.** On `system` it cuts the diagram down to
+    the focused units. On `workflow` it filters the candidate flows: it keeps flows that touch a
+    unit or path, or whose name or entry contains the text. The chosen flow is drawn whole, and
+    a focus that matches no flow is an error.
+16. **A workflow run asks no stack questions.** Saved answers in `codeviz.toml` still decide how
+    stores and services are drawn, but questions answered with their defaults are not listed on
+    the workflow legend (`codeviz system` asks them and records the defaults). The only
+    questions a workflow run asks are the flow choice and any the model raises. No fixture flow
+    reaches a node that depends on an unanswered question.
+17. **Module-level client linking (item 3) only covers SDK, data-store and messaging facts.** A
+    module-level `const boot = fetch(...)` is one request, so `boot.then(...)` elsewhere is not
+    linked to it.

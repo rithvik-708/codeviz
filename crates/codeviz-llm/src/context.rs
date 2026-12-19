@@ -46,7 +46,14 @@ fn render(ctx: &SynthContext<'_>, cap: usize) -> String {
     let draft_nodes: BTreeSet<&str> = ctx.draft.nodes.iter().map(|n| n.id.as_str()).collect();
     let mut s = String::new();
     let _ = writeln!(s, "# Repository: {}", ctx.repo_name);
-    let _ = write!(s, "Diagram: {}, depth {}", ctx.kind.as_str(), ctx.depth);
+    match ctx.flow {
+        Some(flow) => {
+            let _ = write!(s, "Diagram: workflow of the `{}` flow", flow.name);
+        }
+        None => {
+            let _ = write!(s, "Diagram: {}, depth {}", ctx.kind.as_str(), ctx.depth);
+        }
+    }
     if let Some(f) = ctx.focus {
         let _ = write!(
             s,
@@ -116,6 +123,18 @@ fn render(ctx: &SynthContext<'_>, cap: usize) -> String {
         );
     }
 
+    if let Some(flow) = ctx.flow {
+        s.push_str(
+            "\n## The flow, traced by static analysis\n\
+             One step per line: `[fact id] what happens (file:line)`. Indentation shows what a step leads to.\n",
+        );
+        s.push_str(flow.steps);
+        s.push('\n');
+        answered_section(&mut s, ctx);
+        draft_section(&mut s, ctx);
+        return s;
+    }
+
     if !p.links.is_empty() {
         s.push_str("\n## Links found by static analysis\n");
         for l in &p.links {
@@ -167,17 +186,7 @@ fn render(ctx: &SynthContext<'_>, cap: usize) -> String {
         unit_facts(&mut s, facts, cap);
     }
 
-    let answered: Vec<_> = ctx.answered.iter().collect();
-    if !answered.is_empty() {
-        s.push_str("\n## Answered questions (do not ask these again)\n");
-        for a in answered {
-            let _ = writeln!(
-                s,
-                "- `{}` {} -> {} ({:?})",
-                a.id, a.text, a.answer, a.source
-            );
-        }
-    }
+    answered_section(&mut s, ctx);
     if !p.assumptions.is_empty() {
         s.push_str("\n## Assumptions the analysis made\n");
         for a in &p.assumptions {
@@ -186,8 +195,30 @@ fn render(ctx: &SynthContext<'_>, cap: usize) -> String {
     }
 
     excerpts(&mut s, ctx);
+    draft_section(&mut s, ctx);
+    s
+}
 
-    s.push_str("\n## Facts-only draft (reuse its ids; improve names, grouping and edges)\n");
+fn answered_section(s: &mut String, ctx: &SynthContext<'_>) {
+    if ctx.answered.is_empty() {
+        return;
+    }
+    s.push_str("\n## Answered questions (do not ask these again)\n");
+    for a in ctx.answered {
+        let _ = writeln!(
+            s,
+            "- `{}` {} -> {} ({:?})",
+            a.id, a.text, a.answer, a.source
+        );
+    }
+}
+
+fn draft_section(s: &mut String, ctx: &SynthContext<'_>) {
+    s.push_str(if ctx.flow.is_some() {
+        "\n## Facts-only draft (reuse its ids; improve labels and steps)\n"
+    } else {
+        "\n## Facts-only draft (reuse its ids; improve names, grouping and edges)\n"
+    });
     let draft = serde_json::to_string(ctx.draft).unwrap_or_default();
     s.push_str(&draft);
     s.push('\n');
@@ -196,7 +227,6 @@ fn render(ctx: &SynthContext<'_>, cap: usize) -> String {
             "\nThe questions above have been answered. Draw the final diagram and leave `questions` empty.\n",
         );
     }
-    s
 }
 
 fn unit_facts(s: &mut String, facts: &[&Fact], cap: usize) {
@@ -271,7 +301,12 @@ fn unit_facts(s: &mut String, facts: &[&Fact], cap: usize) {
                         .unwrap_or_default()
                 ),
             ),
-            FactKind::Stack { .. } => continue,
+            // UI structure belongs to workflow diagrams.
+            FactKind::Stack { .. }
+            | FactKind::Navigation { .. }
+            | FactKind::UiAction { .. }
+            | FactKind::Component { .. }
+            | FactKind::Function { .. } => continue,
         };
         sections
             .entry(section)

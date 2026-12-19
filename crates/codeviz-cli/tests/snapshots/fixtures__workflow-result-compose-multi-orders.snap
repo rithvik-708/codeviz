@@ -1,0 +1,26 @@
+---
+source: crates/codeviz-cli/tests/fixtures.rs
+assertion_line: 189
+expression: result
+---
+{
+  "assumptions": [],
+  "edges": 4,
+  "flow": "orders",
+  "flows": [
+    {
+      "actions": 0,
+      "calls": 1,
+      "entry": "/orders",
+      "name": "orders",
+      "screens": 1
+    }
+  ],
+  "inferred_edges": 0,
+  "nodes": 5,
+  "output": "<out>",
+  "run_id": "6e23ce2c3a011672",
+  "status": "done",
+  "synthesis": "facts-only",
+  "title": "compose-multi — orders flow"
+}

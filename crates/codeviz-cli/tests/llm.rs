@@ -367,6 +367,81 @@ fn answer_saves_answers_and_redraws() {
     assert!(String::from_utf8_lossy(&unknown.stderr).contains("no record of run"));
 }
 
+/// `codeviz workflow <repo> --flow <flow> --non-interactive --no-open --json --out <out> <extra>`.
+fn workflow(
+    cache: &Path,
+    repo: &Path,
+    flow: &str,
+    out: &Path,
+    extra: &[&str],
+) -> serde_json::Value {
+    ok(cmd(cache)
+        .args(["workflow", repo.to_str().unwrap(), "--flow", flow])
+        .args(["--non-interactive", "--no-open", "--json", "--out"])
+        .arg(out)
+        .args(extra)
+        .output()
+        .unwrap())
+}
+
+#[test]
+fn workflow_model_output_gets_lanes_and_is_validated() {
+    let tmp = tempfile::tempdir().unwrap();
+    let cache = tmp.path().join("cache");
+    let repo = fixture("ts-fullstack");
+    let provider = recorded("ts-fullstack-cart.json");
+    let out = tmp.path().join("w.drawio");
+    let r = workflow(&cache, &repo, "cart", &out, &["--provider", &provider]);
+    assert_eq!(
+        r["synthesis"],
+        "replay:ts-fullstack-cart.json",
+        "{}",
+        warnings(&r)
+    );
+    assert_eq!(r["title"], "Cart and checkout");
+    assert_eq!(r["inferred_edges"], 1);
+    let xml = std::fs::read_to_string(&out).unwrap();
+    codeviz_drawio::check(&xml).unwrap();
+    // The model left `groups` empty: codeviz put every node in its lane.
+    assert!(xml.contains("codeviz_id=\"lane-external\""));
+    assert!(xml.contains("label=\"Payment accepted?\""));
+    let dashed = xml
+        .split("<object ")
+        .find(|o| o.contains("codeviz_id=\"e14\""))
+        .unwrap();
+    assert!(dashed.contains("inferred=\"1\""));
+
+    // The second run comes from the response cache, byte-identical; --focus
+    // narrows the candidate flows, not the drawing.
+    let again = tmp.path().join("w2.drawio");
+    let r2 = workflow(
+        &cache,
+        &repo,
+        "cart",
+        &again,
+        &["--provider", &provider, "--focus", "cart"],
+    );
+    assert_eq!(r2["cached"], true);
+    assert_eq!(std::fs::read_to_string(&again).unwrap(), xml);
+
+    // `[names]` wins over the model's labels, as in system diagrams.
+    let copy = tmp.path().join("shop");
+    copy_dir(&repo, &copy);
+    std::fs::write(
+        copy.join("codeviz.toml"),
+        "[names]\n\"db\" = \"Orders DB\"\n",
+    )
+    .unwrap();
+    let named = tmp.path().join("w3.drawio");
+    workflow(&cache, &copy, "cart", &named, &["--provider", &provider]);
+    let xml = std::fs::read_to_string(&named).unwrap();
+    assert!(
+        xml.contains("label=\"Orders DB"),
+        "model label kept over [names]"
+    );
+    assert!(!xml.contains("Shop database"));
+}
+
 /// Calls a real model. Run by hand with a key set:
 /// `cargo test -p codeviz-cli --test llm -- --ignored`.
 #[test]

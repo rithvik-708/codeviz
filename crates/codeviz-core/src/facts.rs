@@ -109,6 +109,10 @@ pub enum FactKind {
         prefix: String,
         target: String,
         framework: String,
+        /// Import specifier of the mounted router when it comes from another
+        /// file (`./routes/orders`, `app.routers.notes`).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        module: Option<String>,
     },
     /// A call leaving this unit: HTTP, gRPC or a vendor SDK.
     OutboundCall {
@@ -140,6 +144,64 @@ pub enum FactKind {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         detail: Option<String>,
     },
+    /// Moving to another screen: `<Link href>`, `router.push`, `navigate`, `redirect`.
+    Navigation { target: String, via: String },
+    /// A user event handler: `onSubmit`, `onClick`, `<form action>`.
+    UiAction {
+        /// `submit`, `click` or `press`.
+        event: String,
+        /// Visible text of the element (a button's caption).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        label: Option<String>,
+        /// The component the element is in.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        component: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        handler: Option<String>,
+        /// Calls and navigation inside the handler (facts in the same file).
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        effects: Vec<FactId>,
+        /// Imported functions the handler calls.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        calls: Vec<Callee>,
+    },
+    /// A UI component: what it renders and what runs when it renders.
+    Component {
+        name: String,
+        /// Components it renders (`module` None: defined in the same file).
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        renders: Vec<Callee>,
+        /// Calls and navigation when it renders (not in event handlers).
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        effects: Vec<FactId>,
+        /// Imported functions called when it renders.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        calls: Vec<Callee>,
+    },
+    /// Code that runs together: a named function with calls, data access or
+    /// messages in it, or the handler of a route (`route`).
+    Function {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        name: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        route: Option<FactId>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        effects: Vec<FactId>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        calls: Vec<Callee>,
+    },
+}
+
+/// A function or component used from another place: `name` from `module`.
+#[derive(
+    Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema,
+)]
+pub struct Callee {
+    pub name: String,
+    /// Import specifier as written (`./api`, `@/lib/api`, `app.services.orders`);
+    /// None for something defined in the same file.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub module: Option<String>,
 }
 
 #[derive(
@@ -161,6 +223,10 @@ impl FactKind {
             FactKind::DataAccess { .. } => "data".into(),
             FactKind::Message { .. } => "message".into(),
             FactKind::Auth { .. } => "auth".into(),
+            FactKind::Navigation { .. } => "navigation".into(),
+            FactKind::UiAction { .. } => "ui_action".into(),
+            FactKind::Component { .. } => "component".into(),
+            FactKind::Function { .. } => "function".into(),
         }
     }
 

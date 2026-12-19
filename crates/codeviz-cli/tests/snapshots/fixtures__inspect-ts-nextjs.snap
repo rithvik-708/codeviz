@@ -1,12 +1,15 @@
 ---
 source: crates/codeviz-cli/tests/fixtures.rs
+assertion_line: 134
 expression: v
 ---
 {
   "fact_counts": {
     "auth": 2,
     "call": 1,
+    "component": 2,
     "data": 2,
+    "function": 7,
     "route": 7,
     "stack.framework": 2,
     "stack.language": 1,
@@ -92,6 +95,38 @@ expression: v
         }
       },
       {
+        "id": "f43d20e95d3c",
+        "kind": {
+          "effects": [
+            "fdf6ec160dc1"
+          ],
+          "route": "f229b16aafa6",
+          "type": "function"
+        },
+        "scope": "unit:storefront",
+        "span": {
+          "file": "app/api/orders/route.ts",
+          "line_end": 4,
+          "line_start": 4
+        }
+      },
+      {
+        "id": "f58524ab7508",
+        "kind": {
+          "effects": [
+            "fdf6ec160dc1"
+          ],
+          "name": "GET",
+          "type": "function"
+        },
+        "scope": "unit:storefront",
+        "span": {
+          "file": "app/api/orders/route.ts",
+          "line_end": 4,
+          "line_start": 4
+        }
+      },
+      {
         "id": "fdf6ec160dc1",
         "kind": {
           "entity": "order",
@@ -107,6 +142,22 @@ expression: v
         }
       },
       {
+        "id": "f26941d28342",
+        "kind": {
+          "effects": [
+            "f63f004132fd"
+          ],
+          "route": "f5a016c2756f",
+          "type": "function"
+        },
+        "scope": "unit:storefront",
+        "span": {
+          "file": "app/api/orders/route.ts",
+          "line_end": 8,
+          "line_start": 8
+        }
+      },
+      {
         "id": "f5a016c2756f",
         "kind": {
           "framework": "Next.js",
@@ -115,6 +166,22 @@ expression: v
           "path": "/api/orders",
           "pattern": "/api/orders",
           "type": "route"
+        },
+        "scope": "unit:storefront",
+        "span": {
+          "file": "app/api/orders/route.ts",
+          "line_end": 8,
+          "line_start": 8
+        }
+      },
+      {
+        "id": "fb2d7c354898",
+        "kind": {
+          "effects": [
+            "f63f004132fd"
+          ],
+          "name": "POST",
+          "type": "function"
         },
         "scope": "unit:storefront",
         "span": {
@@ -156,6 +223,56 @@ expression: v
         }
       },
       {
+        "id": "f1fb111f52ef",
+        "kind": {
+          "effects": [
+            "f0955bafd8db"
+          ],
+          "name": "OrderPage",
+          "type": "function"
+        },
+        "scope": "unit:storefront",
+        "span": {
+          "file": "app/orders/[id]/page.tsx",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "f5a825b73950",
+        "kind": {
+          "calls": [
+            {
+              "name": "OrderPage"
+            }
+          ],
+          "route": "f05a26d85a5c",
+          "type": "function"
+        },
+        "scope": "unit:storefront",
+        "span": {
+          "file": "app/orders/[id]/page.tsx",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "f9daf40cb6ce",
+        "kind": {
+          "effects": [
+            "f0955bafd8db"
+          ],
+          "name": "OrderPage",
+          "type": "component"
+        },
+        "scope": "unit:storefront",
+        "span": {
+          "file": "app/orders/[id]/page.tsx",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
         "id": "f0955bafd8db",
         "kind": {
           "client": "fetch",
@@ -169,6 +286,37 @@ expression: v
           "file": "app/orders/[id]/page.tsx",
           "line_end": 2,
           "line_start": 2
+        }
+      },
+      {
+        "id": "f2dc1cea3bcd",
+        "kind": {
+          "calls": [
+            {
+              "name": "Home"
+            }
+          ],
+          "route": "fddf306582a2",
+          "type": "function"
+        },
+        "scope": "unit:storefront",
+        "span": {
+          "file": "app/page.tsx",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "f382ff37d930",
+        "kind": {
+          "name": "Home",
+          "type": "component"
+        },
+        "scope": "unit:storefront",
+        "span": {
+          "file": "app/page.tsx",
+          "line_end": 1,
+          "line_start": 1
         }
       },
       {
@@ -281,6 +429,15 @@ expression: v
       }
     ]
   },
+  "flows": [
+    {
+      "actions": 0,
+      "calls": 1,
+      "entry": "/orders/[id]",
+      "name": "orders-id",
+      "screens": 1
+    }
+  ],
   "profile": {
     "assumptions": [
       "Drew Database for storefront: code at app/api/orders/route.ts:5 uses Prisma, but no config file names the store."

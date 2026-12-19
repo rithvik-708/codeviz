@@ -34,7 +34,12 @@ struct Enricher<'a> {
     profile: &'a mut StackProfile,
     ids: IdAllocator,
     adds: BTreeMap<(String, String), LinkAdd>,
+    targets: Targets,
 }
+
+/// What each code fact points at: a component id (store, queue, external
+/// API) or another unit's id.
+pub type Targets = BTreeMap<FactId, String>;
 
 fn is_local_host(h: &str) -> bool {
     matches!(
@@ -137,6 +142,7 @@ impl Enricher<'_> {
             {
                 if u != unit {
                     self.add(unit, &u).evidence.push(f.id.clone());
+                    self.targets.insert(f.id.clone(), u);
                 }
                 return;
             }
@@ -152,6 +158,7 @@ impl Enricher<'_> {
         if let Some(c) = comp {
             self.add_evidence_to_component(&c, &f.id);
             self.add(unit, &c).evidence.push(f.id.clone());
+            self.targets.insert(f.id.clone(), c);
         }
     }
 
@@ -183,6 +190,7 @@ impl Enricher<'_> {
         let Some(c) = target.or_else(|| self.create_store(unit, f, store)) else {
             return;
         };
+        self.targets.insert(f.id.clone(), c.clone());
         let add = self.add(unit, &c);
         add.evidence.push(f.id.clone());
         if let Some(e) = entity {
@@ -229,6 +237,7 @@ impl Enricher<'_> {
             })
             .unwrap_or_else(|| self.create(ComponentKind::Queue, system, system));
         self.add_evidence_to_component(&q, &f.id);
+        self.targets.insert(f.id.clone(), q.clone());
         match dir {
             MessageDirection::Produce => {
                 let a = self.add(unit, &q);
@@ -243,8 +252,13 @@ impl Enricher<'_> {
         }
     }
 
-    fn finish(self) {
-        let Enricher { profile, adds, .. } = self;
+    fn finish(self) -> Targets {
+        let Enricher {
+            profile,
+            adds,
+            targets,
+            ..
+        } = self;
         for ((from, to), mut add) in adds {
             // Facts arrive in span order; a link keeps the first few as evidence
             // (the rest stay in the fact list) so edges stay readable.
@@ -297,6 +311,7 @@ impl Enricher<'_> {
             .links
             .sort_by(|a, b| (&a.from, &a.to).cmp(&(&b.from, &b.to)));
         profile.components.sort_by(|a, b| a.id.cmp(&b.id));
+        targets
     }
 }
 
@@ -360,8 +375,9 @@ fn list(items: &BTreeSet<String>) -> String {
     s
 }
 
-/// Add code-fact evidence to the profile's links and components.
-pub fn enrich(profile: &mut StackProfile, facts: &Facts) {
+/// Add code-fact evidence to the profile's links and components. Returns
+/// what each fact was linked to.
+pub fn enrich(profile: &mut StackProfile, facts: &Facts) -> Targets {
     let mut ids = IdAllocator::default();
     for u in &profile.units {
         ids.reserve(&u.id);
@@ -380,6 +396,7 @@ pub fn enrich(profile: &mut StackProfile, facts: &Facts) {
         profile,
         ids,
         adds: BTreeMap::new(),
+        targets: Targets::new(),
     };
     for f in &facts.facts {
         let Some(unit) = fact_unit(f).filter(|u| deployable.contains(*u)) else {
@@ -401,7 +418,7 @@ pub fn enrich(profile: &mut StackProfile, facts: &Facts) {
             _ => {}
         }
     }
-    e.finish();
+    e.finish()
 }
 
 #[cfg(test)]

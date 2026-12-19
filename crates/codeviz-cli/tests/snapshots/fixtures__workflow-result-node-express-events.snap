@@ -1,0 +1,26 @@
+---
+source: crates/codeviz-cli/tests/fixtures.rs
+assertion_line: 189
+expression: result
+---
+{
+  "assumptions": [],
+  "edges": 6,
+  "flow": "events",
+  "flows": [
+    {
+      "actions": 0,
+      "calls": 4,
+      "entry": "/events",
+      "name": "events",
+      "screens": 0
+    }
+  ],
+  "inferred_edges": 0,
+  "nodes": 6,
+  "output": "<out>",
+  "run_id": "48d8037ebcea2153",
+  "status": "done",
+  "synthesis": "facts-only",
+  "title": "node-express — events flow"
+}

@@ -1,0 +1,35 @@
+---
+source: crates/codeviz-cli/tests/fixtures.rs
+assertion_line: 189
+expression: result
+---
+{
+  "assumptions": [
+    "GET /orders (src/Orders.tsx:8) matches no backend route in this repo."
+  ],
+  "edges": 3,
+  "flow": "orders-id",
+  "flows": [
+    {
+      "actions": 0,
+      "calls": 1,
+      "entry": "/",
+      "name": "home",
+      "screens": 1
+    },
+    {
+      "actions": 0,
+      "calls": 1,
+      "entry": "/orders/:id",
+      "name": "orders-id",
+      "screens": 1
+    }
+  ],
+  "inferred_edges": 0,
+  "nodes": 4,
+  "output": "<out>",
+  "run_id": "3fcb9c35e32b038c",
+  "status": "done",
+  "synthesis": "facts-only",
+  "title": "ts-react — orders-id flow"
+}

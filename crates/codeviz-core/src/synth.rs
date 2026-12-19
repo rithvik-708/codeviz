@@ -34,8 +34,18 @@ pub struct SynthContext<'a> {
     pub answered: &'a [Answered],
     /// The deterministic facts-only diagram: ids the model should reuse.
     pub draft: &'a Diagram,
+    /// Workflow: the flow to draw, and its steps as found in the code.
+    pub flow: Option<FlowContext<'a>>,
     /// True on the second synthesis after model-raised questions were answered.
     pub final_pass: bool,
+}
+
+/// The flow a workflow diagram is about.
+#[derive(Debug, Clone, Copy)]
+pub struct FlowContext<'a> {
+    pub name: &'a str,
+    /// One line per step with fact ids (see `workflow::draw::Drawn::steps`).
+    pub steps: &'a str,
 }
 
 /// Feedback for the one repair turn.
@@ -209,7 +219,8 @@ fn check(
 
 /// Fix what needs no model judgment, so it does not cost the repair turn:
 /// the diagram kind, id spelling (`Svc_Orders` becomes `svc-orders`
-/// everywhere), label length, whitespace and duplicate evidence.
+/// everywhere), label length, whitespace and duplicate evidence. Workflow
+/// lanes follow node kinds, so they are assigned here, not by the model.
 pub fn normalize(d: &mut Diagram, kind: DiagramKind) {
     d.kind = kind;
     d.title = d.title.trim().to_string();
@@ -254,6 +265,9 @@ pub fn normalize(d: &mut Diagram, kind: DiagramKind) {
         dedupe(&mut e.evidence);
     }
     d.notes.retain(|n| !n.trim().is_empty());
+    if kind == DiagramKind::Workflow {
+        crate::workflow::assign_lanes(d);
+    }
 }
 
 fn dedupe<T: Ord + Clone>(v: &mut Vec<T>) {
@@ -395,6 +409,7 @@ mod tests {
             depth: 1,
             answered: &[],
             draft: &draft,
+            flow: None,
             final_pass: false,
         };
         synthesize(s, &ctx, None)

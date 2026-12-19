@@ -20,7 +20,7 @@ use codeviz_core::stack::{ComponentKind, UnitKind};
 use codeviz_drawio::{DrawioRenderer, StylePresets};
 use codeviz_extract::CodeExtractor;
 use codeviz_infer::Inferrer;
-use codeviz_layout::LayeredLayouter;
+use codeviz_layout::DefaultLayouter;
 use codeviz_llm::{LlmSynthesizer, ProviderSpec, Selection, Source};
 use codeviz_scan::FsScanner;
 use serde::Serialize;
@@ -40,6 +40,9 @@ struct Cli {
 enum Command {
     /// Draw the architecture: components, data stores, external services, queues.
     System(SystemArgs),
+    /// Draw one user flow: screens, actions, API calls and what they reach,
+    /// in swimlanes. Lists the flows found and asks which to draw.
+    Workflow(WorkflowArgs),
     /// Print the inferred stack profile and facts summary. No LLM call.
     Inspect {
         #[arg(default_value = ".")]
@@ -93,21 +96,16 @@ enum CacheAction {
     },
 }
 
-#[derive(Args)]
-struct SystemArgs {
+/// Options shared by the commands that draw a diagram.
+#[derive(Args, Clone)]
+struct DrawArgs {
     /// Repo to analyze.
     #[arg(default_value = ".")]
     path: PathBuf,
-    /// Limit to a subsystem, e.g. `services/billing` or `checkout`.
-    #[arg(long)]
-    focus: Option<String>,
-    /// 1 = deployable units, 2 = + modules, 3 = + key classes.
-    #[arg(long, default_value_t = 1, value_parser = clap::value_parser!(u8).range(1..=3))]
-    depth: u8,
-    /// Output file (default: docs/diagrams/system.drawio under the repo).
+    /// Output file (default: under docs/diagrams/ in the repo).
     #[arg(long)]
     out: Option<PathBuf>,
-    /// Facts-only diagram: deterministic grouping, no model call.
+    /// Facts-only diagram: deterministic, no model call.
     #[arg(long)]
     no_llm: bool,
     /// Never prompt; use defaults and record each assumption on the legend page.
@@ -137,6 +135,38 @@ struct SystemArgs {
     no_cache: bool,
 }
 
+#[derive(Args)]
+struct SystemArgs {
+    #[command(flatten)]
+    draw: DrawArgs,
+    /// Limit to a subsystem, e.g. `services/billing` or `checkout`.
+    #[arg(long)]
+    focus: Option<String>,
+    /// 1 = deployable units, 2 = + modules, 3 = + key classes.
+    #[arg(long, default_value_t = 1, value_parser = clap::value_parser!(u8).range(1..=3))]
+    depth: u8,
+}
+
+#[derive(Args)]
+struct WorkflowArgs {
+    #[command(flatten)]
+    draw: DrawArgs,
+    /// The flow to draw, by name or entry path, e.g. `checkout` or `/orders`.
+    #[arg(long)]
+    flow: Option<String>,
+    /// Only flows that touch a unit, path or screen, e.g. `web` or `checkout`.
+    #[arg(long)]
+    focus: Option<String>,
+}
+
+/// What to draw: the diagram kind and its kind-specific options.
+struct Target {
+    kind: DiagramKind,
+    focus: Option<String>,
+    depth: u8,
+    flow: Option<String>,
+}
+
 /// The cache directory: `$CODEVIZ_CACHE_DIR`, else `.codeviz/` in the repo.
 fn cache_dir(root: &Path) -> PathBuf {
     match std::env::var_os("CODEVIZ_CACHE_DIR") {
@@ -149,7 +179,7 @@ struct DefaultStages {
     scanner: FsScanner,
     inferrer: Inferrer,
     extractor: CodeExtractor,
-    layouter: LayeredLayouter,
+    layouter: DefaultLayouter,
     renderer: DrawioRenderer,
     synthesizer: Option<LlmSynthesizer>,
     clarifier: Option<prompt::TerminalClarifier>,
@@ -170,7 +200,7 @@ impl DefaultStages {
             scanner: FsScanner::default(),
             inferrer: Inferrer::default(),
             extractor: CodeExtractor::new(use_cache.then(|| Cache::new(cache_dir(root)))),
-            layouter: LayeredLayouter::default(),
+            layouter: DefaultLayouter::default(),
             renderer: DrawioRenderer::new(styles),
             synthesizer: None,
             clarifier: None,
@@ -202,7 +232,7 @@ fn env_var(k: &str) -> Option<String> {
 fn synthesizer(
     root: &Path,
     config: &Config,
-    args: &SystemArgs,
+    args: &DrawArgs,
 ) -> Result<(Option<LlmSynthesizer>, Option<String>, Option<String>)> {
     if args.no_llm {
         return Ok((None, None, None));
@@ -259,7 +289,24 @@ fn display_path(p: &Path) -> String {
 fn main() -> Result<()> {
     let cli = Cli::parse();
     match cli.command {
-        Command::System(args) => system(args),
+        Command::System(args) => draw(
+            args.draw,
+            Target {
+                kind: DiagramKind::System,
+                focus: args.focus,
+                depth: args.depth,
+                flow: None,
+            },
+        ),
+        Command::Workflow(args) => draw(
+            args.draw,
+            Target {
+                kind: DiagramKind::Workflow,
+                focus: args.focus,
+                depth: 1,
+                flow: args.flow,
+            },
+        ),
         Command::Inspect {
             path,
             json,
@@ -295,7 +342,7 @@ fn interactive(non_interactive: bool) -> bool {
     !non_interactive && std::io::stdin().is_terminal() && std::io::stderr().is_terminal()
 }
 
-fn system(args: SystemArgs) -> Result<()> {
+fn draw(args: DrawArgs, target: Target) -> Result<()> {
     let root = repo_root(&args.path)?;
     let mut config = Config::load(&root)?;
     if let Some(file) = &args.answers {
@@ -320,14 +367,15 @@ fn system(args: SystemArgs) -> Result<()> {
     };
     let cfg = RunConfig {
         root: root.clone(),
-        kind: DiagramKind::System,
-        focus: args.focus.clone(),
-        depth: args.depth,
+        kind: target.kind,
+        focus: target.focus,
+        depth: target.depth,
         out,
         no_llm,
         non_interactive,
         config,
         cache_dir: (!args.no_cache).then(|| cache_dir(&root)),
+        flow: target.flow,
     };
     // Say which model gets the repo's facts before the call, not after it.
     if !no_llm && let Some(n) = &note {
@@ -382,8 +430,13 @@ fn answer(
     };
     let given = clarify::normalize(&given, &rec.questions);
     let mut valid = std::collections::BTreeMap::new();
+    // The flow choice is this run's `--flow`, not a saved answer.
+    let mut flow = rec.flow.clone();
     for q in &rec.questions {
         match given.get(&q.id) {
+            Some(a) if clarify::is_valid_answer(q, a) && q.id == pipeline::FLOW_QUESTION => {
+                flow = rec.flow_choice(a).or(flow);
+            }
             Some(a) if clarify::is_valid_answer(q, a) => {
                 let model = rec.from_model.contains(&q.id);
                 valid.insert(q.id.clone(), rec.saved_value(q, a, model));
@@ -395,10 +448,8 @@ fn answer(
     if let Some(p) = clarify::save_answers(&rec.root, &valid)? {
         eprintln!("Saved {} answer(s) to {}.", valid.len(), display_path(&p));
     }
-    system(SystemArgs {
+    let args = DrawArgs {
         path: rec.root,
-        focus: rec.focus,
-        depth: rec.depth,
         out: rec.out,
         no_llm: rec.no_llm,
         non_interactive: true,
@@ -409,7 +460,18 @@ fn answer(
         no_open,
         json,
         no_cache: false,
-    })
+    };
+    let target = Target {
+        kind: rec.kind,
+        focus: rec.focus,
+        depth: rec.depth,
+        flow: if rec.kind == DiagramKind::Workflow {
+            flow
+        } else {
+            None
+        },
+    };
+    draw(args, target)
 }
 
 /// The `codeviz answer` command line for a run of the repo at `root`.
@@ -446,6 +508,9 @@ fn print_result(r: &RunResult, resume: Option<&str>) {
             Some(cmd) => println!("Answer with: {cmd}"),
             None => println!("Run again without --no-cache to be able to answer later."),
         }
+        if !r.flows.is_empty() {
+            println!("Or draw one flow directly: codeviz workflow --flow <name>");
+        }
         return;
     }
     let synthesis = if r.cached {
@@ -462,6 +527,22 @@ fn print_result(r: &RunResult, resume: Option<&str>) {
         "Wrote {out}: {} nodes, {} edges ({} inferred), {synthesis}.",
         r.nodes, r.edges, r.inferred_edges
     );
+    if let Some(flow) = &r.flow {
+        let others: Vec<&str> = r
+            .flows
+            .iter()
+            .map(|f| f.name.as_str())
+            .filter(|n| n != flow)
+            .collect();
+        if others.is_empty() {
+            println!("Flow: {flow}.");
+        } else {
+            println!(
+                "Flow: {flow}. Other flows: {} (draw one with --flow <name>).",
+                others.join(", ")
+            );
+        }
+    }
     if !r.assumptions.is_empty() {
         println!("Assumptions (also on the legend page):");
         for a in &r.assumptions {
@@ -501,6 +582,8 @@ struct InspectJson<'a> {
     repo: RepoSummary,
     profile: &'a codeviz_core::stack::StackProfile,
     fact_counts: std::collections::BTreeMap<String, usize>,
+    /// Candidate flows for `codeviz workflow`, best first.
+    flows: Vec<codeviz_core::workflow::FlowSummary>,
     facts: &'a codeviz_core::facts::Facts,
 }
 
@@ -536,11 +619,18 @@ fn inspect(path: &Path, json: bool, use_cache: bool) -> Result<()> {
         languages,
         unit_roots: a.index.unit_roots.clone(),
     };
+    let flows: Vec<codeviz_core::workflow::FlowSummary> =
+        codeviz_core::workflow::App::new(&a.profile, &a.facts, &a.targets)
+            .candidates(None)
+            .into_iter()
+            .map(|f| f.summary)
+            .collect();
     if json {
         let out = InspectJson {
             repo,
             profile: &a.profile,
             fact_counts: a.facts.counts(),
+            flows,
             facts: &a.facts,
         };
         println!("{}", serde_json::to_string_pretty(&out)?);
@@ -632,6 +722,12 @@ fn inspect(path: &Path, json: bool, use_cache: bool) -> Result<()> {
         );
     }
     print_code_facts(&a);
+    if !flows.is_empty() {
+        println!("\nFlows (codeviz workflow --flow <name>)");
+        for f in &flows {
+            println!("  {:<24} {}", f.option(), f.entry);
+        }
+    }
     if !p.questions.is_empty() {
         println!("\nOpen questions (defaults used with --non-interactive)");
         for q in &p.questions {
@@ -703,7 +799,20 @@ fn print_code_facts(a: &Analysis) {
             FactKind::Auth { mechanism, detail } => {
                 format!("auth   {mechanism} {}", detail.as_deref().unwrap_or(""))
             }
-            FactKind::Stack { .. } => continue,
+            FactKind::Navigation { target, .. } => format!("nav    → {target}"),
+            FactKind::UiAction {
+                event,
+                label,
+                handler,
+                ..
+            } => format!(
+                "action {event} {}",
+                label.as_deref().or(handler.as_deref()).unwrap_or("")
+            ),
+            // Links between facts; `inspect --json` has them.
+            FactKind::Stack { .. } | FactKind::Component { .. } | FactKind::Function { .. } => {
+                continue;
+            }
         };
         by_unit
             .entry(unit)

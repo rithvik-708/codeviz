@@ -1,5 +1,6 @@
 ---
 source: crates/codeviz-cli/tests/fixtures.rs
+assertion_line: 134
 expression: v
 ---
 {
@@ -104,6 +105,7 @@ expression: v
       }
     ]
   },
+  "flows": [],
   "profile": {
     "assumptions": [],
     "components": [

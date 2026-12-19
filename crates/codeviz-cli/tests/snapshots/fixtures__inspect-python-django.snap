@@ -1,11 +1,13 @@
 ---
 source: crates/codeviz-cli/tests/fixtures.rs
+assertion_line: 134
 expression: v
 ---
 {
   "fact_counts": {
     "auth": 2,
     "data": 3,
+    "function": 2,
     "mount": 2,
     "route": 3,
     "stack.datastore": 1,
@@ -67,6 +69,22 @@ expression: v
         }
       },
       {
+        "id": "ff749430cf3a",
+        "kind": {
+          "effects": [
+            "f3edbb1f6a66"
+          ],
+          "name": "order_list",
+          "type": "function"
+        },
+        "scope": "unit:python-django",
+        "span": {
+          "file": "orders/views.py",
+          "line_end": 9,
+          "line_start": 9
+        }
+      },
+      {
         "id": "f3edbb1f6a66",
         "kind": {
           "entity": "Order",
@@ -93,6 +111,22 @@ expression: v
           "file": "orders/views.py",
           "line_end": 13,
           "line_start": 13
+        }
+      },
+      {
+        "id": "fc434d769818",
+        "kind": {
+          "effects": [
+            "f9647f20a404"
+          ],
+          "name": "order_detail",
+          "type": "function"
+        },
+        "scope": "unit:python-django",
+        "span": {
+          "file": "orders/views.py",
+          "line_end": 14,
+          "line_start": 14
         }
       },
       {
@@ -199,9 +233,10 @@ expression: v
         }
       },
       {
-        "id": "f0727f21f881",
+        "id": "f7e40b6925b5",
         "kind": {
           "framework": "Django",
+          "module": "django.contrib.admin",
           "prefix": "admin/",
           "target": "admin.site.urls",
           "type": "mount"
@@ -214,9 +249,10 @@ expression: v
         }
       },
       {
-        "id": "f277ddcef144",
+        "id": "f97aedf7a75f",
         "kind": {
           "framework": "Django",
+          "module": "orders.urls",
           "prefix": "api/",
           "target": "orders.urls",
           "type": "mount"
@@ -230,6 +266,22 @@ expression: v
       }
     ]
   },
+  "flows": [
+    {
+      "actions": 0,
+      "calls": 2,
+      "entry": "/api/orders/",
+      "name": "orders",
+      "screens": 0
+    },
+    {
+      "actions": 0,
+      "calls": 1,
+      "entry": "/api/invoices",
+      "name": "invoices",
+      "screens": 0
+    }
+  ],
   "profile": {
     "assumptions": [],
     "components": [

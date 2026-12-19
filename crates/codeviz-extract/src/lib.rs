@@ -14,6 +14,7 @@ pub mod engine;
 pub mod grammar;
 pub mod nextjs;
 pub mod queries;
+pub mod structure;
 pub mod text;
 
 #[cfg(test)]
@@ -32,7 +33,7 @@ use crate::grammar::Grammar;
 use crate::queries::{Compiled, QuerySet};
 
 /// Bump when the interpreter's output changes for the same queries.
-pub const EXTRACTOR_VERSION: &str = "1";
+pub const EXTRACTOR_VERSION: &str = "2";
 
 /// Cache namespace for per-file facts.
 pub const CACHE_NAMESPACE: &str = "facts";
@@ -333,11 +334,41 @@ pub(crate) mod testutil {
         extract_source(&mut p, path, src, &enabled)
     }
 
+    /// [`brief`] without `function` facts, for tests about other kinds.
+    pub fn brief_plain(path: &str, src: &str) -> Vec<String> {
+        brief(path, src)
+            .into_iter()
+            .filter(|l| !l.split(' ').nth(1).is_some_and(|k| k == "fn"))
+            .collect()
+    }
+
     /// One compact line per fact, for assertions.
     pub fn brief(path: &str, src: &str) -> Vec<String> {
-        use codeviz_core::facts::{FactKind as K, MessageDirection};
-        facts(path, src)
-            .into_iter()
+        use codeviz_core::facts::{Callee, FactId, FactKind as K, MessageDirection};
+        let all = facts(path, src);
+        let line_of = |ids: &[FactId]| -> String {
+            let lines: Vec<String> = ids
+                .iter()
+                .map(|id| {
+                    all.iter()
+                        .find(|f| &f.id == id)
+                        .map(|f| f.span.line_start.to_string())
+                        .unwrap_or_else(|| "?".into())
+                })
+                .collect();
+            format!("[{}]", lines.join(","))
+        };
+        let callees = |cs: &[Callee]| -> String {
+            let v: Vec<String> = cs
+                .iter()
+                .map(|c| match &c.module {
+                    Some(m) => format!("{}@{m}", c.name),
+                    None => c.name.clone(),
+                })
+                .collect();
+            format!("[{}]", v.join(","))
+        };
+        all.iter()
             .map(|f| {
                 let o = |x: &Option<String>| x.clone().unwrap_or_else(|| "-".into());
                 let body = match &f.kind {
@@ -375,6 +406,48 @@ pub(crate) mod testutil {
                     }
                     K::Auth { mechanism, detail } => format!("auth {mechanism} {}", o(detail)),
                     K::Stack { .. } => "stack".into(),
+                    K::Navigation { target, via } => format!("nav {target} via {via}"),
+                    K::UiAction {
+                        event,
+                        label,
+                        component,
+                        handler,
+                        effects,
+                        calls,
+                    } => format!(
+                        "action {event} '{}' in {} handler {} effects={} calls={}",
+                        o(label),
+                        o(component),
+                        o(handler),
+                        line_of(effects),
+                        callees(calls)
+                    ),
+                    K::Component {
+                        name,
+                        renders,
+                        effects,
+                        calls,
+                    } => format!(
+                        "component {name} renders={} effects={} calls={}",
+                        callees(renders),
+                        line_of(effects),
+                        callees(calls)
+                    ),
+                    K::Function {
+                        name,
+                        route,
+                        effects,
+                        calls,
+                    } => format!(
+                        "fn {} effects={} calls={}",
+                        match (name, route) {
+                            (Some(n), _) => n.clone(),
+                            (None, Some(r)) => format!("route{}", line_of(std::slice::from_ref(r))),
+                            (None, None) => "-".into(),
+                        },
+                        line_of(effects),
+                        callees(calls)
+                    ),
                 };
                 format!("{} {body}", f.span.line_start)
             })

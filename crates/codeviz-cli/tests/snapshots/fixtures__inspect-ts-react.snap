@@ -1,10 +1,13 @@
 ---
 source: crates/codeviz-cli/tests/fixtures.rs
+assertion_line: 134
 expression: v
 ---
 {
   "fact_counts": {
     "call": 2,
+    "component": 2,
+    "function": 4,
     "route": 3,
     "stack.framework": 1,
     "stack.language": 1,
@@ -57,6 +60,38 @@ expression: v
         }
       },
       {
+        "id": "f229d598c43a",
+        "kind": {
+          "effects": [
+            "f1d481c43f04"
+          ],
+          "name": "Orders",
+          "type": "function"
+        },
+        "scope": "unit:dashboard",
+        "span": {
+          "file": "src/Orders.tsx",
+          "line_end": 5,
+          "line_start": 5
+        }
+      },
+      {
+        "id": "fa2e28e9f8d2",
+        "kind": {
+          "effects": [
+            "f1d481c43f04"
+          ],
+          "name": "Orders",
+          "type": "component"
+        },
+        "scope": "unit:dashboard",
+        "span": {
+          "file": "src/Orders.tsx",
+          "line_end": 5,
+          "line_start": 5
+        }
+      },
+      {
         "id": "f1d481c43f04",
         "kind": {
           "client": "api",
@@ -89,6 +124,22 @@ expression: v
         }
       },
       {
+        "id": "fae253c5ebf4",
+        "kind": {
+          "effects": [
+            "f7121c0c6863"
+          ],
+          "name": "cancel",
+          "type": "function"
+        },
+        "scope": "unit:dashboard",
+        "span": {
+          "file": "src/Orders.tsx",
+          "line_end": 10,
+          "line_start": 10
+        }
+      },
+      {
         "id": "f0bf5fff2cc6",
         "kind": {
           "framework": "React Router",
@@ -105,9 +156,23 @@ expression: v
         }
       },
       {
-        "id": "f180b2c9edaa",
+        "id": "f7ffb7a6454c",
+        "kind": {
+          "name": "Settings",
+          "type": "component"
+        },
+        "scope": "unit:dashboard",
+        "span": {
+          "file": "src/Settings.tsx",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "fd8beb37aa6c",
         "kind": {
           "framework": "React Router",
+          "handler": "Orders",
           "method": "PAGE",
           "path": "/",
           "pattern": "/",
@@ -121,9 +186,48 @@ expression: v
         }
       },
       {
-        "id": "f0383aa4c083",
+        "id": "fdcf9043927c",
+        "kind": {
+          "calls": [
+            {
+              "module": "./Orders",
+              "name": "Orders"
+            }
+          ],
+          "route": "fd8beb37aa6c",
+          "type": "function"
+        },
+        "scope": "unit:dashboard",
+        "span": {
+          "file": "src/main.tsx",
+          "line_end": 7,
+          "line_start": 7
+        }
+      },
+      {
+        "id": "f7fd87488e53",
+        "kind": {
+          "calls": [
+            {
+              "module": "./Settings",
+              "name": "Settings"
+            }
+          ],
+          "route": "fc8c658a10c1",
+          "type": "function"
+        },
+        "scope": "unit:dashboard",
+        "span": {
+          "file": "src/main.tsx",
+          "line_end": 8,
+          "line_start": 8
+        }
+      },
+      {
+        "id": "fc8c658a10c1",
         "kind": {
           "framework": "React Router",
+          "handler": "Settings",
           "method": "PAGE",
           "path": "/settings",
           "pattern": "/settings",
@@ -138,6 +242,22 @@ expression: v
       }
     ]
   },
+  "flows": [
+    {
+      "actions": 0,
+      "calls": 1,
+      "entry": "/",
+      "name": "home",
+      "screens": 1
+    },
+    {
+      "actions": 0,
+      "calls": 1,
+      "entry": "/orders/:id",
+      "name": "orders-id",
+      "screens": 1
+    }
+  ],
   "profile": {
     "assumptions": [],
     "components": [],

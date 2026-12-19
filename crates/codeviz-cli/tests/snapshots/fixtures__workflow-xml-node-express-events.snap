@@ -1,0 +1,156 @@
+---
+source: crates/codeviz-cli/tests/fixtures.rs
+assertion_line: 190
+expression: xml
+---
+<mxfile host="codeviz" version="1">
+  <diagram id="workflow" name="Workflow">
+    <mxGraphModel grid="1" gridSize="8" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <object id="lane-user" label="User" codeviz_id="lane-user" codeviz_kind="group">
+          <mxCell style="swimlane;startSize=32;html=1;fillColor=none;strokeColor=#666666;fontStyle=1;swimlaneLine=1;" vertex="1" parent="1">
+            <mxGeometry x="40" y="40" width="200" height="464" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="lane-backend" label="Backend" codeviz_id="lane-backend" codeviz_kind="group">
+          <mxCell style="swimlane;startSize=32;html=1;fillColor=none;strokeColor=#666666;fontStyle=1;swimlaneLine=1;" vertex="1" parent="1">
+            <mxGeometry x="240" y="40" width="400" height="464" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="start" label="Start" codeviz_id="start" codeviz_kind="start" codeviz_auto_pos="40,56" evidence="">
+          <mxCell style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="lane-user">
+            <mxGeometry x="40" y="56" width="120" height="48" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="api-get-events" label="GET /events&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;events-api&lt;/span&gt;" tooltip="routes/events.js:9" codeviz_id="api-get-events" codeviz_kind="service" codeviz_auto_pos="24,152" evidence="routes/events.js:9">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="lane-backend">
+            <mxGeometry x="24" y="152" width="160" height="64" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="db-mongodb" label="MongoDB" tooltip="package.json:9" codeviz_id="db-mongodb" codeviz_kind="database" codeviz_auto_pos="48,264" evidence="package.json:9">
+          <mxCell style="shape=cylinder3;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="lane-backend">
+            <mxGeometry x="48" y="264" width="120" height="80" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="api-post-events" label="POST /events&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;events-api&lt;/span&gt;" tooltip="routes/events.js:13" codeviz_id="api-post-events" codeviz_kind="service" codeviz_auto_pos="216,152" evidence="routes/events.js:13">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="lane-backend">
+            <mxGeometry x="216" y="152" width="160" height="64" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="queue-kafka" label="Kafka" tooltip="package.json:8" codeviz_id="queue-kafka" codeviz_kind="queue" codeviz_auto_pos="200,272" evidence="package.json:8, consumer.js:6, routes/events.js:15">
+          <mxCell style="shape=cylinder3;direction=south;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="lane-backend">
+            <mxGeometry x="200" y="272" width="160" height="64" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="end" label="End" codeviz_id="end" codeviz_kind="end" codeviz_auto_pos="40,392" evidence="">
+          <mxCell style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="lane-user">
+            <mxGeometry x="40" y="392" width="120" height="48" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="e-start-api-get-events" label="" codeviz_id="e-start-api-get-events" codeviz_kind="sync" evidence="routes/events.js:9">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="start" target="api-get-events">
+            <mxGeometry relative="1" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="e-api-get-events-db-mongodb" label="read Event" codeviz_id="e-api-get-events-db-mongodb" codeviz_kind="data" evidence="routes/events.js:10">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=none;" edge="1" parent="1" source="api-get-events" target="db-mongodb">
+            <mxGeometry relative="1" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="e-start-api-post-events" label="" codeviz_id="e-start-api-post-events" codeviz_kind="sync" evidence="routes/events.js:13">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="start" target="api-post-events">
+            <mxGeometry relative="1" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="e-api-post-events-queue-kafka" label="publishes events.created" codeviz_id="e-api-post-events-queue-kafka" codeviz_kind="async" evidence="routes/events.js:15">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;" edge="1" parent="1" source="api-post-events" target="queue-kafka">
+            <mxGeometry relative="1" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="e-api-get-events-end" label="" codeviz_id="e-api-get-events-end" codeviz_kind="navigation" evidence="routes/events.js:9">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#82b366;" edge="1" parent="1" source="api-get-events" target="end">
+            <mxGeometry relative="1" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="e-api-post-events-end" label="" codeviz_id="e-api-post-events-end" codeviz_kind="navigation" evidence="routes/events.js:13">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#82b366;" edge="1" parent="1" source="api-post-events" target="end">
+            <mxGeometry relative="1" as="geometry"/>
+          </mxCell>
+        </object>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="legend" name="Legend &amp; assumptions">
+    <mxGraphModel grid="1" gridSize="8" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" math="0" shadow="0">
+      <root>
+        <mxCell id="legend-0"/>
+        <mxCell id="legend-1" parent="legend-0"/>
+        <mxCell id="legend-title" value="node-express — events flow" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;fontStyle=1;" vertex="1" parent="legend-1">
+          <mxGeometry x="40" y="24" width="640" height="32" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend-kinds" value="&lt;b&gt;Node kinds&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;spacing=4;" vertex="1" parent="legend-1">
+          <mxGeometry x="40" y="64" width="320" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend-kind-service" value="Service" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="legend-1">
+          <mxGeometry x="40" y="96" width="128" height="56" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend-kind-queue" value="Queue / topic" style="shape=cylinder3;direction=south;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="legend-1">
+          <mxGeometry x="216" y="96" width="128" height="56" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend-kind-database" value="Database" style="shape=cylinder3;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="legend-1">
+          <mxGeometry x="408" y="96" width="96" height="72" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend-kind-start" value="Start" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="legend-1">
+          <mxGeometry x="568" y="96" width="128" height="56" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend-kind-end" value="End" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="legend-1">
+          <mxGeometry x="40" y="208" width="128" height="56" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend-edges" value="&lt;b&gt;Edges&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;spacing=4;" vertex="1" parent="legend-1">
+          <mxGeometry x="40" y="320" width="320" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend-edge-sync" value="sync call" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;labelPosition=right;align=left;" edge="1" parent="legend-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="352" as="sourcePoint"/>
+            <mxPoint x="160" y="352" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend-edge-async" value="async / messages" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;labelPosition=right;align=left;" edge="1" parent="legend-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="384" as="sourcePoint"/>
+            <mxPoint x="160" y="384" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend-edge-data" value="data access" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=none;labelPosition=right;align=left;" edge="1" parent="legend-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="416" as="sourcePoint"/>
+            <mxPoint x="160" y="416" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend-edge-navigation" value="navigation" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#82b366;labelPosition=right;align=left;" edge="1" parent="legend-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="448" as="sourcePoint"/>
+            <mxPoint x="160" y="448" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend-edge-branch" value="branch" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;labelPosition=right;align=left;" edge="1" parent="legend-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="480" as="sourcePoint"/>
+            <mxPoint x="160" y="480" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend-edge-inferred" value="inferred (no evidence)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;dashed=1;strokeColor=#999999;fontColor=#999999;labelPosition=right;align=left;" edge="1" parent="legend-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="512" as="sourcePoint"/>
+            <mxPoint x="160" y="512" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend-notes" value="&lt;b&gt;Inferred edges (no file:line evidence, drawn dashed)&lt;/b&gt;&lt;br&gt;&lt;i&gt;none&lt;/i&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Assumptions &amp;amp; notes&lt;/b&gt;&lt;br&gt;&lt;i&gt;none&lt;/i&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Clarifying questions&lt;/b&gt;&lt;br&gt;&lt;i&gt;none&lt;/i&gt;&lt;br&gt;&lt;br&gt;&lt;i&gt;Every box and arrow keeps its source locations in the &lt;b&gt;evidence&lt;/b&gt; property (Edit Data).&lt;/i&gt;" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;spacing=4;" vertex="1" parent="legend-1">
+          <mxGeometry x="760" y="64" width="560" height="224" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
