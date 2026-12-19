@@ -1,0 +1,272 @@
+---
+source: crates/codeviz-cli/tests/fixtures.rs
+expression: v
+---
+{
+  "fact_counts": {
+    "stack.datastore": 1,
+    "stack.framework": 1,
+    "stack.language": 1,
+    "stack.orm": 1,
+    "stack.queue": 1,
+    "stack.unit": 1
+  },
+  "facts": {
+    "facts": [
+      {
+        "id": "fab811de8a14",
+        "kind": {
+          "signal": "language",
+          "type": "stack",
+          "value": "Java"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "pom.xml",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "f505b270fee9",
+        "kind": {
+          "detail": "app",
+          "signal": "unit",
+          "type": "stack",
+          "value": "orders"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "pom.xml",
+          "line_end": 5,
+          "line_start": 5
+        }
+      },
+      {
+        "id": "f202df140fce",
+        "kind": {
+          "detail": "spring-boot-starter-web",
+          "signal": "framework",
+          "type": "stack",
+          "value": "Spring Boot"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "pom.xml",
+          "line_end": 10,
+          "line_start": 10
+        }
+      },
+      {
+        "id": "f7aff4126af4",
+        "kind": {
+          "detail": "spring-boot-starter-data-jpa",
+          "signal": "orm",
+          "type": "stack",
+          "value": "Spring Data JPA"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "pom.xml",
+          "line_end": 14,
+          "line_start": 14
+        }
+      },
+      {
+        "id": "f54c5173b23a",
+        "kind": {
+          "detail": "postgresql",
+          "signal": "datastore",
+          "type": "stack",
+          "value": "PostgreSQL"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "pom.xml",
+          "line_end": 18,
+          "line_start": 18
+        }
+      },
+      {
+        "id": "f5cca6868fae",
+        "kind": {
+          "detail": "spring-kafka",
+          "signal": "queue",
+          "type": "stack",
+          "value": "Kafka"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "pom.xml",
+          "line_end": 23,
+          "line_start": 23
+        }
+      }
+    ]
+  },
+  "profile": {
+    "assumptions": [],
+    "components": [
+      {
+        "evidence": [
+          "f5cca6868fae"
+        ],
+        "id": "kafka",
+        "kind": "queue",
+        "name": "Kafka",
+        "tech": "Kafka"
+      },
+      {
+        "evidence": [
+          "f54c5173b23a"
+        ],
+        "id": "postgresql",
+        "kind": "database",
+        "name": "PostgreSQL",
+        "tech": "PostgreSQL"
+      }
+    ],
+    "links": [
+      {
+        "evidence": [
+          "f5cca6868fae"
+        ],
+        "from": "orders",
+        "to": "kafka",
+        "via": [
+          "package"
+        ]
+      },
+      {
+        "evidence": [
+          "f54c5173b23a"
+        ],
+        "from": "orders",
+        "to": "postgresql",
+        "via": [
+          "package"
+        ]
+      }
+    ],
+    "questions": [],
+    "signals": [
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "pom.xml",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "language",
+        "scope": "dir:",
+        "value": "Java"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "app",
+        "evidence": [
+          {
+            "file": "pom.xml",
+            "line_end": 5,
+            "line_start": 5
+          }
+        ],
+        "kind": "unit",
+        "scope": "dir:",
+        "value": "orders"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "spring-boot-starter-web",
+        "evidence": [
+          {
+            "file": "pom.xml",
+            "line_end": 10,
+            "line_start": 10
+          }
+        ],
+        "kind": "framework",
+        "scope": "dir:",
+        "value": "Spring Boot"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "spring-boot-starter-data-jpa",
+        "evidence": [
+          {
+            "file": "pom.xml",
+            "line_end": 14,
+            "line_start": 14
+          }
+        ],
+        "kind": "orm",
+        "scope": "dir:",
+        "value": "Spring Data JPA"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "postgresql",
+        "evidence": [
+          {
+            "file": "pom.xml",
+            "line_end": 18,
+            "line_start": 18
+          }
+        ],
+        "kind": "datastore",
+        "scope": "dir:",
+        "value": "PostgreSQL"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "spring-kafka",
+        "evidence": [
+          {
+            "file": "pom.xml",
+            "line_end": 23,
+            "line_start": 23
+          }
+        ],
+        "kind": "queue",
+        "scope": "dir:",
+        "value": "Kafka"
+      }
+    ],
+    "units": [
+      {
+        "evidence": [
+          "f505b270fee9",
+          "f202df140fce"
+        ],
+        "frameworks": [
+          "Spring Boot",
+          "Spring Data JPA"
+        ],
+        "id": "orders",
+        "kind": "service",
+        "languages": [
+          "Java"
+        ],
+        "name": "orders",
+        "path": ""
+      }
+    ]
+  },
+  "repo": {
+    "files": 2,
+    "languages": {
+      "Java": 1
+    },
+    "name": "java-spring",
+    "unit_roots": [
+      {
+        "manifests": [
+          "pom.xml"
+        ],
+        "path": ""
+      }
+    ]
+  }
+}

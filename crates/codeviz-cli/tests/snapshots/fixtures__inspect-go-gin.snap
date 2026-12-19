@@ -1,0 +1,321 @@
+---
+source: crates/codeviz-cli/tests/fixtures.rs
+expression: v
+---
+{
+  "fact_counts": {
+    "stack.datastore": 1,
+    "stack.external_service": 1,
+    "stack.framework": 1,
+    "stack.language": 1,
+    "stack.orm": 1,
+    "stack.queue": 1,
+    "stack.unit": 1
+  },
+  "facts": {
+    "facts": [
+      {
+        "id": "f6e6e036ac7f",
+        "kind": {
+          "detail": "app",
+          "signal": "unit",
+          "type": "stack",
+          "value": "payments"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "go.mod",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "fa62b3a6d32f",
+        "kind": {
+          "signal": "language",
+          "type": "stack",
+          "value": "Go"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "go.mod",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "f57e4b5995f3",
+        "kind": {
+          "detail": "github.com/IBM/sarama",
+          "signal": "queue",
+          "type": "stack",
+          "value": "Kafka"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "go.mod",
+          "line_end": 6,
+          "line_start": 6
+        }
+      },
+      {
+        "id": "f5d15bf16359",
+        "kind": {
+          "detail": "github.com/gin-gonic/gin",
+          "signal": "framework",
+          "type": "stack",
+          "value": "Gin"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "go.mod",
+          "line_end": 7,
+          "line_start": 7
+        }
+      },
+      {
+        "id": "f54e6f11a840",
+        "kind": {
+          "detail": "github.com/stripe/stripe-go/v81",
+          "signal": "external_service",
+          "type": "stack",
+          "value": "Stripe"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "go.mod",
+          "line_end": 8,
+          "line_start": 8
+        }
+      },
+      {
+        "id": "f4c9f6fbfc57",
+        "kind": {
+          "detail": "gorm.io/driver/postgres",
+          "signal": "datastore",
+          "type": "stack",
+          "value": "PostgreSQL"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "go.mod",
+          "line_end": 9,
+          "line_start": 9
+        }
+      },
+      {
+        "id": "fe0aa0e45731",
+        "kind": {
+          "detail": "gorm.io/gorm",
+          "signal": "orm",
+          "type": "stack",
+          "value": "GORM"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "go.mod",
+          "line_end": 10,
+          "line_start": 10
+        }
+      }
+    ]
+  },
+  "profile": {
+    "assumptions": [],
+    "components": [
+      {
+        "evidence": [
+          "f57e4b5995f3"
+        ],
+        "id": "kafka",
+        "kind": "queue",
+        "name": "Kafka",
+        "tech": "Kafka"
+      },
+      {
+        "evidence": [
+          "f4c9f6fbfc57"
+        ],
+        "id": "postgresql",
+        "kind": "database",
+        "name": "PostgreSQL",
+        "tech": "PostgreSQL"
+      },
+      {
+        "evidence": [
+          "f54e6f11a840"
+        ],
+        "id": "stripe",
+        "kind": "external_api",
+        "name": "Stripe",
+        "tech": "Stripe"
+      }
+    ],
+    "links": [
+      {
+        "evidence": [
+          "f57e4b5995f3"
+        ],
+        "from": "payments",
+        "to": "kafka",
+        "via": [
+          "package"
+        ]
+      },
+      {
+        "evidence": [
+          "f4c9f6fbfc57"
+        ],
+        "from": "payments",
+        "to": "postgresql",
+        "via": [
+          "package"
+        ]
+      },
+      {
+        "evidence": [
+          "f54e6f11a840"
+        ],
+        "from": "payments",
+        "to": "stripe",
+        "via": [
+          "package"
+        ]
+      }
+    ],
+    "questions": [],
+    "signals": [
+      {
+        "confidence": 0.9,
+        "detail": "app",
+        "evidence": [
+          {
+            "file": "go.mod",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "unit",
+        "scope": "dir:",
+        "value": "payments"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "go.mod",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "language",
+        "scope": "dir:",
+        "value": "Go"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "github.com/IBM/sarama",
+        "evidence": [
+          {
+            "file": "go.mod",
+            "line_end": 6,
+            "line_start": 6
+          }
+        ],
+        "kind": "queue",
+        "scope": "dir:",
+        "value": "Kafka"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "github.com/gin-gonic/gin",
+        "evidence": [
+          {
+            "file": "go.mod",
+            "line_end": 7,
+            "line_start": 7
+          }
+        ],
+        "kind": "framework",
+        "scope": "dir:",
+        "value": "Gin"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "github.com/stripe/stripe-go/v81",
+        "evidence": [
+          {
+            "file": "go.mod",
+            "line_end": 8,
+            "line_start": 8
+          }
+        ],
+        "kind": "external_service",
+        "scope": "dir:",
+        "value": "Stripe"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "gorm.io/driver/postgres",
+        "evidence": [
+          {
+            "file": "go.mod",
+            "line_end": 9,
+            "line_start": 9
+          }
+        ],
+        "kind": "datastore",
+        "scope": "dir:",
+        "value": "PostgreSQL"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "gorm.io/gorm",
+        "evidence": [
+          {
+            "file": "go.mod",
+            "line_end": 10,
+            "line_start": 10
+          }
+        ],
+        "kind": "orm",
+        "scope": "dir:",
+        "value": "GORM"
+      }
+    ],
+    "units": [
+      {
+        "evidence": [
+          "f6e6e036ac7f",
+          "f5d15bf16359"
+        ],
+        "frameworks": [
+          "Gin",
+          "GORM"
+        ],
+        "id": "payments",
+        "kind": "service",
+        "languages": [
+          "Go"
+        ],
+        "name": "payments",
+        "path": ""
+      }
+    ]
+  },
+  "repo": {
+    "files": 2,
+    "languages": {
+      "Go": 1
+    },
+    "name": "go-gin",
+    "unit_roots": [
+      {
+        "manifests": [
+          "go.mod"
+        ],
+        "path": ""
+      }
+    ]
+  }
+}

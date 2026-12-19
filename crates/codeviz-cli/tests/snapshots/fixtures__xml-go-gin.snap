@@ -1,0 +1,105 @@
+---
+source: crates/codeviz-cli/tests/fixtures.rs
+expression: xml
+---
+<mxfile host="codeviz" version="1">
+  <diagram id="system" name="System">
+    <mxGraphModel grid="1" gridSize="8" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <object id="db-postgresql" label="PostgreSQL" tooltip="go.mod:9" codeviz_id="db-postgresql" codeviz_kind="database" codeviz_auto_pos="552,48" evidence="go.mod:9">
+          <mxCell style="shape=cylinder3;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+            <mxGeometry x="552" y="48" width="120" height="80" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="ext-stripe" label="Stripe" tooltip="go.mod:8" codeviz_id="ext-stripe" codeviz_kind="external_api" codeviz_auto_pos="768,40" evidence="go.mod:8">
+          <mxCell style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" vertex="1" parent="1">
+            <mxGeometry x="768" y="40" width="160" height="88" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="queue-kafka" label="Kafka" tooltip="go.mod:6" codeviz_id="queue-kafka" codeviz_kind="queue" codeviz_auto_pos="296,56" evidence="go.mod:6">
+          <mxCell style="shape=cylinder3;direction=south;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+            <mxGeometry x="296" y="56" width="160" height="64" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="svc-payments" label="payments&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Gin · GORM&lt;/span&gt;" tooltip="Gin · GORM · ./ · go.mod:1" codeviz_id="svc-payments" codeviz_kind="service" codeviz_auto_pos="40,56" evidence="go.mod:1, go.mod:7">
+          <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+            <mxGeometry x="40" y="56" width="160" height="64" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="e-svc-payments-db-postgresql" label="" codeviz_id="e-svc-payments-db-postgresql" codeviz_kind="data" evidence="go.mod:9">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=none;" edge="1" parent="1" source="svc-payments" target="db-postgresql">
+            <mxGeometry relative="1" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="e-svc-payments-ext-stripe" label="" codeviz_id="e-svc-payments-ext-stripe" codeviz_kind="sync" evidence="go.mod:8">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="svc-payments" target="ext-stripe">
+            <mxGeometry relative="1" as="geometry"/>
+          </mxCell>
+        </object>
+        <object id="e-svc-payments-queue-kafka" label="" codeviz_id="e-svc-payments-queue-kafka" codeviz_kind="async" evidence="go.mod:6">
+          <mxCell style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;" edge="1" parent="1" source="svc-payments" target="queue-kafka">
+            <mxGeometry relative="1" as="geometry"/>
+          </mxCell>
+        </object>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="legend" name="Legend &amp; assumptions">
+    <mxGraphModel grid="1" gridSize="8" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" math="0" shadow="0">
+      <root>
+        <mxCell id="legend-0"/>
+        <mxCell id="legend-1" parent="legend-0"/>
+        <mxCell id="legend-title" value="go-gin — system" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;fontStyle=1;" vertex="1" parent="legend-1">
+          <mxGeometry x="40" y="24" width="640" height="32" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend-kinds" value="&lt;b&gt;Node kinds&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;spacing=4;" vertex="1" parent="legend-1">
+          <mxGeometry x="40" y="64" width="320" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend-kind-service" value="Service" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="legend-1">
+          <mxGeometry x="40" y="96" width="128" height="56" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend-kind-queue" value="Queue / topic" style="shape=cylinder3;direction=south;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="legend-1">
+          <mxGeometry x="216" y="96" width="128" height="56" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend-kind-database" value="Database" style="shape=cylinder3;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="legend-1">
+          <mxGeometry x="408" y="96" width="96" height="72" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend-kind-external_api" value="External API" style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" vertex="1" parent="legend-1">
+          <mxGeometry x="568" y="96" width="128" height="56" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend-edges" value="&lt;b&gt;Edges&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;spacing=4;" vertex="1" parent="legend-1">
+          <mxGeometry x="40" y="208" width="320" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend-edge-sync" value="sync call" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;labelPosition=right;align=left;" edge="1" parent="legend-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="240" as="sourcePoint"/>
+            <mxPoint x="160" y="240" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend-edge-async" value="async / messages" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;endFill=0;labelPosition=right;align=left;" edge="1" parent="legend-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="272" as="sourcePoint"/>
+            <mxPoint x="160" y="272" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend-edge-data" value="data access" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=classic;startArrow=none;labelPosition=right;align=left;" edge="1" parent="legend-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="304" as="sourcePoint"/>
+            <mxPoint x="160" y="304" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend-edge-inferred" value="inferred (no evidence)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;dashed=1;strokeColor=#999999;fontColor=#999999;labelPosition=right;align=left;" edge="1" parent="legend-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40" y="336" as="sourcePoint"/>
+            <mxPoint x="160" y="336" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="legend-notes" value="&lt;b&gt;Inferred edges (no file:line evidence, drawn dashed)&lt;/b&gt;&lt;br&gt;&lt;i&gt;none&lt;/i&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Assumptions &amp;amp; notes&lt;/b&gt;&lt;br&gt;&lt;i&gt;none&lt;/i&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Clarifying questions&lt;/b&gt;&lt;br&gt;&lt;i&gt;none&lt;/i&gt;&lt;br&gt;&lt;br&gt;&lt;i&gt;Every box and arrow keeps its source locations in the &lt;b&gt;evidence&lt;/b&gt; property (Edit Data).&lt;/i&gt;" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;spacing=4;" vertex="1" parent="legend-1">
+          <mxGeometry x="760" y="64" width="560" height="224" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

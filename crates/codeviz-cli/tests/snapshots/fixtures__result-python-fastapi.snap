@@ -1,0 +1,15 @@
+---
+source: crates/codeviz-cli/tests/fixtures.rs
+expression: result
+---
+{
+  "assumptions": [],
+  "edges": 3,
+  "inferred_edges": 0,
+  "nodes": 4,
+  "output": "<out>",
+  "run_id": "83b2a8ff57715a14",
+  "status": "done",
+  "synthesis": "facts-only",
+  "title": "python-fastapi — system"
+}

@@ -1,0 +1,1810 @@
+---
+source: crates/codeviz-cli/tests/fixtures.rs
+expression: v
+---
+{
+  "fact_counts": {
+    "stack.cache": 1,
+    "stack.datastore": 2,
+    "stack.depends_on": 8,
+    "stack.env_host": 7,
+    "stack.external_service": 5,
+    "stack.framework": 4,
+    "stack.image": 5,
+    "stack.language": 3,
+    "stack.orm": 1,
+    "stack.port": 3,
+    "stack.queue": 1,
+    "stack.unit": 11
+  },
+  "facts": {
+    "facts": [
+      {
+        "id": "f553e3eff881",
+        "kind": {
+          "detail": "STRIPE_SECRET_KEY",
+          "signal": "external_service",
+          "type": "stack",
+          "value": "Stripe"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": ".env.example",
+          "line_end": 2,
+          "line_start": 2
+        }
+      },
+      {
+        "id": "fbb15a74a7c8",
+        "kind": {
+          "detail": "OPENAI_API_KEY",
+          "signal": "external_service",
+          "type": "stack",
+          "value": "OpenAI"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": ".env.example",
+          "line_end": 3,
+          "line_start": 3
+        }
+      },
+      {
+        "id": "fd60685a47a6",
+        "kind": {
+          "detail": "GEOCODER_API_KEY",
+          "signal": "external_service",
+          "type": "stack",
+          "value": "Geocoder"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": ".env.example",
+          "line_end": 4,
+          "line_start": 4
+        }
+      },
+      {
+        "id": "f91010cba58c",
+        "kind": {
+          "detail": "PARTNER_URL",
+          "signal": "env_host",
+          "type": "stack",
+          "value": "https://api.partner-logistics.example.com"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": ".env.example",
+          "line_end": 5,
+          "line_start": 5
+        }
+      },
+      {
+        "id": "f8a8f4b5b8c4",
+        "kind": {
+          "signal": "language",
+          "type": "stack",
+          "value": "TypeScript"
+        },
+        "scope": "dir:api",
+        "span": {
+          "file": "api/package.json",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "fecf6ec3c4d3",
+        "kind": {
+          "detail": "app",
+          "signal": "unit",
+          "type": "stack",
+          "value": "api"
+        },
+        "scope": "dir:api",
+        "span": {
+          "file": "api/package.json",
+          "line_end": 2,
+          "line_start": 2
+        }
+      },
+      {
+        "id": "fbffe9d7a5c4",
+        "kind": {
+          "detail": "@prisma/client",
+          "signal": "orm",
+          "type": "stack",
+          "value": "Prisma"
+        },
+        "scope": "dir:api",
+        "span": {
+          "file": "api/package.json",
+          "line_end": 7,
+          "line_start": 7
+        }
+      },
+      {
+        "id": "f41c05388ae0",
+        "kind": {
+          "detail": "amqplib",
+          "signal": "queue",
+          "type": "stack",
+          "value": "RabbitMQ"
+        },
+        "scope": "dir:api",
+        "span": {
+          "file": "api/package.json",
+          "line_end": 8,
+          "line_start": 8
+        }
+      },
+      {
+        "id": "fff7366ea4f6",
+        "kind": {
+          "detail": "express",
+          "signal": "framework",
+          "type": "stack",
+          "value": "Express"
+        },
+        "scope": "dir:api",
+        "span": {
+          "file": "api/package.json",
+          "line_end": 9,
+          "line_start": 9
+        }
+      },
+      {
+        "id": "f64ef6055a06",
+        "kind": {
+          "detail": "ioredis",
+          "signal": "cache",
+          "type": "stack",
+          "value": "Redis"
+        },
+        "scope": "dir:api",
+        "span": {
+          "file": "api/package.json",
+          "line_end": 10,
+          "line_start": 10
+        }
+      },
+      {
+        "id": "f215583aa2f9",
+        "kind": {
+          "detail": "pg",
+          "signal": "datastore",
+          "type": "stack",
+          "value": "PostgreSQL"
+        },
+        "scope": "dir:api",
+        "span": {
+          "file": "api/package.json",
+          "line_end": 11,
+          "line_start": 11
+        }
+      },
+      {
+        "id": "f2e67e2b3911",
+        "kind": {
+          "detail": "stripe",
+          "signal": "external_service",
+          "type": "stack",
+          "value": "Stripe"
+        },
+        "scope": "dir:api",
+        "span": {
+          "file": "api/package.json",
+          "line_end": 12,
+          "line_start": 12
+        }
+      },
+      {
+        "id": "f4b7526989cb",
+        "kind": {
+          "detail": "image:nginx:1.27-alpine",
+          "signal": "unit",
+          "type": "stack",
+          "value": "gateway"
+        },
+        "scope": "compose:gateway",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 2,
+          "line_start": 2
+        }
+      },
+      {
+        "id": "f565e445235a",
+        "kind": {
+          "signal": "image",
+          "type": "stack",
+          "value": "nginx:1.27-alpine"
+        },
+        "scope": "compose:gateway",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 3,
+          "line_start": 3
+        }
+      },
+      {
+        "id": "fa64fdd60ddf",
+        "kind": {
+          "signal": "port",
+          "type": "stack",
+          "value": "80:80"
+        },
+        "scope": "compose:gateway",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 5,
+          "line_start": 5
+        }
+      },
+      {
+        "id": "f89d60a71fc3",
+        "kind": {
+          "signal": "depends_on",
+          "type": "stack",
+          "value": "api"
+        },
+        "scope": "compose:gateway",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 6,
+          "line_start": 6
+        }
+      },
+      {
+        "id": "ff7534342d82",
+        "kind": {
+          "signal": "depends_on",
+          "type": "stack",
+          "value": "web"
+        },
+        "scope": "compose:gateway",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 6,
+          "line_start": 6
+        }
+      },
+      {
+        "id": "f372686c622d",
+        "kind": {
+          "detail": "build:web",
+          "signal": "unit",
+          "type": "stack",
+          "value": "web"
+        },
+        "scope": "compose:web",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 8,
+          "line_start": 8
+        }
+      },
+      {
+        "id": "f1e82cc8a2a5",
+        "kind": {
+          "detail": "NEXT_PUBLIC_API_URL",
+          "signal": "env_host",
+          "type": "stack",
+          "value": "http://api"
+        },
+        "scope": "compose:web",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 11,
+          "line_start": 11
+        }
+      },
+      {
+        "id": "ff43082e21f2",
+        "kind": {
+          "signal": "depends_on",
+          "type": "stack",
+          "value": "api"
+        },
+        "scope": "compose:web",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 13,
+          "line_start": 13
+        }
+      },
+      {
+        "id": "f2b783821361",
+        "kind": {
+          "detail": "build:api",
+          "signal": "unit",
+          "type": "stack",
+          "value": "api"
+        },
+        "scope": "compose:api",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 15,
+          "line_start": 15
+        }
+      },
+      {
+        "id": "fb0a87310ef5",
+        "kind": {
+          "signal": "port",
+          "type": "stack",
+          "value": "8080:8080"
+        },
+        "scope": "compose:api",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 18,
+          "line_start": 18
+        }
+      },
+      {
+        "id": "f715ecf5114a",
+        "kind": {
+          "detail": "DATABASE_URL",
+          "signal": "env_host",
+          "type": "stack",
+          "value": "postgres://db"
+        },
+        "scope": "compose:api",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 20,
+          "line_start": 20
+        }
+      },
+      {
+        "id": "f5e85faa9856",
+        "kind": {
+          "detail": "REDIS_URL",
+          "signal": "env_host",
+          "type": "stack",
+          "value": "redis://cache"
+        },
+        "scope": "compose:api",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 21,
+          "line_start": 21
+        }
+      },
+      {
+        "id": "fb7e6562132c",
+        "kind": {
+          "detail": "AMQP_URL",
+          "signal": "env_host",
+          "type": "stack",
+          "value": "amqp://mq"
+        },
+        "scope": "compose:api",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 22,
+          "line_start": 22
+        }
+      },
+      {
+        "id": "f74bf2fa6a75",
+        "kind": {
+          "signal": "depends_on",
+          "type": "stack",
+          "value": "db"
+        },
+        "scope": "compose:api",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 24,
+          "line_start": 24
+        }
+      },
+      {
+        "id": "fdf9f2637faf",
+        "kind": {
+          "signal": "depends_on",
+          "type": "stack",
+          "value": "cache"
+        },
+        "scope": "compose:api",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 25,
+          "line_start": 25
+        }
+      },
+      {
+        "id": "f18f9f09b0c4",
+        "kind": {
+          "signal": "depends_on",
+          "type": "stack",
+          "value": "mq"
+        },
+        "scope": "compose:api",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 26,
+          "line_start": 26
+        }
+      },
+      {
+        "id": "faac22383e08",
+        "kind": {
+          "detail": "build:worker",
+          "signal": "unit",
+          "type": "stack",
+          "value": "worker"
+        },
+        "scope": "compose:worker",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 28,
+          "line_start": 28
+        }
+      },
+      {
+        "id": "f1e2390c55b2",
+        "kind": {
+          "detail": "CELERY_BROKER_URL",
+          "signal": "env_host",
+          "type": "stack",
+          "value": "amqp://mq"
+        },
+        "scope": "compose:worker",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 31,
+          "line_start": 31
+        }
+      },
+      {
+        "id": "f4cb52ff3798",
+        "kind": {
+          "detail": "DATABASE_URL",
+          "signal": "env_host",
+          "type": "stack",
+          "value": "postgres://db"
+        },
+        "scope": "compose:worker",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 32,
+          "line_start": 32
+        }
+      },
+      {
+        "id": "fb3afadcaaa0",
+        "kind": {
+          "signal": "depends_on",
+          "type": "stack",
+          "value": "mq"
+        },
+        "scope": "compose:worker",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 33,
+          "line_start": 33
+        }
+      },
+      {
+        "id": "ff604192cca1",
+        "kind": {
+          "signal": "depends_on",
+          "type": "stack",
+          "value": "db"
+        },
+        "scope": "compose:worker",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 33,
+          "line_start": 33
+        }
+      },
+      {
+        "id": "f5cf2ee5823a",
+        "kind": {
+          "detail": "image:postgres:16-alpine",
+          "signal": "unit",
+          "type": "stack",
+          "value": "db"
+        },
+        "scope": "compose:db",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 35,
+          "line_start": 35
+        }
+      },
+      {
+        "id": "fd3db36377f5",
+        "kind": {
+          "signal": "image",
+          "type": "stack",
+          "value": "postgres:16-alpine"
+        },
+        "scope": "compose:db",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 36,
+          "line_start": 36
+        }
+      },
+      {
+        "id": "f08df9e468fe",
+        "kind": {
+          "detail": "image:redis:7",
+          "signal": "unit",
+          "type": "stack",
+          "value": "cache"
+        },
+        "scope": "compose:cache",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 38,
+          "line_start": 38
+        }
+      },
+      {
+        "id": "f3c505a92885",
+        "kind": {
+          "signal": "image",
+          "type": "stack",
+          "value": "redis:7"
+        },
+        "scope": "compose:cache",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 39,
+          "line_start": 39
+        }
+      },
+      {
+        "id": "f42dd37ecc00",
+        "kind": {
+          "detail": "image:rabbitmq:3-management",
+          "signal": "unit",
+          "type": "stack",
+          "value": "mq"
+        },
+        "scope": "compose:mq",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 41,
+          "line_start": 41
+        }
+      },
+      {
+        "id": "fe891b54719d",
+        "kind": {
+          "signal": "image",
+          "type": "stack",
+          "value": "rabbitmq:3-management"
+        },
+        "scope": "compose:mq",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 42,
+          "line_start": 42
+        }
+      },
+      {
+        "id": "f2e756a50e29",
+        "kind": {
+          "detail": "image:adminer",
+          "signal": "unit",
+          "type": "stack",
+          "value": "adminer"
+        },
+        "scope": "compose:adminer",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 44,
+          "line_start": 44
+        }
+      },
+      {
+        "id": "f8911ff3ee59",
+        "kind": {
+          "signal": "image",
+          "type": "stack",
+          "value": "adminer"
+        },
+        "scope": "compose:adminer",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 45,
+          "line_start": 45
+        }
+      },
+      {
+        "id": "f4f88d12e134",
+        "kind": {
+          "signal": "port",
+          "type": "stack",
+          "value": "8081:8080"
+        },
+        "scope": "compose:adminer",
+        "span": {
+          "file": "docker-compose.yml",
+          "line_end": 47,
+          "line_start": 47
+        }
+      },
+      {
+        "id": "f98a14314ab3",
+        "kind": {
+          "signal": "language",
+          "type": "stack",
+          "value": "TypeScript"
+        },
+        "scope": "dir:web",
+        "span": {
+          "file": "web/package.json",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "f44a77cc71f7",
+        "kind": {
+          "detail": "app",
+          "signal": "unit",
+          "type": "stack",
+          "value": "web"
+        },
+        "scope": "dir:web",
+        "span": {
+          "file": "web/package.json",
+          "line_end": 2,
+          "line_start": 2
+        }
+      },
+      {
+        "id": "f7c555bdb176",
+        "kind": {
+          "detail": "next",
+          "signal": "framework",
+          "type": "stack",
+          "value": "Next.js"
+        },
+        "scope": "dir:web",
+        "span": {
+          "file": "web/package.json",
+          "line_end": 6,
+          "line_start": 6
+        }
+      },
+      {
+        "id": "fb42e937702f",
+        "kind": {
+          "detail": "react",
+          "signal": "framework",
+          "type": "stack",
+          "value": "React"
+        },
+        "scope": "dir:web",
+        "span": {
+          "file": "web/package.json",
+          "line_end": 7,
+          "line_start": 7
+        }
+      },
+      {
+        "id": "f7a63361ad15",
+        "kind": {
+          "signal": "language",
+          "type": "stack",
+          "value": "Python"
+        },
+        "scope": "dir:worker",
+        "span": {
+          "file": "worker/requirements.txt",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "fb38786e844f",
+        "kind": {
+          "detail": "celery",
+          "signal": "framework",
+          "type": "stack",
+          "value": "Celery"
+        },
+        "scope": "dir:worker",
+        "span": {
+          "file": "worker/requirements.txt",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "fffa2cd034e9",
+        "kind": {
+          "detail": "package",
+          "signal": "unit",
+          "type": "stack",
+          "value": "worker"
+        },
+        "scope": "dir:worker",
+        "span": {
+          "file": "worker/requirements.txt",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "f77fc4c0239d",
+        "kind": {
+          "detail": "psycopg2-binary",
+          "signal": "datastore",
+          "type": "stack",
+          "value": "PostgreSQL"
+        },
+        "scope": "dir:worker",
+        "span": {
+          "file": "worker/requirements.txt",
+          "line_end": 2,
+          "line_start": 2
+        }
+      },
+      {
+        "id": "fd61f80c526b",
+        "kind": {
+          "detail": "openai",
+          "signal": "external_service",
+          "type": "stack",
+          "value": "OpenAI"
+        },
+        "scope": "dir:worker",
+        "span": {
+          "file": "worker/requirements.txt",
+          "line_end": 3,
+          "line_start": 3
+        }
+      }
+    ]
+  },
+  "profile": {
+    "assumptions": [
+      "Left out dev/ops helper containers: adminer."
+    ],
+    "components": [
+      {
+        "compose_file": "docker-compose.yml",
+        "evidence": [
+          "f08df9e468fe",
+          "f64ef6055a06"
+        ],
+        "id": "cache",
+        "kind": "cache",
+        "name": "cache",
+        "tech": "Redis",
+        "version": "7"
+      },
+      {
+        "compose_file": "docker-compose.yml",
+        "evidence": [
+          "f5cf2ee5823a",
+          "f215583aa2f9",
+          "f77fc4c0239d"
+        ],
+        "id": "db",
+        "kind": "database",
+        "name": "db",
+        "tech": "PostgreSQL",
+        "version": "16"
+      },
+      {
+        "evidence": [
+          "fd60685a47a6"
+        ],
+        "id": "geocoder",
+        "kind": "external_api",
+        "name": "Geocoder",
+        "tech": "Geocoder"
+      },
+      {
+        "compose_file": "docker-compose.yml",
+        "evidence": [
+          "f42dd37ecc00",
+          "f41c05388ae0"
+        ],
+        "id": "mq",
+        "kind": "queue",
+        "name": "mq",
+        "tech": "RabbitMQ",
+        "version": "3"
+      },
+      {
+        "evidence": [
+          "fbb15a74a7c8",
+          "fd61f80c526b"
+        ],
+        "id": "openai",
+        "kind": "external_api",
+        "name": "OpenAI",
+        "tech": "OpenAI"
+      },
+      {
+        "evidence": [
+          "f91010cba58c"
+        ],
+        "id": "partner",
+        "kind": "external_api",
+        "name": "Partner",
+        "tech": "api.partner-logistics.example.com"
+      },
+      {
+        "evidence": [
+          "f553e3eff881",
+          "f2e67e2b3911"
+        ],
+        "id": "stripe",
+        "kind": "external_api",
+        "name": "Stripe",
+        "tech": "Stripe"
+      }
+    ],
+    "links": [
+      {
+        "evidence": [
+          "f64ef6055a06",
+          "f5e85faa9856",
+          "fdf9f2637faf"
+        ],
+        "from": "api",
+        "to": "cache",
+        "via": [
+          "depends_on",
+          "env",
+          "package"
+        ]
+      },
+      {
+        "evidence": [
+          "f215583aa2f9",
+          "f715ecf5114a",
+          "f74bf2fa6a75"
+        ],
+        "from": "api",
+        "to": "db",
+        "via": [
+          "depends_on",
+          "env",
+          "package"
+        ]
+      },
+      {
+        "evidence": [
+          "f41c05388ae0",
+          "fb7e6562132c",
+          "f18f9f09b0c4"
+        ],
+        "from": "api",
+        "to": "mq",
+        "via": [
+          "depends_on",
+          "env",
+          "package"
+        ]
+      },
+      {
+        "evidence": [
+          "f2e67e2b3911"
+        ],
+        "from": "api",
+        "to": "stripe",
+        "via": [
+          "package"
+        ]
+      },
+      {
+        "evidence": [
+          "f89d60a71fc3"
+        ],
+        "from": "gateway",
+        "to": "api",
+        "via": [
+          "depends_on"
+        ]
+      },
+      {
+        "evidence": [
+          "ff7534342d82"
+        ],
+        "from": "gateway",
+        "to": "web",
+        "via": [
+          "depends_on"
+        ]
+      },
+      {
+        "evidence": [
+          "f1e82cc8a2a5",
+          "ff43082e21f2"
+        ],
+        "from": "web",
+        "to": "api",
+        "via": [
+          "depends_on",
+          "env"
+        ]
+      },
+      {
+        "evidence": [
+          "f4cb52ff3798",
+          "ff604192cca1",
+          "f77fc4c0239d"
+        ],
+        "from": "worker",
+        "to": "db",
+        "via": [
+          "depends_on",
+          "env",
+          "package"
+        ]
+      },
+      {
+        "evidence": [
+          "f1e2390c55b2",
+          "fb3afadcaaa0"
+        ],
+        "from": "worker",
+        "to": "mq",
+        "via": [
+          "depends_on",
+          "env"
+        ]
+      },
+      {
+        "evidence": [
+          "fd61f80c526b"
+        ],
+        "from": "worker",
+        "to": "openai",
+        "via": [
+          "package"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "default": 0,
+        "evidence": [
+          ".env.example:4"
+        ],
+        "id": "what-is-geocoder",
+        "kind": "single_choice",
+        "options": [
+          "Third-party API",
+          "Internal service",
+          "Ignore it"
+        ],
+        "text": "What is `Geocoder` (found via GEOCODER_API_KEY at .env.example:4)?"
+      },
+      {
+        "default": 0,
+        "evidence": [
+          ".env.example:5"
+        ],
+        "id": "what-is-partner",
+        "kind": "single_choice",
+        "options": [
+          "Third-party API",
+          "Internal service",
+          "Ignore it"
+        ],
+        "text": "What is `Partner` (found via PARTNER_URL at .env.example:5)?"
+      }
+    ],
+    "signals": [
+      {
+        "confidence": 0.9,
+        "detail": "image:adminer",
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 44,
+            "line_start": 44
+          }
+        ],
+        "kind": "unit",
+        "scope": "compose:adminer",
+        "value": "adminer"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 45,
+            "line_start": 45
+          }
+        ],
+        "kind": "image",
+        "scope": "compose:adminer",
+        "value": "adminer"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 47,
+            "line_start": 47
+          }
+        ],
+        "kind": "port",
+        "scope": "compose:adminer",
+        "value": "8081:8080"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "build:api",
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 15,
+            "line_start": 15
+          }
+        ],
+        "kind": "unit",
+        "scope": "compose:api",
+        "value": "api"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 18,
+            "line_start": 18
+          }
+        ],
+        "kind": "port",
+        "scope": "compose:api",
+        "value": "8080:8080"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "DATABASE_URL",
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 20,
+            "line_start": 20
+          }
+        ],
+        "kind": "env_host",
+        "scope": "compose:api",
+        "value": "postgres://db"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "REDIS_URL",
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 21,
+            "line_start": 21
+          }
+        ],
+        "kind": "env_host",
+        "scope": "compose:api",
+        "value": "redis://cache"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "AMQP_URL",
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 22,
+            "line_start": 22
+          }
+        ],
+        "kind": "env_host",
+        "scope": "compose:api",
+        "value": "amqp://mq"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 24,
+            "line_start": 24
+          }
+        ],
+        "kind": "depends_on",
+        "scope": "compose:api",
+        "value": "db"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 25,
+            "line_start": 25
+          }
+        ],
+        "kind": "depends_on",
+        "scope": "compose:api",
+        "value": "cache"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 26,
+            "line_start": 26
+          }
+        ],
+        "kind": "depends_on",
+        "scope": "compose:api",
+        "value": "mq"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "image:redis:7",
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 38,
+            "line_start": 38
+          }
+        ],
+        "kind": "unit",
+        "scope": "compose:cache",
+        "value": "cache"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 39,
+            "line_start": 39
+          }
+        ],
+        "kind": "image",
+        "scope": "compose:cache",
+        "value": "redis:7"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "image:postgres:16-alpine",
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 35,
+            "line_start": 35
+          }
+        ],
+        "kind": "unit",
+        "scope": "compose:db",
+        "value": "db"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 36,
+            "line_start": 36
+          }
+        ],
+        "kind": "image",
+        "scope": "compose:db",
+        "value": "postgres:16-alpine"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "image:nginx:1.27-alpine",
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 2,
+            "line_start": 2
+          }
+        ],
+        "kind": "unit",
+        "scope": "compose:gateway",
+        "value": "gateway"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 3,
+            "line_start": 3
+          }
+        ],
+        "kind": "image",
+        "scope": "compose:gateway",
+        "value": "nginx:1.27-alpine"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 5,
+            "line_start": 5
+          }
+        ],
+        "kind": "port",
+        "scope": "compose:gateway",
+        "value": "80:80"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 6,
+            "line_start": 6
+          }
+        ],
+        "kind": "depends_on",
+        "scope": "compose:gateway",
+        "value": "api"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 6,
+            "line_start": 6
+          }
+        ],
+        "kind": "depends_on",
+        "scope": "compose:gateway",
+        "value": "web"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "image:rabbitmq:3-management",
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 41,
+            "line_start": 41
+          }
+        ],
+        "kind": "unit",
+        "scope": "compose:mq",
+        "value": "mq"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 42,
+            "line_start": 42
+          }
+        ],
+        "kind": "image",
+        "scope": "compose:mq",
+        "value": "rabbitmq:3-management"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "build:web",
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 8,
+            "line_start": 8
+          }
+        ],
+        "kind": "unit",
+        "scope": "compose:web",
+        "value": "web"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "NEXT_PUBLIC_API_URL",
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 11,
+            "line_start": 11
+          }
+        ],
+        "kind": "env_host",
+        "scope": "compose:web",
+        "value": "http://api"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 13,
+            "line_start": 13
+          }
+        ],
+        "kind": "depends_on",
+        "scope": "compose:web",
+        "value": "api"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "build:worker",
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 28,
+            "line_start": 28
+          }
+        ],
+        "kind": "unit",
+        "scope": "compose:worker",
+        "value": "worker"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "CELERY_BROKER_URL",
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 31,
+            "line_start": 31
+          }
+        ],
+        "kind": "env_host",
+        "scope": "compose:worker",
+        "value": "amqp://mq"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "DATABASE_URL",
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 32,
+            "line_start": 32
+          }
+        ],
+        "kind": "env_host",
+        "scope": "compose:worker",
+        "value": "postgres://db"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 33,
+            "line_start": 33
+          }
+        ],
+        "kind": "depends_on",
+        "scope": "compose:worker",
+        "value": "db"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "docker-compose.yml",
+            "line_end": 33,
+            "line_start": 33
+          }
+        ],
+        "kind": "depends_on",
+        "scope": "compose:worker",
+        "value": "mq"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "STRIPE_SECRET_KEY",
+        "evidence": [
+          {
+            "file": ".env.example",
+            "line_end": 2,
+            "line_start": 2
+          }
+        ],
+        "kind": "external_service",
+        "scope": "dir:",
+        "value": "Stripe"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "OPENAI_API_KEY",
+        "evidence": [
+          {
+            "file": ".env.example",
+            "line_end": 3,
+            "line_start": 3
+          }
+        ],
+        "kind": "external_service",
+        "scope": "dir:",
+        "value": "OpenAI"
+      },
+      {
+        "confidence": 0.5,
+        "detail": "GEOCODER_API_KEY",
+        "evidence": [
+          {
+            "file": ".env.example",
+            "line_end": 4,
+            "line_start": 4
+          }
+        ],
+        "kind": "external_service",
+        "scope": "dir:",
+        "value": "Geocoder"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "PARTNER_URL",
+        "evidence": [
+          {
+            "file": ".env.example",
+            "line_end": 5,
+            "line_start": 5
+          }
+        ],
+        "kind": "env_host",
+        "scope": "dir:",
+        "value": "https://api.partner-logistics.example.com"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "api/package.json",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "language",
+        "scope": "dir:api",
+        "value": "TypeScript"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "app",
+        "evidence": [
+          {
+            "file": "api/package.json",
+            "line_end": 2,
+            "line_start": 2
+          }
+        ],
+        "kind": "unit",
+        "scope": "dir:api",
+        "value": "api"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "@prisma/client",
+        "evidence": [
+          {
+            "file": "api/package.json",
+            "line_end": 7,
+            "line_start": 7
+          }
+        ],
+        "kind": "orm",
+        "scope": "dir:api",
+        "value": "Prisma"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "amqplib",
+        "evidence": [
+          {
+            "file": "api/package.json",
+            "line_end": 8,
+            "line_start": 8
+          }
+        ],
+        "kind": "queue",
+        "scope": "dir:api",
+        "value": "RabbitMQ"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "express",
+        "evidence": [
+          {
+            "file": "api/package.json",
+            "line_end": 9,
+            "line_start": 9
+          }
+        ],
+        "kind": "framework",
+        "scope": "dir:api",
+        "value": "Express"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "ioredis",
+        "evidence": [
+          {
+            "file": "api/package.json",
+            "line_end": 10,
+            "line_start": 10
+          }
+        ],
+        "kind": "cache",
+        "scope": "dir:api",
+        "value": "Redis"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "pg",
+        "evidence": [
+          {
+            "file": "api/package.json",
+            "line_end": 11,
+            "line_start": 11
+          }
+        ],
+        "kind": "datastore",
+        "scope": "dir:api",
+        "value": "PostgreSQL"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "stripe",
+        "evidence": [
+          {
+            "file": "api/package.json",
+            "line_end": 12,
+            "line_start": 12
+          }
+        ],
+        "kind": "external_service",
+        "scope": "dir:api",
+        "value": "Stripe"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "web/package.json",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "language",
+        "scope": "dir:web",
+        "value": "TypeScript"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "app",
+        "evidence": [
+          {
+            "file": "web/package.json",
+            "line_end": 2,
+            "line_start": 2
+          }
+        ],
+        "kind": "unit",
+        "scope": "dir:web",
+        "value": "web"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "next",
+        "evidence": [
+          {
+            "file": "web/package.json",
+            "line_end": 6,
+            "line_start": 6
+          }
+        ],
+        "kind": "framework",
+        "scope": "dir:web",
+        "value": "Next.js"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "react",
+        "evidence": [
+          {
+            "file": "web/package.json",
+            "line_end": 7,
+            "line_start": 7
+          }
+        ],
+        "kind": "framework",
+        "scope": "dir:web",
+        "value": "React"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "package",
+        "evidence": [
+          {
+            "file": "worker/requirements.txt",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "unit",
+        "scope": "dir:worker",
+        "value": "worker"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "worker/requirements.txt",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "language",
+        "scope": "dir:worker",
+        "value": "Python"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "celery",
+        "evidence": [
+          {
+            "file": "worker/requirements.txt",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "framework",
+        "scope": "dir:worker",
+        "value": "Celery"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "psycopg2-binary",
+        "evidence": [
+          {
+            "file": "worker/requirements.txt",
+            "line_end": 2,
+            "line_start": 2
+          }
+        ],
+        "kind": "datastore",
+        "scope": "dir:worker",
+        "value": "PostgreSQL"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "openai",
+        "evidence": [
+          {
+            "file": "worker/requirements.txt",
+            "line_end": 3,
+            "line_start": 3
+          }
+        ],
+        "kind": "external_service",
+        "scope": "dir:worker",
+        "value": "OpenAI"
+      }
+    ],
+    "units": [
+      {
+        "compose_file": "docker-compose.yml",
+        "evidence": [
+          "fecf6ec3c4d3",
+          "f2b783821361",
+          "fff7366ea4f6",
+          "fb0a87310ef5"
+        ],
+        "frameworks": [
+          "Express",
+          "Prisma"
+        ],
+        "id": "api",
+        "kind": "service",
+        "languages": [
+          "TypeScript"
+        ],
+        "name": "api",
+        "path": "api",
+        "ports": [
+          "8080:8080"
+        ]
+      },
+      {
+        "compose_file": "docker-compose.yml",
+        "evidence": [
+          "f4b7526989cb",
+          "f565e445235a",
+          "fa64fdd60ddf"
+        ],
+        "frameworks": [
+          "nginx"
+        ],
+        "id": "gateway",
+        "image": "nginx:1.27-alpine",
+        "kind": "gateway",
+        "name": "gateway",
+        "ports": [
+          "80:80"
+        ]
+      },
+      {
+        "compose_file": "docker-compose.yml",
+        "evidence": [
+          "f372686c622d",
+          "f44a77cc71f7",
+          "f7c555bdb176",
+          "fb42e937702f"
+        ],
+        "frameworks": [
+          "Next.js",
+          "React"
+        ],
+        "id": "web",
+        "kind": "frontend",
+        "languages": [
+          "TypeScript"
+        ],
+        "name": "web",
+        "path": "web"
+      },
+      {
+        "compose_file": "docker-compose.yml",
+        "evidence": [
+          "faac22383e08",
+          "fffa2cd034e9",
+          "fb38786e844f"
+        ],
+        "frameworks": [
+          "Celery"
+        ],
+        "id": "worker",
+        "kind": "worker",
+        "languages": [
+          "Python"
+        ],
+        "name": "worker",
+        "path": "worker"
+      }
+    ]
+  },
+  "repo": {
+    "files": 9,
+    "languages": {
+      "Python": 1,
+      "TypeScript": 2
+    },
+    "name": "compose-multi",
+    "unit_roots": [
+      {
+        "manifests": [
+          "package.json"
+        ],
+        "path": "api"
+      },
+      {
+        "manifests": [
+          "package.json"
+        ],
+        "path": "web"
+      },
+      {
+        "manifests": [
+          "requirements.txt"
+        ],
+        "path": "worker"
+      }
+    ]
+  }
+}

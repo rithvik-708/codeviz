@@ -1,0 +1,20 @@
+[package]
+name = "codeviz-infer"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+codeviz-core = { version = "0.1.0", path = "../codeviz-core" }
+quick-xml = "0.42.0"
+serde_json = "1.0.157"
+serde_norway = "0.9.42"
+toml = "1.2.3"
+
+[dev-dependencies]
+codeviz-scan = { path = "../codeviz-scan" }
+tempfile = "3.27.0"

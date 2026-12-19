@@ -1,0 +1,365 @@
+---
+source: crates/codeviz-cli/tests/fixtures.rs
+expression: v
+---
+{
+  "fact_counts": {
+    "stack.datastore": 1,
+    "stack.framework": 1,
+    "stack.image": 1,
+    "stack.language": 1,
+    "stack.orm": 1,
+    "stack.port": 1,
+    "stack.queue": 1,
+    "stack.unit": 2
+  },
+  "facts": {
+    "facts": [
+      {
+        "id": "f40a46f0aa49",
+        "kind": {
+          "detail": "base",
+          "signal": "image",
+          "type": "stack",
+          "value": "node:22-alpine"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "Dockerfile",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "f5778d4f293f",
+        "kind": {
+          "detail": "dockerfile",
+          "signal": "unit",
+          "type": "stack",
+          "value": "node-express"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "Dockerfile",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "f7517c68d0f1",
+        "kind": {
+          "signal": "port",
+          "type": "stack",
+          "value": "3000"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "Dockerfile",
+          "line_end": 4,
+          "line_start": 4
+        }
+      },
+      {
+        "id": "fb24a38a4231",
+        "kind": {
+          "signal": "language",
+          "type": "stack",
+          "value": "JavaScript"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "package.json",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "f98ed1daf91a",
+        "kind": {
+          "detail": "app",
+          "signal": "unit",
+          "type": "stack",
+          "value": "events-api"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "package.json",
+          "line_end": 2,
+          "line_start": 2
+        }
+      },
+      {
+        "id": "f0161bb8db3e",
+        "kind": {
+          "detail": "express",
+          "signal": "framework",
+          "type": "stack",
+          "value": "Express"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "package.json",
+          "line_end": 7,
+          "line_start": 7
+        }
+      },
+      {
+        "id": "f4363d223080",
+        "kind": {
+          "detail": "kafkajs",
+          "signal": "queue",
+          "type": "stack",
+          "value": "Kafka"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "package.json",
+          "line_end": 8,
+          "line_start": 8
+        }
+      },
+      {
+        "id": "fe982e3eae3e",
+        "kind": {
+          "detail": "mongoose",
+          "signal": "datastore",
+          "type": "stack",
+          "value": "MongoDB"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "package.json",
+          "line_end": 9,
+          "line_start": 9
+        }
+      },
+      {
+        "id": "ffc7f29d8ad5",
+        "kind": {
+          "detail": "mongoose",
+          "signal": "orm",
+          "type": "stack",
+          "value": "Mongoose"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "package.json",
+          "line_end": 9,
+          "line_start": 9
+        }
+      }
+    ]
+  },
+  "profile": {
+    "assumptions": [],
+    "components": [
+      {
+        "evidence": [
+          "f4363d223080"
+        ],
+        "id": "kafka",
+        "kind": "queue",
+        "name": "Kafka",
+        "tech": "Kafka"
+      },
+      {
+        "evidence": [
+          "fe982e3eae3e"
+        ],
+        "id": "mongodb",
+        "kind": "database",
+        "name": "MongoDB",
+        "tech": "MongoDB"
+      }
+    ],
+    "links": [
+      {
+        "evidence": [
+          "f4363d223080"
+        ],
+        "from": "events-api",
+        "to": "kafka",
+        "via": [
+          "package"
+        ]
+      },
+      {
+        "evidence": [
+          "fe982e3eae3e"
+        ],
+        "from": "events-api",
+        "to": "mongodb",
+        "via": [
+          "package"
+        ]
+      }
+    ],
+    "questions": [],
+    "signals": [
+      {
+        "confidence": 0.7,
+        "detail": "dockerfile",
+        "evidence": [
+          {
+            "file": "Dockerfile",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "unit",
+        "scope": "dir:",
+        "value": "node-express"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "base",
+        "evidence": [
+          {
+            "file": "Dockerfile",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "image",
+        "scope": "dir:",
+        "value": "node:22-alpine"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "Dockerfile",
+            "line_end": 4,
+            "line_start": 4
+          }
+        ],
+        "kind": "port",
+        "scope": "dir:",
+        "value": "3000"
+      },
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "package.json",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "language",
+        "scope": "dir:",
+        "value": "JavaScript"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "app",
+        "evidence": [
+          {
+            "file": "package.json",
+            "line_end": 2,
+            "line_start": 2
+          }
+        ],
+        "kind": "unit",
+        "scope": "dir:",
+        "value": "events-api"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "express",
+        "evidence": [
+          {
+            "file": "package.json",
+            "line_end": 7,
+            "line_start": 7
+          }
+        ],
+        "kind": "framework",
+        "scope": "dir:",
+        "value": "Express"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "kafkajs",
+        "evidence": [
+          {
+            "file": "package.json",
+            "line_end": 8,
+            "line_start": 8
+          }
+        ],
+        "kind": "queue",
+        "scope": "dir:",
+        "value": "Kafka"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "mongoose",
+        "evidence": [
+          {
+            "file": "package.json",
+            "line_end": 9,
+            "line_start": 9
+          }
+        ],
+        "kind": "orm",
+        "scope": "dir:",
+        "value": "Mongoose"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "mongoose",
+        "evidence": [
+          {
+            "file": "package.json",
+            "line_end": 9,
+            "line_start": 9
+          }
+        ],
+        "kind": "datastore",
+        "scope": "dir:",
+        "value": "MongoDB"
+      }
+    ],
+    "units": [
+      {
+        "evidence": [
+          "f5778d4f293f",
+          "f98ed1daf91a",
+          "f40a46f0aa49",
+          "f7517c68d0f1",
+          "f0161bb8db3e"
+        ],
+        "frameworks": [
+          "Express",
+          "Mongoose"
+        ],
+        "id": "events-api",
+        "kind": "service",
+        "languages": [
+          "JavaScript"
+        ],
+        "name": "events-api",
+        "path": "",
+        "ports": [
+          "3000"
+        ]
+      }
+    ]
+  },
+  "repo": {
+    "files": 3,
+    "languages": {
+      "JavaScript": 1
+    },
+    "name": "node-express",
+    "unit_roots": [
+      {
+        "manifests": [
+          "package.json"
+        ],
+        "path": ""
+      }
+    ]
+  }
+}

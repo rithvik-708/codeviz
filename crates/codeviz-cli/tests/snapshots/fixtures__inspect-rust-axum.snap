@@ -1,0 +1,321 @@
+---
+source: crates/codeviz-cli/tests/fixtures.rs
+expression: v
+---
+{
+  "fact_counts": {
+    "stack.cache": 1,
+    "stack.datastore": 1,
+    "stack.framework": 1,
+    "stack.language": 1,
+    "stack.orm": 1,
+    "stack.queue": 1,
+    "stack.unit": 1
+  },
+  "facts": {
+    "facts": [
+      {
+        "id": "f790d80342eb",
+        "kind": {
+          "signal": "language",
+          "type": "stack",
+          "value": "Rust"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "Cargo.toml",
+          "line_end": 1,
+          "line_start": 1
+        }
+      },
+      {
+        "id": "f95e2fd13e42",
+        "kind": {
+          "detail": "app",
+          "signal": "unit",
+          "type": "stack",
+          "value": "inventory"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "Cargo.toml",
+          "line_end": 2,
+          "line_start": 2
+        }
+      },
+      {
+        "id": "fad2b3cf795b",
+        "kind": {
+          "detail": "axum",
+          "signal": "framework",
+          "type": "stack",
+          "value": "Axum"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "Cargo.toml",
+          "line_end": 7,
+          "line_start": 7
+        }
+      },
+      {
+        "id": "f5325f1ebfe9",
+        "kind": {
+          "detail": "sqlx",
+          "signal": "orm",
+          "type": "stack",
+          "value": "SQLx"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "Cargo.toml",
+          "line_end": 9,
+          "line_start": 9
+        }
+      },
+      {
+        "id": "f9f3229d2abc",
+        "kind": {
+          "detail": "sqlx/postgres",
+          "signal": "datastore",
+          "type": "stack",
+          "value": "PostgreSQL"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "Cargo.toml",
+          "line_end": 9,
+          "line_start": 9
+        }
+      },
+      {
+        "id": "f8b70f998ce1",
+        "kind": {
+          "detail": "redis",
+          "signal": "cache",
+          "type": "stack",
+          "value": "Redis"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "Cargo.toml",
+          "line_end": 10,
+          "line_start": 10
+        }
+      },
+      {
+        "id": "f820482a7da9",
+        "kind": {
+          "detail": "async-nats",
+          "signal": "queue",
+          "type": "stack",
+          "value": "NATS"
+        },
+        "scope": "dir:",
+        "span": {
+          "file": "Cargo.toml",
+          "line_end": 11,
+          "line_start": 11
+        }
+      }
+    ]
+  },
+  "profile": {
+    "assumptions": [],
+    "components": [
+      {
+        "evidence": [
+          "f820482a7da9"
+        ],
+        "id": "nats",
+        "kind": "queue",
+        "name": "NATS",
+        "tech": "NATS"
+      },
+      {
+        "evidence": [
+          "f9f3229d2abc"
+        ],
+        "id": "postgresql",
+        "kind": "database",
+        "name": "PostgreSQL",
+        "tech": "PostgreSQL"
+      },
+      {
+        "evidence": [
+          "f8b70f998ce1"
+        ],
+        "id": "redis",
+        "kind": "cache",
+        "name": "Redis",
+        "tech": "Redis"
+      }
+    ],
+    "links": [
+      {
+        "evidence": [
+          "f820482a7da9"
+        ],
+        "from": "inventory",
+        "to": "nats",
+        "via": [
+          "package"
+        ]
+      },
+      {
+        "evidence": [
+          "f9f3229d2abc"
+        ],
+        "from": "inventory",
+        "to": "postgresql",
+        "via": [
+          "package"
+        ]
+      },
+      {
+        "evidence": [
+          "f8b70f998ce1"
+        ],
+        "from": "inventory",
+        "to": "redis",
+        "via": [
+          "package"
+        ]
+      }
+    ],
+    "questions": [],
+    "signals": [
+      {
+        "confidence": 0.9,
+        "evidence": [
+          {
+            "file": "Cargo.toml",
+            "line_end": 1,
+            "line_start": 1
+          }
+        ],
+        "kind": "language",
+        "scope": "dir:",
+        "value": "Rust"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "app",
+        "evidence": [
+          {
+            "file": "Cargo.toml",
+            "line_end": 2,
+            "line_start": 2
+          }
+        ],
+        "kind": "unit",
+        "scope": "dir:",
+        "value": "inventory"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "axum",
+        "evidence": [
+          {
+            "file": "Cargo.toml",
+            "line_end": 7,
+            "line_start": 7
+          }
+        ],
+        "kind": "framework",
+        "scope": "dir:",
+        "value": "Axum"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "sqlx",
+        "evidence": [
+          {
+            "file": "Cargo.toml",
+            "line_end": 9,
+            "line_start": 9
+          }
+        ],
+        "kind": "orm",
+        "scope": "dir:",
+        "value": "SQLx"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "sqlx/postgres",
+        "evidence": [
+          {
+            "file": "Cargo.toml",
+            "line_end": 9,
+            "line_start": 9
+          }
+        ],
+        "kind": "datastore",
+        "scope": "dir:",
+        "value": "PostgreSQL"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "redis",
+        "evidence": [
+          {
+            "file": "Cargo.toml",
+            "line_end": 10,
+            "line_start": 10
+          }
+        ],
+        "kind": "cache",
+        "scope": "dir:",
+        "value": "Redis"
+      },
+      {
+        "confidence": 0.9,
+        "detail": "async-nats",
+        "evidence": [
+          {
+            "file": "Cargo.toml",
+            "line_end": 11,
+            "line_start": 11
+          }
+        ],
+        "kind": "queue",
+        "scope": "dir:",
+        "value": "NATS"
+      }
+    ],
+    "units": [
+      {
+        "evidence": [
+          "f95e2fd13e42",
+          "fad2b3cf795b"
+        ],
+        "frameworks": [
+          "Axum",
+          "SQLx"
+        ],
+        "id": "inventory",
+        "kind": "service",
+        "languages": [
+          "Rust"
+        ],
+        "name": "inventory",
+        "path": ""
+      }
+    ]
+  },
+  "repo": {
+    "files": 2,
+    "languages": {
+      "Rust": 1
+    },
+    "name": "rust-axum",
+    "unit_roots": [
+      {
+        "manifests": [
+          "Cargo.toml"
+        ],
+        "path": ""
+      }
+    ]
+  }
+}

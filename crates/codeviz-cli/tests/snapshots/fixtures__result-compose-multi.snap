@@ -1,0 +1,33 @@
+---
+source: crates/codeviz-cli/tests/fixtures.rs
+expression: result
+---
+{
+  "answered": [
+    {
+      "answer": "Third-party API",
+      "id": "what-is-geocoder",
+      "source": "default",
+      "text": "What is `Geocoder` (found via GEOCODER_API_KEY at .env.example:4)?"
+    },
+    {
+      "answer": "Third-party API",
+      "id": "what-is-partner",
+      "source": "default",
+      "text": "What is `Partner` (found via PARTNER_URL at .env.example:5)?"
+    }
+  ],
+  "assumptions": [
+    "Left out dev/ops helper containers: adminer.",
+    "What is `Geocoder` (found via GEOCODER_API_KEY at .env.example:4)? Assumed: Third-party API. [what-is-geocoder]",
+    "What is `Partner` (found via PARTNER_URL at .env.example:5)? Assumed: Third-party API. [what-is-partner]"
+  ],
+  "edges": 11,
+  "inferred_edges": 0,
+  "nodes": 12,
+  "output": "<out>",
+  "run_id": "5b8cd21414bd5e8b",
+  "status": "done",
+  "synthesis": "facts-only",
+  "title": "compose-multi — system"
+}
