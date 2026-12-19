@@ -1,6 +1,5 @@
 ---
 source: crates/codeviz-cli/tests/fixtures.rs
-assertion_line: 156
 expression: xml
 ---
 <mxfile host="codeviz" version="1">
@@ -9,37 +8,37 @@ expression: xml
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
-        <object id="grp-compose" label="ts-fullstack (docker-compose)" codeviz_id="grp-compose" codeviz_kind="group">
+        <object id="grp-compose" label="ts-fullstack (docker-compose)" codeviz_id="grp-compose" codeviz_kind="group" codeviz_auto_pos="176,40" codeviz_auto_size="792,152">
           <mxCell style="swimlane;startSize=24;rounded=1;html=1;fillColor=none;strokeColor=#666666;fontStyle=1;" vertex="1" parent="1">
             <mxGeometry x="176" y="40" width="792" height="152" as="geometry"/>
           </mxCell>
         </object>
-        <object id="actor-user" label="User" codeviz_id="actor-user" codeviz_kind="actor" codeviz_auto_pos="40,88" evidence="">
+        <object id="actor-user" label="User" codeviz_id="actor-user" codeviz_kind="actor" codeviz_auto_pos="40,88" codeviz_auto_size="40,64" evidence="">
           <mxCell style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" vertex="1" parent="1">
             <mxGeometry x="40" y="88" width="40" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="db-db" label="db&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;PostgreSQL 16&lt;/span&gt;" tooltip="PostgreSQL 16 · docker-compose.yml:19" codeviz_id="db-db" codeviz_kind="database" codeviz_auto_pos="648,48" evidence="docker-compose.yml:19">
+        <object id="db-db" label="db&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;PostgreSQL 16&lt;/span&gt;" tooltip="PostgreSQL 16 · docker-compose.yml:19" codeviz_id="db-db" codeviz_kind="database" codeviz_auto_pos="648,48" codeviz_auto_size="120,80" evidence="docker-compose.yml:19">
           <mxCell style="shape=cylinder3;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="grp-compose">
             <mxGeometry x="648" y="48" width="120" height="80" as="geometry"/>
           </mxCell>
         </object>
-        <object id="ext-stripe" label="Stripe" tooltip="api/package.json:11" codeviz_id="ext-stripe" codeviz_kind="external_api" codeviz_auto_pos="1064,72" evidence="api/package.json:11, api/src/routes/orders.ts:7">
+        <object id="ext-stripe" label="Stripe" tooltip="api/package.json:11" codeviz_id="ext-stripe" codeviz_kind="external_api" codeviz_auto_pos="1064,72" codeviz_auto_size="160,88" evidence="api/package.json:11, api/src/routes/orders.ts:7">
           <mxCell style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" vertex="1" parent="1">
             <mxGeometry x="1064" y="72" width="160" height="88" as="geometry"/>
           </mxCell>
         </object>
-        <object id="queue-kafka" label="kafka&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Kafka 3.7&lt;/span&gt;" tooltip="Kafka 3.7 · docker-compose.yml:22" codeviz_id="queue-kafka" codeviz_kind="queue" codeviz_auto_pos="440,56" evidence="docker-compose.yml:22, api/package.json:10, api/src/routes/orders.ts:13">
+        <object id="queue-kafka" label="kafka&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Kafka 3.7&lt;/span&gt;" tooltip="Kafka 3.7 · docker-compose.yml:22" codeviz_id="queue-kafka" codeviz_kind="queue" codeviz_auto_pos="440,56" codeviz_auto_size="160,64" evidence="docker-compose.yml:22, api/package.json:10, api/src/routes/orders.ts:13">
           <mxCell style="shape=cylinder3;direction=south;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="grp-compose">
             <mxGeometry x="440" y="56" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="svc-api" label="api&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Express · Prisma&lt;/span&gt;" tooltip="Express · Prisma · api/ · api/package.json:2 · 6 routes · auth: JWT" codeviz_id="svc-api" codeviz_kind="service" codeviz_auto_pos="232,56" evidence="api/package.json:2, docker-compose.yml:10, api/package.json:8, docker-compose.yml:13">
+        <object id="svc-api" label="api&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Express · Prisma&lt;/span&gt;" tooltip="Express · Prisma · api/ · api/package.json:2 · 6 routes · auth: JWT" codeviz_id="svc-api" codeviz_kind="service" codeviz_auto_pos="232,56" codeviz_auto_size="160,64" evidence="api/package.json:2, docker-compose.yml:10, api/package.json:8, docker-compose.yml:13">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="grp-compose">
             <mxGeometry x="232" y="56" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="web-web" label="web&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Next.js · React&lt;/span&gt;" tooltip="Next.js · React · web/ · docker-compose.yml:2 · 4 pages" codeviz_id="web-web" codeviz_kind="frontend" codeviz_auto_pos="24,56" evidence="docker-compose.yml:2, web/package.json:2, docker-compose.yml:5, web/package.json:7, web/package.json:8">
+        <object id="web-web" label="web&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Next.js · React&lt;/span&gt;" tooltip="Next.js · React · web/ · docker-compose.yml:2 · 4 pages" codeviz_id="web-web" codeviz_kind="frontend" codeviz_auto_pos="24,56" codeviz_auto_size="160,64" evidence="docker-compose.yml:2, web/package.json:2, docker-compose.yml:5, web/package.json:7, web/package.json:8">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="grp-compose">
             <mxGeometry x="24" y="56" width="160" height="64" as="geometry"/>
           </mxCell>

@@ -352,7 +352,7 @@ Newest phase last.
    pipeline call on a blocking thread and builds and drops the stages there, since the model
    client owns a runtime. `codeviz mcp` writes only JSON-RPC to stdout; one test spawns the
    real binary and checks every line.
-8. **Deferred: the SVG preview resource link** (it needs `--format svg`, phase 6).
+8. **Deferred: the SVG preview resource link** (it needs `--format svg`, phase 6). Done in phase 6, item 6.
 9. **Go: Gin, Echo, Chi, Fiber, net/http and gRPC.**
    - Gin, Echo and Fiber route groups (`api := r.Group("/api")`) are prefixes, nested groups
      included. Chi `Route("/api", func(r) {...})` is a scoped prefix and `Mount` is a mount.
@@ -439,3 +439,68 @@ Newest phase last.
     calls: a bare host with no dot that matches no unit names no known service or vendor. In
     `go-echo` the dial to `inventory:50051` is dropped for that reason (the inventory service
     is another repo, `go-grpc`); in a repo that has an `inventory` unit it becomes a link.
+
+## Phase 6
+
+1. **Stable re-runs: what is kept.** Before writing, the output file is read back.
+   - A box (node or container) whose drawn position or size differs from the
+     `codeviz_auto_pos`/`codeviz_auto_size` written last time was moved by the user and keeps its
+     geometry, if it is still in the same container. `codeviz_auto_size` is new: SPEC only names
+     `codeviz_auto_pos`, but without it a resize would be lost. Containers now carry both too.
+   - Boxes the user did not touch take their place in the fresh layout (SPEC's rule), so an
+     unchanged repo gives byte-identical output. Moving a box back exactly to codeviz's place
+     hands it back to the layout.
+   - The attributes always record codeviz's own placement, never the kept one, so a moved box
+     stays kept on every later run.
+   - "Placed next to its nearest existing neighbour": a new box with an edge to a moved box in the
+     same container goes to its right. Then boxes that overlap a kept one move down, in diagram
+     order, and containers grow to hold their boxes. With nothing moved, none of this runs.
+     The box placed beside a moved one records its fresh-layout place in `codeviz_auto_pos`, so
+     on the next run it counts as moved and stays put; it does not jump back once its neighbour
+     is no longer new.
+   - An edge whose ends did not change keeps its `<mxGeometry>`, so waypoints survive.
+   - Cells the user added (anything whose `id` is not its `codeviz_id`, including a copy of a
+     codeviz box) and pages the user added are copied through as written. Labels and styles of
+     codeviz's own cells are regenerated; `[names]` in `codeviz.toml` is the way to rename.
+   - The legend page is regenerated.
+2. **Removed since last run.** Cells no longer drawn move to a layer with that name,
+   `visible="0"`, placed where they were on the page. The layer is written only when it has
+   something, and its cells carry over to later runs until their id comes back. Removed edges
+   whose ends are gone are dropped, so the file always passes the reference check. The legend
+   says how many boxes are on the layer.
+3. **Reading files draw.io saved.** Attribute order, extra attributes, `UserObject`, missing zero
+   coordinates, fractional positions (rounded) and compressed pages (base64 + deflate + URL
+   encoding; `base64` and `flate2` were added to `codeviz-drawio`) are handled. A file that
+   cannot be read as a diagram is copied to `<file>.bak` and replaced, with a warning.
+4. **Where it lives.** The reader is `codeviz-drawio::previous` (behind `Renderer::read_previous`),
+   the merge is `codeviz-layout::stable` (behind `Layouter::stabilize`), and `pipeline::finish`
+   calls both. So the CLI, `codeviz answer`, the MCP tools and `codeviz_render` all get it. Both
+   trait methods have defaults that keep nothing.
+5. **`--format drawio,svg,png`** runs `drawio -x -f <fmt> -o <out>.<fmt> <in>.drawio` once per
+   image format, after the `.drawio` is written, with output captured (never on stdout). A
+   missing app or a failed export is a warning and exit 0. The exported paths are in the result
+   as `exports`. `CODEVIZ_DRAWIO` points at the binary (also used by the tests, with a stand-in
+   script). The finder moved from the CLI to `codeviz-mcp::export` so the server can use it.
+   `codeviz answer` takes `--format` too. Each export is stopped after 120 seconds and reported
+   as a failed export, so a hung draw.io (no display, a modal dialog) cannot hang the run.
+6. **MCP SVG preview.** When the draw.io app is found, tool results that draw a diagram add a
+   `resource_link` (`image/svg+xml`, a `file://` URI) to an SVG written under the cache
+   directory (`.codeviz/preview/`), not next to the diagram, so agents do not add files the user
+   did not ask for. The path is also in the result as `preview`.
+7. **`--json`, `--non-interactive`, the insta snapshot suite and the XML round-trip check** were
+   built in earlier phases; this phase adds the re-run tests (`tests/rerun.rs`) and the export
+   tests (`tests/export.rs`). Every snapshot changed only by the new `codeviz_auto_*` attributes.
+8. **Docs and wrappers.** `README.md` (install from source; Claude Code, Codex and generic MCP
+   config; host mode; re-run rules; config; coverage), `.claude/commands/system-diagram.md` and
+   `workflow-diagram.md`, and `AGENTS.md`, which holds the snippet for Codex users to copy into
+   their own repo's `AGENTS.md`. The slash commands fall back to the CLI when the MCP server is
+   not installed.
+9. **Releases: `dist-workspace.toml` (cargo-dist 0.34.0)**, generated by `dist init`: macOS
+   arm64/x64, Linux x64/arm64/musl and Windows x64, shell and PowerShell installers and a
+   Homebrew formula, built with a `dist` profile (release, thin LTO). Not done, because they need
+   things only the owner can supply: the `repository` URL (there is no git remote), the
+   Homebrew tap, and so `.github/workflows/release.yml`, which `dist generate` writes once the
+   URL is set. `dist generate` and `dist plan --tag v0.1.0` were run on a scratch copy with a
+   placeholder URL and listed all six archives and the three installers. The npm wrapper is one
+   installer away (`installers = [..., "npm"]`) but needs an npm package name and token.
+

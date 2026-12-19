@@ -1,0 +1,27 @@
+[workspace]
+members = ["cargo:."]
+
+# Config for 'dist'
+[dist]
+# The preferred dist version to use in CI (Cargo.toml SemVer syntax)
+cargo-dist-version = "0.34.0"
+# CI backends to support
+ci = "github"
+# The installers to generate for each app
+installers = ["shell", "powershell", "homebrew"]
+# Target platforms to build apps for (Rust target-triple syntax)
+targets = ["aarch64-apple-darwin", "aarch64-unknown-linux-gnu", "x86_64-apple-darwin", "x86_64-unknown-linux-gnu", "x86_64-unknown-linux-musl", "x86_64-pc-windows-msvc"]
+# Path that installers should place binaries in
+install-path = "CARGO_HOME"
+# Where to host releases
+hosting = "github"
+# Whether to install an updater program
+install-updater = false
+
+# Before the first release (codeviz has no git remote yet, so these are left out):
+# 1. Add `repository = "https://github.com/<owner>/codeviz"` to crates/codeviz-cli/Cargo.toml.
+# 2. To publish the Homebrew formula, uncomment and set the tap repository:
+# tap = "<owner>/homebrew-tap"
+# publish-jobs = ["homebrew"]
+# 3. Run `dist generate` to write .github/workflows/release.yml, commit it,
+#    then push a `v*` tag to build and publish a release.

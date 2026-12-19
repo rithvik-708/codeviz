@@ -8,17 +8,17 @@ expression: xml
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
-        <object id="db-mongodb" label="MongoDB" tooltip="package.json:9" codeviz_id="db-mongodb" codeviz_kind="database" codeviz_auto_pos="552,40" evidence="package.json:9">
+        <object id="db-mongodb" label="MongoDB" tooltip="package.json:9" codeviz_id="db-mongodb" codeviz_kind="database" codeviz_auto_pos="552,40" codeviz_auto_size="120,80" evidence="package.json:9">
           <mxCell style="shape=cylinder3;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
             <mxGeometry x="552" y="40" width="120" height="80" as="geometry"/>
           </mxCell>
         </object>
-        <object id="queue-kafka" label="Kafka" tooltip="package.json:8" codeviz_id="queue-kafka" codeviz_kind="queue" codeviz_auto_pos="296,48" evidence="package.json:8, consumer.js:6, routes/events.js:15">
+        <object id="queue-kafka" label="Kafka" tooltip="package.json:8" codeviz_id="queue-kafka" codeviz_kind="queue" codeviz_auto_pos="296,48" codeviz_auto_size="160,64" evidence="package.json:8, consumer.js:6, routes/events.js:15">
           <mxCell style="shape=cylinder3;direction=south;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
             <mxGeometry x="296" y="48" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="svc-events-api" label="events-api&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Express · Mongoose&lt;/span&gt;" tooltip="Express · Mongoose · ./ · Dockerfile:1 · 3 routes" codeviz_id="svc-events-api" codeviz_kind="service" codeviz_auto_pos="40,48" evidence="Dockerfile:1, package.json:2, Dockerfile:4, package.json:7">
+        <object id="svc-events-api" label="events-api&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Express · Mongoose&lt;/span&gt;" tooltip="Express · Mongoose · ./ · Dockerfile:1 · 3 routes" codeviz_id="svc-events-api" codeviz_kind="service" codeviz_auto_pos="40,48" codeviz_auto_size="160,64" evidence="Dockerfile:1, package.json:2, Dockerfile:4, package.json:7">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
             <mxGeometry x="40" y="48" width="160" height="64" as="geometry"/>
           </mxCell>

@@ -2,10 +2,12 @@
 //! structural checker for the files it writes.
 
 pub mod check;
+pub mod previous;
 pub mod styles;
 pub mod writer;
 
 use codeviz_core::error::StageError;
+use codeviz_core::layout::Previous;
 use codeviz_core::pipeline::{RenderInput, Renderer};
 use thiserror::Error;
 
@@ -52,16 +54,14 @@ impl Renderer for DrawioRenderer {
     }
 
     fn render(&self, input: &RenderInput<'_>) -> Result<String, StageError> {
-        let xml = writer::render(
-            input.diagram,
-            input.layout,
-            input.facts,
-            input.answered,
-            &self.styles,
-        )?;
+        let xml = writer::render(input, &self.styles)?;
         // Never write a file draw.io would reject.
         check(&xml)?;
         Ok(xml)
+    }
+
+    fn read_previous(&self, text: &str) -> Result<Previous, StageError> {
+        Ok(previous::read_previous(text)?)
     }
 }
 
@@ -173,11 +173,14 @@ mod tests {
     fn renders_valid_round_trippable_xml() {
         let (d, l, f) = sample();
         let r = DrawioRenderer::builtin().unwrap();
+        let prev = Previous::default();
         let input = RenderInput {
             diagram: &d,
             layout: &l,
+            placed: &l,
             facts: &f,
             answered: &[],
+            previous: &prev,
         };
         let xml = r.render(&input).unwrap();
         let pages = check(&xml).unwrap();
@@ -206,8 +209,10 @@ mod tests {
             .render(&RenderInput {
                 diagram: &d,
                 layout: &l,
+                placed: &l,
                 facts: &f,
                 answered: &[],
+                previous: &Previous::default(),
             })
             .unwrap_err();
         assert!(err.to_string().contains("db"));

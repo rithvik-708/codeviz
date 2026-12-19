@@ -8,17 +8,17 @@ expression: xml
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
-        <object id="actor-user" label="User" codeviz_id="actor-user" codeviz_kind="actor" codeviz_auto_pos="40,48" evidence="">
+        <object id="actor-user" label="User" codeviz_id="actor-user" codeviz_kind="actor" codeviz_auto_pos="40,48" codeviz_auto_size="40,64" evidence="">
           <mxCell style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" vertex="1" parent="1">
             <mxGeometry x="40" y="48" width="40" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="db-database" label="Database&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Prisma&lt;/span&gt;" tooltip="Prisma · app/api/orders/route.ts:5" codeviz_id="db-database" codeviz_kind="database" codeviz_auto_pos="432,40" evidence="app/api/orders/route.ts:5">
+        <object id="db-database" label="Database&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Prisma&lt;/span&gt;" tooltip="Prisma · app/api/orders/route.ts:5" codeviz_id="db-database" codeviz_kind="database" codeviz_auto_pos="432,40" codeviz_auto_size="120,80" evidence="app/api/orders/route.ts:5">
           <mxCell style="shape=cylinder3;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
             <mxGeometry x="432" y="40" width="120" height="80" as="geometry"/>
           </mxCell>
         </object>
-        <object id="web-storefront" label="storefront&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Next.js · React&lt;/span&gt;" tooltip="Next.js · React · ./ · package.json:2 · 5 routes · 2 pages · auth: NextAuth" codeviz_id="web-storefront" codeviz_kind="frontend" codeviz_auto_pos="176,48" evidence="package.json:2, package.json:7, package.json:9">
+        <object id="web-storefront" label="storefront&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Next.js · React&lt;/span&gt;" tooltip="Next.js · React · ./ · package.json:2 · 5 routes · 2 pages · auth: NextAuth" codeviz_id="web-storefront" codeviz_kind="frontend" codeviz_auto_pos="176,48" codeviz_auto_size="160,64" evidence="package.json:2, package.json:7, package.json:9">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
             <mxGeometry x="176" y="48" width="160" height="64" as="geometry"/>
           </mxCell>

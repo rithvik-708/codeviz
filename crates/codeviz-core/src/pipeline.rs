@@ -16,7 +16,7 @@ use crate::error::{CoreError, StageError};
 use crate::facts::Facts;
 use crate::fallback::{self, FallbackOptions};
 use crate::ir::{AnswerSource, AnswerValue, Answered, Diagram, DiagramKind, Question};
-use crate::layout::{Layout, Layouter};
+use crate::layout::{Layout, Layouter, Previous};
 use crate::repo::RepoIndex;
 use crate::stack::StackProfile;
 use crate::synth::{self, FlowContext, SynthContext, Synthesizer};
@@ -51,14 +51,23 @@ impl FactExtractor for NoExtractor {
 pub struct RenderInput<'a> {
     pub diagram: &'a Diagram,
     pub layout: &'a Layout,
+    /// Where codeviz itself placed each box; equal to `layout` unless the
+    /// user moved some.
+    pub placed: &'a Layout,
     pub facts: &'a Facts,
     pub answered: &'a [Answered],
+    /// The file being replaced, as read by [`Renderer::read_previous`].
+    pub previous: &'a Previous,
 }
 
 pub trait Renderer: Send + Sync {
     /// File extension of the output, without the dot.
     fn extension(&self) -> &str;
     fn render(&self, input: &RenderInput<'_>) -> Result<String, StageError>;
+    /// Read the file a re-run replaces. The default keeps nothing.
+    fn read_previous(&self, _text: &str) -> Result<Previous, StageError> {
+        Ok(Previous::default())
+    }
 }
 
 /// The concrete stage implementations used by a run.
@@ -155,6 +164,12 @@ pub struct RunResult {
     /// Workflow: every candidate flow, best first.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub flows: Vec<workflow::FlowSummary>,
+    /// Images exported with `--format` (svg, png), next to the output.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub exports: Vec<String>,
+    /// An SVG preview for agents (MCP), in the cache directory.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub preview: Option<String>,
 }
 
 fn is_false(b: &bool) -> bool {
@@ -752,18 +767,25 @@ pub(crate) fn finish(
             .map(|i| i.message.clone()),
     );
 
-    let layout = stages.layouter.layout(&diagram)?;
+    let auto = stages.layouter.layout(&diagram)?;
+    let (previous, backup) = read_previous(stages, &out, &mut warnings)?;
+    let stable = stages.layouter.stabilize(&diagram, auto, &previous);
     let text = stages.renderer.render(&RenderInput {
         diagram: &diagram,
-        layout: &layout,
+        layout: &stable.layout,
+        placed: &stable.placed,
         facts: &analysis.facts,
         answered: &answered,
+        previous: &previous,
     })?;
 
     if let Some(parent) = out.parent()
         && !parent.as_os_str().is_empty()
     {
         std::fs::create_dir_all(parent).map_err(|e| CoreError::io(parent, e))?;
+    }
+    if let Some(bak) = backup {
+        std::fs::copy(&out, &bak).map_err(|e| CoreError::io(&bak, e))?;
     }
     std::fs::write(&out, text).map_err(|e| CoreError::io(&out, e))?;
     // Saved only once the diagram is written, so a failed run saves nothing.
@@ -790,7 +812,46 @@ pub(crate) fn finish(
         warnings,
         flow,
         flows,
+        exports: vec![],
+        preview: None,
     })
+}
+
+/// The file a re-run replaces, if there is one. A file that cannot be read
+/// as a diagram is copied to `<file>.bak` before it is replaced.
+fn read_previous(
+    stages: &Stages<'_>,
+    out: &Path,
+    warnings: &mut Vec<String>,
+) -> Result<(Previous, Option<PathBuf>), CoreError> {
+    let text = match std::fs::read(out) {
+        Ok(bytes) => String::from_utf8(bytes).ok(),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+            return Ok((Previous::default(), None));
+        }
+        Err(e) => return Err(CoreError::io(out, e)),
+    };
+    let read = text
+        .as_deref()
+        .map(|t| stages.renderer.read_previous(t).map_err(|e| e.to_string()))
+        .unwrap_or_else(|| Err("not UTF-8 text".into()));
+    match read {
+        Ok(mut p) => {
+            warnings.append(&mut p.warnings);
+            Ok((p, None))
+        }
+        Err(why) => {
+            let mut bak = out.as_os_str().to_owned();
+            bak.push(".bak");
+            let bak = PathBuf::from(bak);
+            warnings.push(format!(
+                "{} could not be read as a diagram ({why}); it was copied to {} and replaced.",
+                out.display(),
+                bak.display()
+            ));
+            Ok((Previous::default(), Some(bak)))
+        }
+    }
 }
 
 /// How many of `questions` had no saved answer (and so were up for asking).
@@ -924,5 +985,7 @@ fn pause(
         warnings,
         flow: None,
         flows,
+        exports: vec![],
+        preview: None,
     })
 }

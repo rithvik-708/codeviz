@@ -32,6 +32,95 @@ pub struct Layout {
 pub trait Layouter: Send + Sync {
     fn name(&self) -> &str;
     fn layout(&self, diagram: &Diagram) -> Result<Layout, StageError>;
+
+    /// Merge a fresh layout with the file being replaced, so a re-run keeps
+    /// what the user moved. The default keeps nothing.
+    fn stabilize(&self, _diagram: &Diagram, auto: Layout, _previous: &Previous) -> Stable {
+        Stable {
+            placed: auto.clone(),
+            layout: auto,
+        }
+    }
+}
+
+/// A layout merged with the previous file.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Stable {
+    /// Where each box is drawn.
+    pub layout: Layout,
+    /// Where codeviz itself would put each box (written as `codeviz_auto_pos`
+    /// and `codeviz_auto_size`). A box the user moved keeps its drawn place,
+    /// and differs from this, so the next run keeps it too.
+    pub placed: Layout,
+}
+
+/// The id of the hidden layer that holds cells removed since an earlier run.
+pub const REMOVED_LAYER: &str = "codeviz-removed";
+
+/// What a re-run keeps from the `.drawio` file it replaces. Raw XML stays
+/// opaque here; the renderer that read it writes it back.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Previous {
+    /// Cells codeviz drew on the diagram page (`id` equal to `codeviz_id`).
+    pub cells: BTreeMap<String, PrevCell>,
+    /// Cells already in the removed layer, in file order.
+    pub removed: Vec<RawCell>,
+    /// Cells the user added to the diagram page, in file order.
+    pub user_cells: Vec<RawCell>,
+    /// Pages the user added, raw.
+    pub user_pages: Vec<String>,
+    /// Problems reading the file.
+    pub warnings: Vec<String>,
+}
+
+impl Previous {
+    pub fn is_empty(&self) -> bool {
+        self.cells.is_empty()
+            && self.removed.is_empty()
+            && self.user_cells.is_empty()
+            && self.user_pages.is_empty()
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PrevCell {
+    pub edge: bool,
+    /// `codeviz_kind="group"`.
+    pub group: bool,
+    pub parent: String,
+    /// The drawn geometry (vertices).
+    pub rect: Option<Rect>,
+    /// Where codeviz put it last time (`codeviz_auto_pos`, `codeviz_auto_size`).
+    pub auto_pos: Option<(i32, i32)>,
+    pub auto_size: Option<(i32, i32)>,
+    pub source: Option<String>,
+    pub target: Option<String>,
+    /// The cell's `<mxGeometry>` element, raw (edges keep their waypoints).
+    pub geometry: Option<String>,
+    /// The whole element, raw.
+    pub raw: String,
+}
+
+impl PrevCell {
+    /// The user moved or resized it since codeviz drew it.
+    pub fn moved(&self) -> bool {
+        let Some(r) = self.rect else {
+            return false;
+        };
+        let pos = self.auto_pos.is_some_and(|(x, y)| (x, y) != (r.x, r.y));
+        let size = self.auto_size.is_some_and(|(w, h)| (w, h) != (r.w, r.h));
+        pos || size
+    }
+}
+
+/// A cell kept as written: its id, the references it makes, and its XML.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RawCell {
+    pub id: String,
+    pub parent: Option<String>,
+    pub source: Option<String>,
+    pub target: Option<String>,
+    pub raw: String,
 }
 
 /// Round to the nearest multiple of [`GRID`].

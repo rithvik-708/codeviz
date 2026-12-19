@@ -8,42 +8,42 @@ expression: xml
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
-        <object id="grp-compose" label="compose-k8s (docker-compose)" codeviz_id="grp-compose" codeviz_kind="group">
+        <object id="grp-compose" label="compose-k8s (docker-compose)" codeviz_id="grp-compose" codeviz_kind="group" codeviz_auto_pos="40,40" codeviz_auto_size="376,264">
           <mxCell style="swimlane;startSize=24;rounded=1;html=1;fillColor=none;strokeColor=#666666;fontStyle=1;" vertex="1" parent="1">
             <mxGeometry x="40" y="40" width="376" height="264" as="geometry"/>
           </mxCell>
         </object>
-        <object id="cache-redis" label="redis&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Redis 7&lt;/span&gt;" tooltip="Redis 7 · docker-compose.yml:14" codeviz_id="cache-redis" codeviz_kind="cache" codeviz_auto_pos="232,48" evidence="docker-compose.yml:14, k8s/redis.yaml:4, api/requirements.txt:4">
+        <object id="cache-redis" label="redis&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Redis 7&lt;/span&gt;" tooltip="Redis 7 · docker-compose.yml:14" codeviz_id="cache-redis" codeviz_kind="cache" codeviz_auto_pos="232,48" codeviz_auto_size="120,80" evidence="docker-compose.yml:14, k8s/redis.yaml:4, api/requirements.txt:4">
           <mxCell style="shape=cylinder3;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="grp-compose">
             <mxGeometry x="232" y="48" width="120" height="80" as="geometry"/>
           </mxCell>
         </object>
-        <object id="db-postgres" label="postgres&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;PostgreSQL 16&lt;/span&gt;" tooltip="PostgreSQL 16 · docker-compose.yml:12" codeviz_id="db-postgres" codeviz_kind="database" codeviz_auto_pos="232,160" evidence="docker-compose.yml:12, api/requirements.txt:3, infra/main.tf:9">
+        <object id="db-postgres" label="postgres&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;PostgreSQL 16&lt;/span&gt;" tooltip="PostgreSQL 16 · docker-compose.yml:12" codeviz_id="db-postgres" codeviz_kind="database" codeviz_auto_pos="232,160" codeviz_auto_size="120,80" evidence="docker-compose.yml:12, api/requirements.txt:3, infra/main.tf:9">
           <mxCell style="shape=cylinder3;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="grp-compose">
             <mxGeometry x="232" y="160" width="120" height="80" as="geometry"/>
           </mxCell>
         </object>
-        <object id="ext-aws" label="AWS" tooltip="k8s/worker.yaml:12" codeviz_id="ext-aws" codeviz_kind="external_api" codeviz_auto_pos="768,120" evidence="k8s/worker.yaml:12">
+        <object id="ext-aws" label="AWS" tooltip="k8s/worker.yaml:12" codeviz_id="ext-aws" codeviz_kind="external_api" codeviz_auto_pos="768,120" codeviz_auto_size="160,88" evidence="k8s/worker.yaml:12">
           <mxCell style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" vertex="1" parent="1">
             <mxGeometry x="768" y="120" width="160" height="88" as="geometry"/>
           </mxCell>
         </object>
-        <object id="ext-sendgrid" label="SendGrid" tooltip="k8s/worker.yaml:14" codeviz_id="ext-sendgrid" codeviz_kind="external_api" codeviz_auto_pos="768,240" evidence="k8s/worker.yaml:14">
+        <object id="ext-sendgrid" label="SendGrid" tooltip="k8s/worker.yaml:14" codeviz_id="ext-sendgrid" codeviz_kind="external_api" codeviz_auto_pos="768,240" codeviz_auto_size="160,88" evidence="k8s/worker.yaml:14">
           <mxCell style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" vertex="1" parent="1">
             <mxGeometry x="768" y="240" width="160" height="88" as="geometry"/>
           </mxCell>
         </object>
-        <object id="queue-sqs" label="SQS" tooltip="infra/main.tf:16" codeviz_id="queue-sqs" codeviz_kind="queue" codeviz_auto_pos="512,192" evidence="infra/main.tf:16">
+        <object id="queue-sqs" label="SQS" tooltip="infra/main.tf:16" codeviz_id="queue-sqs" codeviz_kind="queue" codeviz_auto_pos="512,192" codeviz_auto_size="160,64" evidence="infra/main.tf:16">
           <mxCell style="shape=cylinder3;direction=south;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
             <mxGeometry x="512" y="192" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="svc-api" label="api&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;FastAPI&lt;/span&gt;" tooltip="FastAPI · api/ · api/Dockerfile:1 · 1 route" codeviz_id="svc-api" codeviz_kind="service" codeviz_auto_pos="24,112" evidence="api/Dockerfile:1, api/requirements.txt:1, docker-compose.yml:2, k8s/api.yaml:15, k8s/api.yaml:28, docker-compose.yml:5, k8s/api.yaml:30">
+        <object id="svc-api" label="api&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;FastAPI&lt;/span&gt;" tooltip="FastAPI · api/ · api/Dockerfile:1 · 1 route" codeviz_id="svc-api" codeviz_kind="service" codeviz_auto_pos="24,112" codeviz_auto_size="160,64" evidence="api/Dockerfile:1, api/requirements.txt:1, docker-compose.yml:2, k8s/api.yaml:15, k8s/api.yaml:28, docker-compose.yml:5, k8s/api.yaml:30">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="grp-compose">
             <mxGeometry x="24" y="112" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="svc-email-worker" label="email-worker&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;ghcr.io/acme/email-worker:0.3.1&lt;/span&gt;" tooltip="ghcr.io/acme/email-worker:0.3.1 · k8s/worker.yaml:4" codeviz_id="svc-email-worker" codeviz_kind="service" codeviz_auto_pos="152,336" evidence="k8s/worker.yaml:4, k8s/worker.yaml:10">
+        <object id="svc-email-worker" label="email-worker&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;ghcr.io/acme/email-worker:0.3.1&lt;/span&gt;" tooltip="ghcr.io/acme/email-worker:0.3.1 · k8s/worker.yaml:4" codeviz_id="svc-email-worker" codeviz_kind="service" codeviz_auto_pos="152,336" codeviz_auto_size="160,64" evidence="k8s/worker.yaml:4, k8s/worker.yaml:10">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
             <mxGeometry x="152" y="336" width="160" height="64" as="geometry"/>
           </mxCell>

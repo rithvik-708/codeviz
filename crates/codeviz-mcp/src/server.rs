@@ -23,9 +23,9 @@ use codeviz_core::pipeline::{RunResult, RunStatus};
 use rmcp::handler::server::tool::{InputResponses, RequestState};
 use rmcp::handler::server::wrapper::Parameters;
 use rmcp::model::{
-    CallToolResponse, CallToolResult, ElicitRequest, ElicitRequestParams, ElicitationAction,
-    ElicitationSchema, ErrorData, Implementation, InputRequest, InputRequests, InputRequiredResult,
-    ProtocolVersion, ServerCapabilities, ServerConfig,
+    CallToolResponse, CallToolResult, ContentBlock, ElicitRequest, ElicitRequestParams,
+    ElicitationAction, ElicitationSchema, ErrorData, Implementation, InputRequest, InputRequests,
+    InputRequiredResult, ProtocolVersion, Resource, ServerCapabilities, ServerConfig,
 };
 use rmcp::service::RequestContext;
 use rmcp::{RoleServer, ServerHandler, ServiceExt, tool, tool_handler, tool_router};
@@ -252,7 +252,10 @@ fn draw(opts: DrawOptions, ask: bool) -> Result<RunResult, AppError> {
         prepared.note = Some(HOST_HINT.into());
     }
     let clarifier = PauseClarifier;
-    prepared.run(ask.then_some(&clarifier as &dyn Clarifier), true)
+    let root = prepared.cfg.root.clone();
+    let mut r = prepared.run(ask.then_some(&clarifier as &dyn Clarifier), true)?;
+    app::preview(&mut r, &root);
+    Ok(r)
 }
 
 fn result_value(r: &RunResult) -> Result<Value, ErrorData> {
@@ -272,7 +275,42 @@ fn result_value(r: &RunResult) -> Result<Value, ErrorData> {
 }
 
 fn done(r: &RunResult) -> Result<CallToolResponse, ErrorData> {
-    Ok(CallToolResult::structured(result_value(r)?).into())
+    let mut res = CallToolResult::structured(result_value(r)?);
+    // An SVG preview, so agents that view images can check the diagram.
+    if let Some(p) = &r.preview {
+        let path = std::path::Path::new(p);
+        let name = path
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        let mut link = Resource::new(file_uri(path), name)
+            .with_title(format!("Preview of {}", r.title))
+            .with_description("SVG export of the diagram's first page.")
+            .with_mime_type("image/svg+xml");
+        if let Ok(m) = std::fs::metadata(path) {
+            link = link.with_size(m.len());
+        }
+        res.content.push(ContentBlock::resource_link(link));
+    }
+    Ok(res.into())
+}
+
+/// `file://` URI of an absolute path, percent-encoding what a URI cannot hold.
+fn file_uri(p: &std::path::Path) -> String {
+    let s = p.to_string_lossy().replace('\\', "/");
+    let mut out = String::from("file://");
+    if !s.starts_with('/') {
+        out.push('/');
+    }
+    for b in s.bytes() {
+        match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'/' | b'-' | b'_' | b'.' | b'~' | b':' => {
+                out.push(b as char)
+            }
+            _ => out.push_str(&format!("%{b:02X}")),
+        }
+    }
+    out
 }
 
 /// The elicitation form for a paused run's questions: one field each.
@@ -660,7 +698,11 @@ impl CodevizServer {
             opts.flow = p.flow;
             let prepared = app::prepare(&opts)?;
             let stages = prepared.stages.stages(None);
-            Ok(host::render(&prepared.cfg, &stages, &p.diagram)?)
+            let mut out = host::render(&prepared.cfg, &stages, &p.diagram)?;
+            if let Rendered::Done(r) = &mut out {
+                app::preview(r, &prepared.cfg.root);
+            }
+            Ok(out)
         })
         .await?;
         match out {

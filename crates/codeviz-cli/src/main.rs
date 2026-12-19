@@ -66,6 +66,9 @@ enum Command {
         /// Do not open the result.
         #[arg(long)]
         no_open: bool,
+        /// Also export images with the draw.io desktop app, e.g. `svg,png`.
+        #[arg(long, value_delimiter = ',', default_value = "drawio")]
+        format: Vec<String>,
     },
     /// Write codeviz.toml with detected defaults.
     Init {
@@ -132,6 +135,9 @@ struct DrawArgs {
     /// Do not read or write the fact and response caches.
     #[arg(long)]
     no_cache: bool,
+    /// Also export images with the draw.io desktop app, e.g. `drawio,svg,png`.
+    #[arg(long, value_delimiter = ',', default_value = "drawio")]
+    format: Vec<String>,
 }
 
 #[derive(Args)]
@@ -206,7 +212,8 @@ fn main() -> Result<()> {
             answers,
             json,
             no_open,
-        } => answer(&run_id, &path, answers.as_deref(), json, no_open),
+            format,
+        } => answer(&run_id, &path, answers.as_deref(), json, no_open, format),
         Command::Init { path, force } => init(&path, force),
         Command::Mcp => {
             let rt = tokio::runtime::Builder::new_multi_thread()
@@ -238,6 +245,7 @@ fn interactive(non_interactive: bool) -> bool {
 }
 
 fn draw(args: DrawArgs, target: Target) -> Result<()> {
+    let formats = codeviz_mcp::export::parse_formats(&args.format).map_err(anyhow::Error::msg)?;
     let mut answers = std::collections::BTreeMap::new();
     if let Some(file) = &args.answers {
         // Answers from a file apply to this run only; they are not saved.
@@ -271,10 +279,11 @@ fn draw(args: DrawArgs, target: Target) -> Result<()> {
         eprintln!("{n}");
     }
     let clarifier = prompt::TerminalClarifier;
-    let result = prepared.run(
+    let mut result = prepared.run(
         (!non_interactive).then_some(&clarifier as &dyn Clarifier),
         false,
     )?;
+    app::export_result(&mut result, &formats);
     let root = prepared.cfg.root.clone();
     drop(prepared);
 
@@ -303,6 +312,7 @@ fn answer(
     answers: Option<&Path>,
     json: bool,
     no_open: bool,
+    format: Vec<String>,
 ) -> Result<()> {
     let root = repo_root(path)?;
     let rec = app::load_record(&root, run_id)?;
@@ -338,6 +348,7 @@ fn answer(
         no_open,
         json,
         no_cache: false,
+        format,
     };
     let target = Target {
         kind: o.kind,
@@ -401,6 +412,9 @@ fn print_result(r: &RunResult, resume: Option<&str>) {
         "Wrote {out}: {} nodes, {} edges ({} inferred), {synthesis}.",
         r.nodes, r.edges, r.inferred_edges
     );
+    for e in &r.exports {
+        println!("Exported {}.", display_path(Path::new(e)));
+    }
     if let Some(flow) = &r.flow {
         let others: Vec<&str> = r
             .flows

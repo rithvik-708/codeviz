@@ -8,17 +8,17 @@ expression: xml
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
-        <object id="db-postgresql" label="PostgreSQL" tooltip="Cargo.toml:9" codeviz_id="db-postgresql" codeviz_kind="database" codeviz_auto_pos="296,48" evidence="Cargo.toml:9">
+        <object id="db-postgresql" label="PostgreSQL" tooltip="Cargo.toml:9" codeviz_id="db-postgresql" codeviz_kind="database" codeviz_auto_pos="296,48" codeviz_auto_size="120,80" evidence="Cargo.toml:9">
           <mxCell style="shape=cylinder3;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
             <mxGeometry x="296" y="48" width="120" height="80" as="geometry"/>
           </mxCell>
         </object>
-        <object id="ext-api-taxes-example-com" label="api.taxes.example.com" tooltip="src/main.rs:18" codeviz_id="ext-api-taxes-example-com" codeviz_kind="external_api" codeviz_auto_pos="512,40" evidence="src/main.rs:18">
+        <object id="ext-api-taxes-example-com" label="api.taxes.example.com" tooltip="src/main.rs:18" codeviz_id="ext-api-taxes-example-com" codeviz_kind="external_api" codeviz_auto_pos="512,40" codeviz_auto_size="160,88" evidence="src/main.rs:18">
           <mxCell style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" vertex="1" parent="1">
             <mxGeometry x="512" y="40" width="160" height="88" as="geometry"/>
           </mxCell>
         </object>
-        <object id="svc-billing" label="billing&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Actix Web · SQLx&lt;/span&gt;" tooltip="Actix Web · SQLx · ./ · Cargo.toml:2 · 3 routes" codeviz_id="svc-billing" codeviz_kind="service" codeviz_auto_pos="40,56" evidence="Cargo.toml:2, Cargo.toml:7">
+        <object id="svc-billing" label="billing&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Actix Web · SQLx&lt;/span&gt;" tooltip="Actix Web · SQLx · ./ · Cargo.toml:2 · 3 routes" codeviz_id="svc-billing" codeviz_kind="service" codeviz_auto_pos="40,56" codeviz_auto_size="160,64" evidence="Cargo.toml:2, Cargo.toml:7">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
             <mxGeometry x="40" y="56" width="160" height="64" as="geometry"/>
           </mxCell>

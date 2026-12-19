@@ -4,30 +4,7 @@
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-/// What the opener can see of the machine. Injected so tests never launch anything.
-pub trait OpenEnv {
-    fn which(&self, bin: &str) -> Option<PathBuf>;
-    fn exists(&self, path: &Path) -> bool;
-    fn os(&self) -> &str;
-    fn var(&self, key: &str) -> Option<String>;
-}
-
-pub struct RealEnv;
-
-impl OpenEnv for RealEnv {
-    fn which(&self, bin: &str) -> Option<PathBuf> {
-        which::which(bin).ok()
-    }
-    fn exists(&self, path: &Path) -> bool {
-        path.exists()
-    }
-    fn os(&self) -> &str {
-        std::env::consts::OS
-    }
-    fn var(&self, key: &str) -> Option<String> {
-        std::env::var(key).ok()
-    }
-}
+pub use codeviz_mcp::export::{OpenEnv, RealEnv, find_drawio};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Opener {
@@ -39,28 +16,6 @@ pub enum Opener {
     OsDefault(String, Vec<String>),
     /// Nothing can open the file.
     None,
-}
-
-/// Find the draw.io desktop CLI binary, for opening and exporting.
-pub fn find_drawio(env: &dyn OpenEnv) -> Option<PathBuf> {
-    if let Some(p) = env.which("drawio") {
-        return Some(p);
-    }
-    match env.os() {
-        "macos" => {
-            let p = PathBuf::from("/Applications/draw.io.app/Contents/MacOS/draw.io");
-            env.exists(&p).then_some(p)
-        }
-        "windows" => {
-            let base = env.var("LOCALAPPDATA")?;
-            let p = PathBuf::from(base)
-                .join("Programs")
-                .join("draw.io")
-                .join("draw.io.exe");
-            env.exists(&p).then_some(p)
-        }
-        _ => None,
-    }
 }
 
 /// Lookup order: `drawio` on PATH, the macOS app, the Windows install, then the

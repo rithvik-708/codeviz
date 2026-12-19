@@ -1,5 +1,6 @@
 [package]
 name = "codeviz-cli"
+description = "Turn a codebase into editable draw.io diagrams"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

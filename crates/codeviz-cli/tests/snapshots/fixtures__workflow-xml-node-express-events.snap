@@ -1,6 +1,5 @@
 ---
 source: crates/codeviz-cli/tests/fixtures.rs
-assertion_line: 190
 expression: xml
 ---
 <mxfile host="codeviz" version="1">
@@ -9,42 +8,42 @@ expression: xml
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
-        <object id="lane-user" label="User" codeviz_id="lane-user" codeviz_kind="group">
+        <object id="lane-user" label="User" codeviz_id="lane-user" codeviz_kind="group" codeviz_auto_pos="40,40" codeviz_auto_size="200,464">
           <mxCell style="swimlane;startSize=32;html=1;fillColor=none;strokeColor=#666666;fontStyle=1;swimlaneLine=1;" vertex="1" parent="1">
             <mxGeometry x="40" y="40" width="200" height="464" as="geometry"/>
           </mxCell>
         </object>
-        <object id="lane-backend" label="Backend" codeviz_id="lane-backend" codeviz_kind="group">
+        <object id="lane-backend" label="Backend" codeviz_id="lane-backend" codeviz_kind="group" codeviz_auto_pos="240,40" codeviz_auto_size="400,464">
           <mxCell style="swimlane;startSize=32;html=1;fillColor=none;strokeColor=#666666;fontStyle=1;swimlaneLine=1;" vertex="1" parent="1">
             <mxGeometry x="240" y="40" width="400" height="464" as="geometry"/>
           </mxCell>
         </object>
-        <object id="start" label="Start" codeviz_id="start" codeviz_kind="start" codeviz_auto_pos="40,56" evidence="">
+        <object id="start" label="Start" codeviz_id="start" codeviz_kind="start" codeviz_auto_pos="40,56" codeviz_auto_size="120,48" evidence="">
           <mxCell style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="lane-user">
             <mxGeometry x="40" y="56" width="120" height="48" as="geometry"/>
           </mxCell>
         </object>
-        <object id="api-get-events" label="GET /events&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;events-api&lt;/span&gt;" tooltip="routes/events.js:9" codeviz_id="api-get-events" codeviz_kind="service" codeviz_auto_pos="24,152" evidence="routes/events.js:9">
+        <object id="api-get-events" label="GET /events&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;events-api&lt;/span&gt;" tooltip="routes/events.js:9" codeviz_id="api-get-events" codeviz_kind="service" codeviz_auto_pos="24,152" codeviz_auto_size="160,64" evidence="routes/events.js:9">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="lane-backend">
             <mxGeometry x="24" y="152" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="db-mongodb" label="MongoDB" tooltip="package.json:9" codeviz_id="db-mongodb" codeviz_kind="database" codeviz_auto_pos="48,264" evidence="package.json:9">
+        <object id="db-mongodb" label="MongoDB" tooltip="package.json:9" codeviz_id="db-mongodb" codeviz_kind="database" codeviz_auto_pos="48,264" codeviz_auto_size="120,80" evidence="package.json:9">
           <mxCell style="shape=cylinder3;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="lane-backend">
             <mxGeometry x="48" y="264" width="120" height="80" as="geometry"/>
           </mxCell>
         </object>
-        <object id="api-post-events" label="POST /events&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;events-api&lt;/span&gt;" tooltip="routes/events.js:13" codeviz_id="api-post-events" codeviz_kind="service" codeviz_auto_pos="216,152" evidence="routes/events.js:13">
+        <object id="api-post-events" label="POST /events&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;events-api&lt;/span&gt;" tooltip="routes/events.js:13" codeviz_id="api-post-events" codeviz_kind="service" codeviz_auto_pos="216,152" codeviz_auto_size="160,64" evidence="routes/events.js:13">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="lane-backend">
             <mxGeometry x="216" y="152" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="queue-kafka" label="Kafka" tooltip="package.json:8" codeviz_id="queue-kafka" codeviz_kind="queue" codeviz_auto_pos="200,272" evidence="package.json:8, consumer.js:6, routes/events.js:15">
+        <object id="queue-kafka" label="Kafka" tooltip="package.json:8" codeviz_id="queue-kafka" codeviz_kind="queue" codeviz_auto_pos="200,272" codeviz_auto_size="160,64" evidence="package.json:8, consumer.js:6, routes/events.js:15">
           <mxCell style="shape=cylinder3;direction=south;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="lane-backend">
             <mxGeometry x="200" y="272" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="end" label="End" codeviz_id="end" codeviz_kind="end" codeviz_auto_pos="40,392" evidence="">
+        <object id="end" label="End" codeviz_id="end" codeviz_kind="end" codeviz_auto_pos="40,392" codeviz_auto_size="120,48" evidence="">
           <mxCell style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="lane-user">
             <mxGeometry x="40" y="392" width="120" height="48" as="geometry"/>
           </mxCell>

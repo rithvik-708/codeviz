@@ -309,3 +309,39 @@ pub fn answer(
         ignored: resume.ignored,
     })
 }
+
+/// Export a written diagram to images with the draw.io CLI (`--format`).
+/// A missing app or a failed export is a warning; the `.drawio` stands.
+pub fn export_result(r: &mut RunResult, formats: &[crate::export::Format]) {
+    use crate::export::{RealEnv, RealRunner, export, find_drawio};
+    let Some(out) = r.output.clone().filter(|_| !formats.is_empty()) else {
+        return;
+    };
+    let bin = find_drawio(&RealEnv);
+    let (done, warnings) = export(bin.as_deref(), &RealRunner, Path::new(&out), None, formats);
+    r.exports
+        .extend(done.into_iter().map(|p| p.display().to_string()));
+    r.warnings.extend(warnings);
+}
+
+/// An SVG preview of a written diagram, for agents, under the cache
+/// directory. Nothing when the draw.io CLI is not installed.
+pub fn preview(r: &mut RunResult, root: &Path) {
+    use crate::export::{Format, RealEnv, RealRunner, export, find_drawio};
+    let (Some(out), Some(bin)) = (r.output.clone(), find_drawio(&RealEnv)) else {
+        return;
+    };
+    let dir = cache_dir(root).join("preview");
+    if std::fs::create_dir_all(&dir).is_err() {
+        return;
+    }
+    let (done, warnings) = export(
+        Some(&bin),
+        &RealRunner,
+        Path::new(&out),
+        Some(&dir),
+        &[Format::Svg],
+    );
+    r.preview = done.first().map(|p| p.display().to_string());
+    r.warnings.extend(warnings);
+}

@@ -8,52 +8,52 @@ expression: xml
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
-        <object id="lane-user" label="User" codeviz_id="lane-user" codeviz_kind="group">
+        <object id="lane-user" label="User" codeviz_id="lane-user" codeviz_kind="group" codeviz_auto_pos="40,40" codeviz_auto_size="200,472">
           <mxCell style="swimlane;startSize=32;html=1;fillColor=none;strokeColor=#666666;fontStyle=1;swimlaneLine=1;" vertex="1" parent="1">
             <mxGeometry x="40" y="40" width="200" height="472" as="geometry"/>
           </mxCell>
         </object>
-        <object id="lane-backend" label="Backend" codeviz_id="lane-backend" codeviz_kind="group">
+        <object id="lane-backend" label="Backend" codeviz_id="lane-backend" codeviz_kind="group" codeviz_auto_pos="240,40" codeviz_auto_size="400,472">
           <mxCell style="swimlane;startSize=32;html=1;fillColor=none;strokeColor=#666666;fontStyle=1;swimlaneLine=1;" vertex="1" parent="1">
             <mxGeometry x="240" y="40" width="400" height="472" as="geometry"/>
           </mxCell>
         </object>
-        <object id="lane-external" label="External" codeviz_id="lane-external" codeviz_kind="group">
+        <object id="lane-external" label="External" codeviz_id="lane-external" codeviz_kind="group" codeviz_auto_pos="640,40" codeviz_auto_size="208,472">
           <mxCell style="swimlane;startSize=32;html=1;fillColor=none;strokeColor=#666666;fontStyle=1;swimlaneLine=1;" vertex="1" parent="1">
             <mxGeometry x="640" y="40" width="208" height="472" as="geometry"/>
           </mxCell>
         </object>
-        <object id="start" label="Start" codeviz_id="start" codeviz_kind="start" codeviz_auto_pos="40,56" evidence="">
+        <object id="start" label="Start" codeviz_id="start" codeviz_kind="start" codeviz_auto_pos="40,56" codeviz_auto_size="120,48" evidence="">
           <mxCell style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="lane-user">
             <mxGeometry x="40" y="56" width="120" height="48" as="geometry"/>
           </mxCell>
         </object>
-        <object id="api-post-api-invoices" label="POST /api/invoices&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;billing&lt;/span&gt;" tooltip="create at src/main/kotlin/com/acme/billing/InvoiceController.kt:18" codeviz_id="api-post-api-invoices" codeviz_kind="service" codeviz_auto_pos="216,152" evidence="src/main/kotlin/com/acme/billing/InvoiceController.kt:18">
+        <object id="api-post-api-invoices" label="POST /api/invoices&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;billing&lt;/span&gt;" tooltip="create at src/main/kotlin/com/acme/billing/InvoiceController.kt:18" codeviz_id="api-post-api-invoices" codeviz_kind="service" codeviz_auto_pos="216,152" codeviz_auto_size="160,64" evidence="src/main/kotlin/com/acme/billing/InvoiceController.kt:18">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="lane-backend">
             <mxGeometry x="216" y="152" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="db-postgresql" label="PostgreSQL" tooltip="build.gradle.kts:13" codeviz_id="db-postgresql" codeviz_kind="database" codeviz_auto_pos="48,272" evidence="build.gradle.kts:13">
+        <object id="db-postgresql" label="PostgreSQL" tooltip="build.gradle.kts:13" codeviz_id="db-postgresql" codeviz_kind="database" codeviz_auto_pos="48,272" codeviz_auto_size="120,80" evidence="build.gradle.kts:13">
           <mxCell style="shape=cylinder3;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="lane-backend">
             <mxGeometry x="48" y="272" width="120" height="80" as="geometry"/>
           </mxCell>
         </object>
-        <object id="queue-kafka" label="Kafka" tooltip="build.gradle.kts:12" codeviz_id="queue-kafka" codeviz_kind="queue" codeviz_auto_pos="200,280" evidence="build.gradle.kts:12, src/main/kotlin/com/acme/billing/InvoiceController.kt:22, src/main/kotlin/com/acme/billing/OrderEvents.kt:8">
+        <object id="queue-kafka" label="Kafka" tooltip="build.gradle.kts:12" codeviz_id="queue-kafka" codeviz_kind="queue" codeviz_auto_pos="200,280" codeviz_auto_size="160,64" evidence="build.gradle.kts:12, src/main/kotlin/com/acme/billing/InvoiceController.kt:22, src/main/kotlin/com/acme/billing/OrderEvents.kt:8">
           <mxCell style="shape=cylinder3;direction=south;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="lane-backend">
             <mxGeometry x="200" y="280" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="ext-payments" label="payments" tooltip="src/main/kotlin/com/acme/billing/InvoiceController.kt:28" codeviz_id="ext-payments" codeviz_kind="external_api" codeviz_auto_pos="24,264" evidence="src/main/kotlin/com/acme/billing/InvoiceController.kt:28">
+        <object id="ext-payments" label="payments" tooltip="src/main/kotlin/com/acme/billing/InvoiceController.kt:28" codeviz_id="ext-payments" codeviz_kind="external_api" codeviz_auto_pos="24,264" codeviz_auto_size="160,88" evidence="src/main/kotlin/com/acme/billing/InvoiceController.kt:28">
           <mxCell style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" vertex="1" parent="lane-external">
             <mxGeometry x="24" y="264" width="160" height="88" as="geometry"/>
           </mxCell>
         </object>
-        <object id="api-get-api-invoices-id" label="GET /api/invoices/{id}&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;billing&lt;/span&gt;" tooltip="get at src/main/kotlin/com/acme/billing/InvoiceController.kt:15" codeviz_id="api-get-api-invoices-id" codeviz_kind="service" codeviz_auto_pos="24,152" evidence="src/main/kotlin/com/acme/billing/InvoiceController.kt:15">
+        <object id="api-get-api-invoices-id" label="GET /api/invoices/{id}&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;billing&lt;/span&gt;" tooltip="get at src/main/kotlin/com/acme/billing/InvoiceController.kt:15" codeviz_id="api-get-api-invoices-id" codeviz_kind="service" codeviz_auto_pos="24,152" codeviz_auto_size="160,64" evidence="src/main/kotlin/com/acme/billing/InvoiceController.kt:15">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="lane-backend">
             <mxGeometry x="24" y="152" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="end" label="End" codeviz_id="end" codeviz_kind="end" codeviz_auto_pos="40,400" evidence="">
+        <object id="end" label="End" codeviz_id="end" codeviz_kind="end" codeviz_auto_pos="40,400" codeviz_auto_size="120,48" evidence="">
           <mxCell style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="lane-user">
             <mxGeometry x="40" y="400" width="120" height="48" as="geometry"/>
           </mxCell>

@@ -3,9 +3,11 @@
 
 use std::fmt::Write as _;
 
-use codeviz_core::facts::Facts;
+use std::collections::BTreeSet;
+
 use codeviz_core::ir::{Answered, Diagram, DiagramKind, EdgeKind, Node, NodeKind};
-use codeviz_core::layout::{Layout, Rect};
+use codeviz_core::layout::{Previous, REMOVED_LAYER, RawCell, Rect};
+use codeviz_core::pipeline::RenderInput;
 
 use crate::DrawioError;
 use crate::styles::StylePresets;
@@ -87,14 +89,21 @@ fn node_label(n: &Node, styles: &StylePresets) -> String {
 
 const MODEL_ATTRS: &str = "grid=\"1\" gridSize=\"8\" guides=\"1\" tooltips=\"1\" connect=\"1\" arrows=\"1\" fold=\"1\" page=\"0\" pageScale=\"1\" math=\"0\" shadow=\"0\"";
 
-/// Render the diagram page and the legend page as a complete `.drawio` file.
-pub fn render(
-    d: &Diagram,
-    layout: &Layout,
-    facts: &Facts,
-    answered: &[Answered],
-    styles: &StylePresets,
-) -> Result<String, DrawioError> {
+fn auto_attrs(r: &Rect) -> (String, String) {
+    (format!("{},{}", r.x, r.y), format!("{},{}", r.w, r.h))
+}
+
+/// Render the diagram page and the legend page as a complete `.drawio` file,
+/// keeping what the user added to the file it replaces.
+pub fn render(input: &RenderInput<'_>, styles: &StylePresets) -> Result<String, DrawioError> {
+    let RenderInput {
+        diagram: d,
+        layout,
+        placed,
+        facts,
+        answered,
+        previous,
+    } = *input;
     let mut o = Out { buf: String::new() };
     o.line(0, "<mxfile host=\"codeviz\" version=\"1\">");
     let (page_id, page_name) = match d.kind {
@@ -119,6 +128,7 @@ pub fn render(
             codeviz_core::ir::GroupKind::Lane => styles.other("lane"),
             _ => styles.other("group"),
         };
+        let (pos, size) = auto_attrs(placed.groups.get(&g.id).unwrap_or(r));
         o.line(
             4,
             &format!(
@@ -127,7 +137,9 @@ pub fn render(
                     ("id", &g.id),
                     ("label", &html(&g.label)),
                     ("codeviz_id", &g.id),
-                    ("codeviz_kind", "group")
+                    ("codeviz_kind", "group"),
+                    ("codeviz_auto_pos", &pos),
+                    ("codeviz_auto_size", &size),
                 ])
             ),
         );
@@ -162,7 +174,7 @@ pub fn render(
             .as_deref()
             .filter(|g| layout.groups.contains_key(*g))
             .unwrap_or("1");
-        let pos = format!("{},{}", r.x, r.y);
+        let (pos, size) = auto_attrs(placed.nodes.get(&n.id).unwrap_or(r));
         let evidence = spans.join(", ");
         let mut a: Vec<(&str, &str)> = vec![("id", &n.id), ("label", "")];
         let label = node_label(n, styles);
@@ -174,6 +186,7 @@ pub fn render(
             ("codeviz_id", n.id.as_str()),
             ("codeviz_kind", n.kind.as_str()),
             ("codeviz_auto_pos", pos.as_str()),
+            ("codeviz_auto_size", size.as_str()),
             ("evidence", evidence.as_str()),
         ]);
         o.line(4, &format!("<object{}>", attrs(&a)));
@@ -226,22 +239,113 @@ pub fn render(
                 xml_attr(&e.to)
             ),
         );
-        o.line(6, "<mxGeometry relative=\"1\" as=\"geometry\"/>");
+        // An edge the user bent keeps its waypoints.
+        let kept = previous
+            .cells
+            .get(&e.id)
+            .filter(|c| {
+                c.edge
+                    && c.source.as_deref() == Some(e.from.as_str())
+                    && c.target.as_deref() == Some(e.to.as_str())
+            })
+            .and_then(|c| c.geometry.as_deref());
+        o.line(
+            6,
+            kept.unwrap_or("<mxGeometry relative=\"1\" as=\"geometry\"/>"),
+        );
         o.line(5, "</mxCell>");
         o.line(4, "</object>");
+    }
+
+    let mut drawn: BTreeSet<String> = ["0", "1"].into_iter().map(String::from).collect();
+    drawn.extend(layout.groups.keys().cloned());
+    drawn.extend(d.nodes.iter().map(|n| n.id.clone()));
+    drawn.extend(d.edges.iter().map(|e| e.id.clone()));
+    let removed = removed_cells(previous, &drawn)?;
+    let users: Vec<&RawCell> = previous
+        .user_cells
+        .iter()
+        .filter(|c| !drawn.contains(&c.id) && !removed.iter().any(|r| r.id == c.id))
+        .collect();
+    let mut all = drawn.clone();
+    all.extend(users.iter().map(|c| c.id.clone()));
+    all.extend(removed.iter().map(|c| c.id.clone()));
+    if !removed.is_empty() {
+        all.insert(REMOVED_LAYER.to_string());
+    }
+    let resolves = |c: &RawCell| {
+        [&c.parent, &c.source, &c.target]
+            .into_iter()
+            .flatten()
+            .all(|r| all.contains(r))
+    };
+    // What the user added to the page.
+    for c in users.into_iter().filter(|c| resolves(c)) {
+        o.line(4, &c.raw);
+    }
+    let removed: Vec<&RawCell> = removed.iter().filter(|c| resolves(c)).collect();
+    if !removed.is_empty() {
+        o.line(
+            4,
+            &format!(
+                "<mxCell id=\"{REMOVED_LAYER}\" value=\"Removed since last run\" parent=\"0\" visible=\"0\"/>"
+            ),
+        );
+        for c in &removed {
+            o.line(4, &c.raw);
+        }
     }
 
     o.line(3, "</root>");
     o.line(2, "</mxGraphModel>");
     o.line(1, "</diagram>");
-    legend(&mut o, d, answered, styles);
+    let boxes = removed.iter().filter(|c| c.source.is_none()).count();
+    legend(&mut o, d, answered, boxes, styles);
+    for p in &previous.user_pages {
+        o.line(1, p);
+    }
     o.line(0, "</mxfile>");
     Ok(o.buf)
 }
 
+/// Cells of the previous file that this run no longer draws, moved into the
+/// removed layer, after those already there. Positions inside a container
+/// become positions on the page.
+fn removed_cells(
+    previous: &Previous,
+    drawn: &BTreeSet<String>,
+) -> Result<Vec<RawCell>, DrawioError> {
+    let mut out: Vec<RawCell> = Vec::new();
+    for c in &previous.removed {
+        if !drawn.contains(&c.id) {
+            out.push(c.clone());
+        }
+    }
+    for (id, c) in &previous.cells {
+        if drawn.contains(id) || out.iter().any(|r| &r.id == id) {
+            continue;
+        }
+        let (dx, dy) = previous
+            .cells
+            .get(&c.parent)
+            .and_then(|p| p.rect)
+            .map(|r| (r.x, r.y))
+            .unwrap_or((0, 0));
+        let (dx, dy) = if c.edge { (0, 0) } else { (dx, dy) };
+        out.push(RawCell {
+            id: id.clone(),
+            parent: Some(REMOVED_LAYER.to_string()),
+            source: c.source.clone(),
+            target: c.target.clone(),
+            raw: crate::previous::relocate(&c.raw, dx, dy)?,
+        });
+    }
+    Ok(out)
+}
+
 /// The "Legend & assumptions" page: node kinds, edge styles, inferred edges,
 /// answered questions and notes.
-fn legend(o: &mut Out, d: &Diagram, answered: &[Answered], styles: &StylePresets) {
+fn legend(o: &mut Out, d: &Diagram, answered: &[Answered], removed: usize, styles: &StylePresets) {
     o.line(
         1,
         "<diagram id=\"legend\" name=\"Legend &amp; assumptions\">",
@@ -421,6 +525,18 @@ fn legend(o: &mut Out, d: &Diagram, answered: &[Answered], styles: &StylePresets
         body.push_str(&s);
         body.push_str("<br>");
         lines += n + 1;
+    }
+    if removed > 0 {
+        let what = if removed == 1 {
+            "1 box"
+        } else {
+            &format!("{removed} boxes")
+        };
+        let _ = write!(
+            body,
+            "<b>Removed since last run</b><br>• {what} no longer in the code, kept on the hidden layer “Removed since last run” (Edit → Layers).<br><br>"
+        );
+        lines += 3;
     }
     body.push_str("<i>Every box and arrow keeps its source locations in the <b>evidence</b> property (Edit Data).</i>");
     lines += 2;

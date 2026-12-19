@@ -8,67 +8,67 @@ expression: xml
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
-        <object id="grp-compose" label="compose-multi (docker-compose)" codeviz_id="grp-compose" codeviz_kind="group">
+        <object id="grp-compose" label="compose-multi (docker-compose)" codeviz_id="grp-compose" codeviz_kind="group" codeviz_auto_pos="176,136" codeviz_auto_size="1000,264">
           <mxCell style="swimlane;startSize=24;rounded=1;html=1;fillColor=none;strokeColor=#666666;fontStyle=1;" vertex="1" parent="1">
             <mxGeometry x="176" y="136" width="1000" height="264" as="geometry"/>
           </mxCell>
         </object>
-        <object id="actor-user" label="User" codeviz_id="actor-user" codeviz_kind="actor" codeviz_auto_pos="40,232" evidence="">
+        <object id="actor-user" label="User" codeviz_id="actor-user" codeviz_kind="actor" codeviz_auto_pos="40,232" codeviz_auto_size="40,64" evidence="">
           <mxCell style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" vertex="1" parent="1">
             <mxGeometry x="40" y="232" width="40" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="cache-cache" label="cache&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Redis 7&lt;/span&gt;" tooltip="Redis 7 · docker-compose.yml:38" codeviz_id="cache-cache" codeviz_kind="cache" codeviz_auto_pos="856,48" evidence="docker-compose.yml:38, api/package.json:10">
+        <object id="cache-cache" label="cache&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Redis 7&lt;/span&gt;" tooltip="Redis 7 · docker-compose.yml:38" codeviz_id="cache-cache" codeviz_kind="cache" codeviz_auto_pos="856,48" codeviz_auto_size="120,80" evidence="docker-compose.yml:38, api/package.json:10">
           <mxCell style="shape=cylinder3;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="grp-compose">
             <mxGeometry x="856" y="48" width="120" height="80" as="geometry"/>
           </mxCell>
         </object>
-        <object id="db-db" label="db&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;PostgreSQL 16&lt;/span&gt;" tooltip="PostgreSQL 16 · docker-compose.yml:35" codeviz_id="db-db" codeviz_kind="database" codeviz_auto_pos="856,160" evidence="docker-compose.yml:35, api/package.json:11, worker/requirements.txt:2">
+        <object id="db-db" label="db&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;PostgreSQL 16&lt;/span&gt;" tooltip="PostgreSQL 16 · docker-compose.yml:35" codeviz_id="db-db" codeviz_kind="database" codeviz_auto_pos="856,160" codeviz_auto_size="120,80" evidence="docker-compose.yml:35, api/package.json:11, worker/requirements.txt:2">
           <mxCell style="shape=cylinder3;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="grp-compose">
             <mxGeometry x="856" y="160" width="120" height="80" as="geometry"/>
           </mxCell>
         </object>
-        <object id="ext-geocoder" label="Geocoder" tooltip=".env.example:4" codeviz_id="ext-geocoder" codeviz_kind="external_api" codeviz_auto_pos="1272,40" evidence=".env.example:4">
+        <object id="ext-geocoder" label="Geocoder" tooltip=".env.example:4" codeviz_id="ext-geocoder" codeviz_kind="external_api" codeviz_auto_pos="1272,40" codeviz_auto_size="160,88" evidence=".env.example:4">
           <mxCell style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" vertex="1" parent="1">
             <mxGeometry x="1272" y="40" width="160" height="88" as="geometry"/>
           </mxCell>
         </object>
-        <object id="ext-openai" label="OpenAI" tooltip=".env.example:3" codeviz_id="ext-openai" codeviz_kind="external_api" codeviz_auto_pos="1272,160" evidence=".env.example:3, worker/requirements.txt:3, worker/tasks.py:8">
+        <object id="ext-openai" label="OpenAI" tooltip=".env.example:3" codeviz_id="ext-openai" codeviz_kind="external_api" codeviz_auto_pos="1272,160" codeviz_auto_size="160,88" evidence=".env.example:3, worker/requirements.txt:3, worker/tasks.py:8">
           <mxCell style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" vertex="1" parent="1">
             <mxGeometry x="1272" y="160" width="160" height="88" as="geometry"/>
           </mxCell>
         </object>
-        <object id="ext-partner" label="Partner&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;api.partner-logistics.example.com&lt;/span&gt;" tooltip="api.partner-logistics.example.com · .env.example:5" codeviz_id="ext-partner" codeviz_kind="external_api" codeviz_auto_pos="1272,280" evidence=".env.example:5, api/src/index.ts:19">
+        <object id="ext-partner" label="Partner&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;api.partner-logistics.example.com&lt;/span&gt;" tooltip="api.partner-logistics.example.com · .env.example:5" codeviz_id="ext-partner" codeviz_kind="external_api" codeviz_auto_pos="1272,280" codeviz_auto_size="160,88" evidence=".env.example:5, api/src/index.ts:19">
           <mxCell style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" vertex="1" parent="1">
             <mxGeometry x="1272" y="280" width="160" height="88" as="geometry"/>
           </mxCell>
         </object>
-        <object id="ext-stripe" label="Stripe" tooltip=".env.example:2" codeviz_id="ext-stripe" codeviz_kind="external_api" codeviz_auto_pos="1272,400" evidence=".env.example:2, api/package.json:12, api/src/index.ts:9">
+        <object id="ext-stripe" label="Stripe" tooltip=".env.example:2" codeviz_id="ext-stripe" codeviz_kind="external_api" codeviz_auto_pos="1272,400" codeviz_auto_size="160,88" evidence=".env.example:2, api/package.json:12, api/src/index.ts:9">
           <mxCell style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" vertex="1" parent="1">
             <mxGeometry x="1272" y="400" width="160" height="88" as="geometry"/>
           </mxCell>
         </object>
-        <object id="gw-gateway" label="gateway&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;nginx&lt;/span&gt;" tooltip="nginx · docker-compose.yml:2" codeviz_id="gw-gateway" codeviz_kind="service" codeviz_auto_pos="232,112" evidence="docker-compose.yml:2, docker-compose.yml:3, docker-compose.yml:5">
+        <object id="gw-gateway" label="gateway&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;nginx&lt;/span&gt;" tooltip="nginx · docker-compose.yml:2" codeviz_id="gw-gateway" codeviz_kind="service" codeviz_auto_pos="232,112" codeviz_auto_size="160,64" evidence="docker-compose.yml:2, docker-compose.yml:3, docker-compose.yml:5">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="grp-compose">
             <mxGeometry x="232" y="112" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="job-worker" label="worker&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Celery&lt;/span&gt;" tooltip="Celery · worker/ · docker-compose.yml:28" codeviz_id="job-worker" codeviz_kind="job" codeviz_auto_pos="648,64" evidence="docker-compose.yml:28, worker/requirements.txt:1">
+        <object id="job-worker" label="worker&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Celery&lt;/span&gt;" tooltip="Celery · worker/ · docker-compose.yml:28" codeviz_id="job-worker" codeviz_kind="job" codeviz_auto_pos="648,64" codeviz_auto_size="160,64" evidence="docker-compose.yml:28, worker/requirements.txt:1">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;dashed=1;dashPattern=8 4;" vertex="1" parent="grp-compose">
             <mxGeometry x="648" y="64" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="queue-mq" label="mq&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;RabbitMQ 3&lt;/span&gt;" tooltip="RabbitMQ 3 · docker-compose.yml:41" codeviz_id="queue-mq" codeviz_kind="queue" codeviz_auto_pos="648,160" evidence="docker-compose.yml:41, api/package.json:8, api/src/index.ts:21, worker/tasks.py:11">
+        <object id="queue-mq" label="mq&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;RabbitMQ 3&lt;/span&gt;" tooltip="RabbitMQ 3 · docker-compose.yml:41" codeviz_id="queue-mq" codeviz_kind="queue" codeviz_auto_pos="648,160" codeviz_auto_size="160,64" evidence="docker-compose.yml:41, api/package.json:8, api/src/index.ts:21, worker/tasks.py:11">
           <mxCell style="shape=cylinder3;direction=south;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="grp-compose">
             <mxGeometry x="648" y="160" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="svc-api" label="api&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Express · Prisma&lt;/span&gt;" tooltip="Express · Prisma · api/ · api/package.json:2 · 2 routes" codeviz_id="svc-api" codeviz_kind="service" codeviz_auto_pos="440,112" evidence="api/package.json:2, docker-compose.yml:15, api/package.json:9, docker-compose.yml:18">
+        <object id="svc-api" label="api&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Express · Prisma&lt;/span&gt;" tooltip="Express · Prisma · api/ · api/package.json:2 · 2 routes" codeviz_id="svc-api" codeviz_kind="service" codeviz_auto_pos="440,112" codeviz_auto_size="160,64" evidence="api/package.json:2, docker-compose.yml:15, api/package.json:9, docker-compose.yml:18">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="grp-compose">
             <mxGeometry x="440" y="112" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="web-web" label="web&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Next.js · React&lt;/span&gt;" tooltip="Next.js · React · web/ · docker-compose.yml:8 · 2 pages" codeviz_id="web-web" codeviz_kind="frontend" codeviz_auto_pos="24,112" evidence="docker-compose.yml:8, web/package.json:2, web/package.json:6, web/package.json:7">
+        <object id="web-web" label="web&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Next.js · React&lt;/span&gt;" tooltip="Next.js · React · web/ · docker-compose.yml:8 · 2 pages" codeviz_id="web-web" codeviz_kind="frontend" codeviz_auto_pos="24,112" codeviz_auto_size="160,64" evidence="docker-compose.yml:8, web/package.json:2, web/package.json:6, web/package.json:7">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="grp-compose">
             <mxGeometry x="24" y="112" width="160" height="64" as="geometry"/>
           </mxCell>

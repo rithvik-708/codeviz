@@ -1,6 +1,5 @@
 ---
 source: crates/codeviz-cli/tests/fixtures.rs
-assertion_line: 190
 expression: xml
 ---
 <mxfile host="codeviz" version="1">
@@ -9,37 +8,37 @@ expression: xml
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
-        <object id="lane-user" label="User" codeviz_id="lane-user" codeviz_kind="group">
+        <object id="lane-user" label="User" codeviz_id="lane-user" codeviz_kind="group" codeviz_auto_pos="40,40" codeviz_auto_size="200,448">
           <mxCell style="swimlane;startSize=32;html=1;fillColor=none;strokeColor=#666666;fontStyle=1;swimlaneLine=1;" vertex="1" parent="1">
             <mxGeometry x="40" y="40" width="200" height="448" as="geometry"/>
           </mxCell>
         </object>
-        <object id="lane-frontend" label="Frontend" codeviz_id="lane-frontend" codeviz_kind="group">
+        <object id="lane-frontend" label="Frontend" codeviz_id="lane-frontend" codeviz_kind="group" codeviz_auto_pos="240,40" codeviz_auto_size="208,448">
           <mxCell style="swimlane;startSize=32;html=1;fillColor=none;strokeColor=#666666;fontStyle=1;swimlaneLine=1;" vertex="1" parent="1">
             <mxGeometry x="240" y="40" width="208" height="448" as="geometry"/>
           </mxCell>
         </object>
-        <object id="lane-backend" label="Backend" codeviz_id="lane-backend" codeviz_kind="group">
+        <object id="lane-backend" label="Backend" codeviz_id="lane-backend" codeviz_kind="group" codeviz_auto_pos="448,40" codeviz_auto_size="208,448">
           <mxCell style="swimlane;startSize=32;html=1;fillColor=none;strokeColor=#666666;fontStyle=1;swimlaneLine=1;" vertex="1" parent="1">
             <mxGeometry x="448" y="40" width="208" height="448" as="geometry"/>
           </mxCell>
         </object>
-        <object id="start" label="Start" codeviz_id="start" codeviz_kind="start" codeviz_auto_pos="40,56" evidence="">
+        <object id="start" label="Start" codeviz_id="start" codeviz_kind="start" codeviz_auto_pos="40,56" codeviz_auto_size="120,48" evidence="">
           <mxCell style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="lane-user">
             <mxGeometry x="40" y="56" width="120" height="48" as="geometry"/>
           </mxCell>
         </object>
-        <object id="scr-orders-id" label="Orders&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;/orders/:id&lt;/span&gt;" tooltip="Orders (src/Orders.tsx:13)" codeviz_id="scr-orders-id" codeviz_kind="screen" codeviz_auto_pos="24,152" evidence="src/Orders.tsx:13">
+        <object id="scr-orders-id" label="Orders&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;/orders/:id&lt;/span&gt;" tooltip="Orders (src/Orders.tsx:13)" codeviz_id="scr-orders-id" codeviz_kind="screen" codeviz_auto_pos="24,152" codeviz_auto_size="160,64" evidence="src/Orders.tsx:13">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="lane-frontend">
             <mxGeometry x="24" y="152" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="api-get-orders" label="GET /orders" tooltip="No route in this repo matches this call." codeviz_id="api-get-orders" codeviz_kind="service" codeviz_auto_pos="24,264" evidence="src/Orders.tsx:8">
+        <object id="api-get-orders" label="GET /orders" tooltip="No route in this repo matches this call." codeviz_id="api-get-orders" codeviz_kind="service" codeviz_auto_pos="24,264" codeviz_auto_size="160,64" evidence="src/Orders.tsx:8">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="lane-backend">
             <mxGeometry x="24" y="264" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="end" label="End" codeviz_id="end" codeviz_kind="end" codeviz_auto_pos="40,376" evidence="">
+        <object id="end" label="End" codeviz_id="end" codeviz_kind="end" codeviz_auto_pos="40,376" codeviz_auto_size="120,48" evidence="">
           <mxCell style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="lane-user">
             <mxGeometry x="40" y="376" width="120" height="48" as="geometry"/>
           </mxCell>

@@ -5,6 +5,7 @@
 //! sweeps, and snapped to an 8 px grid. [`SwimlaneLayouter`] does workflows.
 //! [`DefaultLayouter`] picks by diagram kind. draw.io routes the edges itself.
 
+pub mod stable;
 pub mod swimlane;
 
 use std::cmp::Ordering;
@@ -12,7 +13,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use codeviz_core::error::StageError;
 use codeviz_core::ir::{Diagram, DiagramKind, Node, NodeKind};
-use codeviz_core::layout::{Layout, Layouter, Rect, snap};
+use codeviz_core::layout::{Layout, Layouter, Previous, Rect, Stable, snap};
 
 pub use swimlane::SwimlaneLayouter;
 
@@ -24,6 +25,10 @@ pub struct DefaultLayouter {
 }
 
 impl Layouter for DefaultLayouter {
+    fn stabilize(&self, d: &Diagram, auto: Layout, previous: &Previous) -> Stable {
+        stable::stabilize(d, auto, previous)
+    }
+
     fn name(&self) -> &str {
         "default"
     }
@@ -218,6 +223,10 @@ fn place_columns(
 }
 
 impl Layouter for LayeredLayouter {
+    fn stabilize(&self, d: &Diagram, auto: Layout, previous: &Previous) -> Stable {
+        stable::stabilize(d, auto, previous)
+    }
+
     fn name(&self) -> &str {
         "layered"
     }

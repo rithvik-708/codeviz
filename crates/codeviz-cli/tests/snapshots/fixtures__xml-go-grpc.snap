@@ -8,12 +8,12 @@ expression: xml
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
-        <object id="db-mongodb" label="MongoDB" tooltip="go.mod:6" codeviz_id="db-mongodb" codeviz_kind="database" codeviz_auto_pos="296,40" evidence="go.mod:6">
+        <object id="db-mongodb" label="MongoDB" tooltip="go.mod:6" codeviz_id="db-mongodb" codeviz_kind="database" codeviz_auto_pos="296,40" codeviz_auto_size="120,80" evidence="go.mod:6">
           <mxCell style="shape=cylinder3;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
             <mxGeometry x="296" y="40" width="120" height="80" as="geometry"/>
           </mxCell>
         </object>
-        <object id="svc-inventory" label="inventory&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;gRPC&lt;/span&gt;" tooltip="gRPC · ./ · go.mod:1 · 1 route" codeviz_id="svc-inventory" codeviz_kind="service" codeviz_auto_pos="40,48" evidence="go.mod:1, go.mod:7">
+        <object id="svc-inventory" label="inventory&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;gRPC&lt;/span&gt;" tooltip="gRPC · ./ · go.mod:1 · 1 route" codeviz_id="svc-inventory" codeviz_kind="service" codeviz_auto_pos="40,48" codeviz_auto_size="160,64" evidence="go.mod:1, go.mod:7">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
             <mxGeometry x="40" y="48" width="160" height="64" as="geometry"/>
           </mxCell>

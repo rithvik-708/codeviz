@@ -1,6 +1,5 @@
 ---
 source: crates/codeviz-cli/tests/fixtures.rs
-assertion_line: 190
 expression: xml
 ---
 <mxfile host="codeviz" version="1">
@@ -9,102 +8,102 @@ expression: xml
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
-        <object id="lane-user" label="User" codeviz_id="lane-user" codeviz_kind="group">
+        <object id="lane-user" label="User" codeviz_id="lane-user" codeviz_kind="group" codeviz_auto_pos="40,40" codeviz_auto_size="400,936">
           <mxCell style="swimlane;startSize=32;html=1;fillColor=none;strokeColor=#666666;fontStyle=1;swimlaneLine=1;" vertex="1" parent="1">
             <mxGeometry x="40" y="40" width="400" height="936" as="geometry"/>
           </mxCell>
         </object>
-        <object id="lane-frontend" label="Frontend" codeviz_id="lane-frontend" codeviz_kind="group">
+        <object id="lane-frontend" label="Frontend" codeviz_id="lane-frontend" codeviz_kind="group" codeviz_auto_pos="440,40" codeviz_auto_size="208,936">
           <mxCell style="swimlane;startSize=32;html=1;fillColor=none;strokeColor=#666666;fontStyle=1;swimlaneLine=1;" vertex="1" parent="1">
             <mxGeometry x="440" y="40" width="208" height="936" as="geometry"/>
           </mxCell>
         </object>
-        <object id="lane-backend" label="Backend" codeviz_id="lane-backend" codeviz_kind="group">
+        <object id="lane-backend" label="Backend" codeviz_id="lane-backend" codeviz_kind="group" codeviz_auto_pos="648,40" codeviz_auto_size="400,936">
           <mxCell style="swimlane;startSize=32;html=1;fillColor=none;strokeColor=#666666;fontStyle=1;swimlaneLine=1;" vertex="1" parent="1">
             <mxGeometry x="648" y="40" width="400" height="936" as="geometry"/>
           </mxCell>
         </object>
-        <object id="lane-external" label="External" codeviz_id="lane-external" codeviz_kind="group">
+        <object id="lane-external" label="External" codeviz_id="lane-external" codeviz_kind="group" codeviz_auto_pos="1048,40" codeviz_auto_size="208,936">
           <mxCell style="swimlane;startSize=32;html=1;fillColor=none;strokeColor=#666666;fontStyle=1;swimlaneLine=1;" vertex="1" parent="1">
             <mxGeometry x="1048" y="40" width="208" height="936" as="geometry"/>
           </mxCell>
         </object>
-        <object id="start" label="Start" codeviz_id="start" codeviz_kind="start" codeviz_auto_pos="144,56" evidence="">
+        <object id="start" label="Start" codeviz_id="start" codeviz_kind="start" codeviz_auto_pos="144,56" codeviz_auto_size="120,48" evidence="">
           <mxCell style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="lane-user">
             <mxGeometry x="144" y="56" width="120" height="48" as="geometry"/>
           </mxCell>
         </object>
-        <object id="scr-cart" label="Cart&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;/cart&lt;/span&gt;" tooltip="CartPage (web/app/cart/page.tsx:8)" codeviz_id="scr-cart" codeviz_kind="screen" codeviz_auto_pos="24,152" evidence="web/app/cart/page.tsx:8">
+        <object id="scr-cart" label="Cart&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;/cart&lt;/span&gt;" tooltip="CartPage (web/app/cart/page.tsx:8)" codeviz_id="scr-cart" codeviz_kind="screen" codeviz_auto_pos="24,152" codeviz_auto_size="160,64" evidence="web/app/cart/page.tsx:8">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="lane-frontend">
             <mxGeometry x="24" y="152" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="scr-orders-id" label="Order&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;/orders/[id]&lt;/span&gt;" tooltip="OrderPage (web/app/orders/[id]/page.tsx:7)" codeviz_id="scr-orders-id" codeviz_kind="screen" codeviz_auto_pos="24,376" evidence="web/app/orders/[id]/page.tsx:7">
+        <object id="scr-orders-id" label="Order&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;/orders/[id]&lt;/span&gt;" tooltip="OrderPage (web/app/orders/[id]/page.tsx:7)" codeviz_id="scr-orders-id" codeviz_kind="screen" codeviz_auto_pos="24,376" codeviz_auto_size="160,64" evidence="web/app/orders/[id]/page.tsx:7">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="lane-frontend">
             <mxGeometry x="24" y="376" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="scr-home" label="Home&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;/&lt;/span&gt;" tooltip="Home (web/app/page.tsx:3)" codeviz_id="scr-home" codeviz_kind="screen" codeviz_auto_pos="24,624" evidence="web/app/page.tsx:3">
+        <object id="scr-home" label="Home&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;/&lt;/span&gt;" tooltip="Home (web/app/page.tsx:3)" codeviz_id="scr-home" codeviz_kind="screen" codeviz_auto_pos="24,624" codeviz_auto_size="160,64" evidence="web/app/page.tsx:3">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="lane-frontend">
             <mxGeometry x="24" y="624" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="api-get-api-cart" label="GET /api/cart&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;api&lt;/span&gt;" tooltip="api/src/routes/cart.ts:6" codeviz_id="api-get-api-cart" codeviz_kind="service" codeviz_auto_pos="120,264" evidence="api/src/routes/cart.ts:6">
+        <object id="api-get-api-cart" label="GET /api/cart&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;api&lt;/span&gt;" tooltip="api/src/routes/cart.ts:6" codeviz_id="api-get-api-cart" codeviz_kind="service" codeviz_auto_pos="120,264" codeviz_auto_size="160,64" evidence="api/src/routes/cart.ts:6">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="lane-backend">
             <mxGeometry x="120" y="264" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="db-db" label="db&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;PostgreSQL 16&lt;/span&gt;" tooltip="PostgreSQL 16 · docker-compose.yml:19" codeviz_id="db-db" codeviz_kind="database" codeviz_auto_pos="144,736" evidence="docker-compose.yml:19">
+        <object id="db-db" label="db&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;PostgreSQL 16&lt;/span&gt;" tooltip="PostgreSQL 16 · docker-compose.yml:19" codeviz_id="db-db" codeviz_kind="database" codeviz_auto_pos="144,736" codeviz_auto_size="120,80" evidence="docker-compose.yml:19">
           <mxCell style="shape=cylinder3;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="lane-backend">
             <mxGeometry x="144" y="736" width="120" height="80" as="geometry"/>
           </mxCell>
         </object>
-        <object id="act-checkout" label="Checkout" tooltip="on click in CartPage (web/app/cart/page.tsx:26)" codeviz_id="act-checkout" codeviz_kind="action" codeviz_auto_pos="216,264" evidence="web/app/cart/page.tsx:26">
+        <object id="act-checkout" label="Checkout" tooltip="on click in CartPage (web/app/cart/page.tsx:26)" codeviz_id="act-checkout" codeviz_kind="action" codeviz_auto_pos="216,264" codeviz_auto_size="160,64" evidence="web/app/cart/page.tsx:26">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="lane-user">
             <mxGeometry x="216" y="264" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="api-post-api-orders" label="POST /api/orders&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;api&lt;/span&gt;" tooltip="api/src/routes/orders.ts:10" codeviz_id="api-post-api-orders" codeviz_kind="service" codeviz_auto_pos="216,376" evidence="api/src/routes/orders.ts:10">
+        <object id="api-post-api-orders" label="POST /api/orders&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;api&lt;/span&gt;" tooltip="api/src/routes/orders.ts:10" codeviz_id="api-post-api-orders" codeviz_kind="service" codeviz_auto_pos="216,376" codeviz_auto_size="160,64" evidence="api/src/routes/orders.ts:10">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="lane-backend">
             <mxGeometry x="216" y="376" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="ext-stripe" label="Stripe" tooltip="api/package.json:11" codeviz_id="ext-stripe" codeviz_kind="external_api" codeviz_auto_pos="24,488" evidence="api/package.json:11, api/src/routes/orders.ts:7">
+        <object id="ext-stripe" label="Stripe" tooltip="api/package.json:11" codeviz_id="ext-stripe" codeviz_kind="external_api" codeviz_auto_pos="24,488" codeviz_auto_size="160,88" evidence="api/package.json:11, api/src/routes/orders.ts:7">
           <mxCell style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" vertex="1" parent="lane-external">
             <mxGeometry x="24" y="488" width="160" height="88" as="geometry"/>
           </mxCell>
         </object>
-        <object id="queue-kafka" label="kafka&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Kafka 3.7&lt;/span&gt;" tooltip="Kafka 3.7 · docker-compose.yml:22" codeviz_id="queue-kafka" codeviz_kind="queue" codeviz_auto_pos="24,504" evidence="docker-compose.yml:22, api/package.json:10, api/src/routes/orders.ts:13">
+        <object id="queue-kafka" label="kafka&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Kafka 3.7&lt;/span&gt;" tooltip="Kafka 3.7 · docker-compose.yml:22" codeviz_id="queue-kafka" codeviz_kind="queue" codeviz_auto_pos="24,504" codeviz_auto_size="160,64" evidence="docker-compose.yml:22, api/package.json:10, api/src/routes/orders.ts:13">
           <mxCell style="shape=cylinder3;direction=south;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="lane-backend">
             <mxGeometry x="24" y="504" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="act-remove" label="Remove" tooltip="on click in CartItem (web/components/CartItem.tsx:9)" codeviz_id="act-remove" codeviz_kind="action" codeviz_auto_pos="24,264" evidence="web/components/CartItem.tsx:9">
+        <object id="act-remove" label="Remove" tooltip="on click in CartItem (web/components/CartItem.tsx:9)" codeviz_id="act-remove" codeviz_kind="action" codeviz_auto_pos="24,264" codeviz_auto_size="160,64" evidence="web/components/CartItem.tsx:9">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="lane-user">
             <mxGeometry x="24" y="264" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="api-delete-api-cart-id" label="DELETE /api/cart/:id&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;api&lt;/span&gt;" tooltip="api/src/routes/cart.ts:10" codeviz_id="api-delete-api-cart-id" codeviz_kind="service" codeviz_auto_pos="24,376" evidence="api/src/routes/cart.ts:10">
+        <object id="api-delete-api-cart-id" label="DELETE /api/cart/:id&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;api&lt;/span&gt;" tooltip="api/src/routes/cart.ts:10" codeviz_id="api-delete-api-cart-id" codeviz_kind="service" codeviz_auto_pos="24,376" codeviz_auto_size="160,64" evidence="api/src/routes/cart.ts:10">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="lane-backend">
             <mxGeometry x="24" y="376" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="api-get-api-orders-id" label="GET /api/orders/:id&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;api&lt;/span&gt;" tooltip="api/src/routes/orders.ts:17" codeviz_id="api-get-api-orders-id" codeviz_kind="service" codeviz_auto_pos="216,504" evidence="api/src/routes/orders.ts:17">
+        <object id="api-get-api-orders-id" label="GET /api/orders/:id&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;api&lt;/span&gt;" tooltip="api/src/routes/orders.ts:17" codeviz_id="api-get-api-orders-id" codeviz_kind="service" codeviz_auto_pos="216,504" codeviz_auto_size="160,64" evidence="api/src/routes/orders.ts:17">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="lane-backend">
             <mxGeometry x="216" y="504" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="act-cancel-order" label="Cancel order" tooltip="on click in OrderPage (web/app/orders/[id]/page.tsx:23)" codeviz_id="act-cancel-order" codeviz_kind="action" codeviz_auto_pos="120,504" evidence="web/app/orders/[id]/page.tsx:23">
+        <object id="act-cancel-order" label="Cancel order" tooltip="on click in OrderPage (web/app/orders/[id]/page.tsx:23)" codeviz_id="act-cancel-order" codeviz_kind="action" codeviz_auto_pos="120,504" codeviz_auto_size="160,64" evidence="web/app/orders/[id]/page.tsx:23">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="lane-user">
             <mxGeometry x="120" y="504" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="api-delete-api-orders-id" label="DELETE /api/orders/:id&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;api&lt;/span&gt;" tooltip="api/src/routes/orders.ts:21" codeviz_id="api-delete-api-orders-id" codeviz_kind="service" codeviz_auto_pos="120,624" evidence="api/src/routes/orders.ts:21">
+        <object id="api-delete-api-orders-id" label="DELETE /api/orders/:id&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;api&lt;/span&gt;" tooltip="api/src/routes/orders.ts:21" codeviz_id="api-delete-api-orders-id" codeviz_kind="service" codeviz_auto_pos="120,624" codeviz_auto_size="160,64" evidence="api/src/routes/orders.ts:21">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="lane-backend">
             <mxGeometry x="120" y="624" width="160" height="64" as="geometry"/>
           </mxCell>
         </object>
-        <object id="end" label="End" codeviz_id="end" codeviz_kind="end" codeviz_auto_pos="144,864" evidence="">
+        <object id="end" label="End" codeviz_id="end" codeviz_kind="end" codeviz_auto_pos="144,864" codeviz_auto_size="120,48" evidence="">
           <mxCell style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="lane-user">
             <mxGeometry x="144" y="864" width="120" height="48" as="geometry"/>
           </mxCell>

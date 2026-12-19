@@ -8,17 +8,17 @@ expression: xml
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
-        <object id="cache-redis" label="Redis" tooltip="go.mod:7" codeviz_id="cache-redis" codeviz_kind="cache" codeviz_auto_pos="296,40" evidence="go.mod:7">
+        <object id="cache-redis" label="Redis" tooltip="go.mod:7" codeviz_id="cache-redis" codeviz_kind="cache" codeviz_auto_pos="296,40" codeviz_auto_size="120,80" evidence="go.mod:7">
           <mxCell style="shape=cylinder3;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
             <mxGeometry x="296" y="40" width="120" height="80" as="geometry"/>
           </mxCell>
         </object>
-        <object id="db-database" label="Database&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;SQL&lt;/span&gt;" tooltip="SQL · orders.go:27" codeviz_id="db-database" codeviz_kind="database" codeviz_auto_pos="296,152" evidence="orders.go:27">
+        <object id="db-database" label="Database&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;SQL&lt;/span&gt;" tooltip="SQL · orders.go:27" codeviz_id="db-database" codeviz_kind="database" codeviz_auto_pos="296,152" codeviz_auto_size="120,80" evidence="orders.go:27">
           <mxCell style="shape=cylinder3;boundedLbl=1;size=12;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
             <mxGeometry x="296" y="152" width="120" height="80" as="geometry"/>
           </mxCell>
         </object>
-        <object id="svc-orders" label="orders&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Echo · gRPC&lt;/span&gt;" tooltip="Echo · gRPC · ./ · go.mod:1 · 3 routes" codeviz_id="svc-orders" codeviz_kind="service" codeviz_auto_pos="40,104" evidence="go.mod:1, go.mod:6, go.mod:8">
+        <object id="svc-orders" label="orders&lt;br&gt;&lt;span style=&quot;font-size:10px;color:#555555;&quot;&gt;Echo · gRPC&lt;/span&gt;" tooltip="Echo · gRPC · ./ · go.mod:1 · 3 routes" codeviz_id="svc-orders" codeviz_kind="service" codeviz_auto_pos="40,104" codeviz_auto_size="160,64" evidence="go.mod:1, go.mod:6, go.mod:8">
           <mxCell style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
             <mxGeometry x="40" y="104" width="160" height="64" as="geometry"/>
           </mxCell>
